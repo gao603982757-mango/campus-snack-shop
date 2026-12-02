@@ -13,6 +13,41 @@ app = Flask(__name__, static_folder=None)
 # 无状态签名密钥：token 里带用户ID+签名，服务端验签即可，不依赖数据库会话
 SECRET_KEY = 'campus-snack-2026-secret-key'
 
+# ---------- 邀请码门禁 ----------
+INVITE_FILE = os.path.join(BASE, 'invite_codes.json')
+def load_invites():
+    try:
+        with open(INVITE_FILE, encoding='utf-8') as f:
+            return set(str(c).strip().upper() for c in json.load(f).get('codes', []))
+    except Exception:
+        return set()
+INVITE_CODES = load_invites()
+
+INVITE_SALT = 'invite-gate-v1'
+def make_invite_token():
+    raw = INVITE_SALT + '|' + str(int(time.time()))
+    sig = hmac.new(SECRET_KEY.encode(), raw.encode(), hashlib.sha256).hexdigest()
+    return base64.urlsafe_b64encode((raw + '|' + sig).encode()).decode()
+
+def has_invite():
+    tok = request.cookies.get('snack_invite', '')
+    try:
+        raw = base64.urlsafe_b64decode(tok.encode()).decode()
+        salt, ts, sig = raw.split('|')
+        if salt != INVITE_SALT or int(ts) < int(time.time()) - 30 * 86400:
+            return False
+        expect = hmac.new(SECRET_KEY.encode(), (salt + '|' + ts).encode(), hashlib.sha256).hexdigest()
+        return hmac.compare_digest(sig, expect)
+    except Exception:
+        return False
+
+@app.before_request
+def invite_gate():
+    p = request.path
+    if p.startswith('/api/') and p not in ('/api/invite/verify', '/api/invite/status', '/api/_debug'):
+        if not has_invite():
+            return jsonify({'ok': False, 'err': '需要邀请码才能访问', 'needInvite': True}), 403
+
 def make_token(user_id):
     raw = user_id + '|' + str(int(time.time()))
     sig = hmac.new(SECRET_KEY.encode(), raw.encode(), hashlib.sha256).hexdigest()
@@ -160,6 +195,22 @@ def order_out(row):
     d['id'] = row['id']
     d['buyerId'] = row['buyer_id']
     return d
+
+# ---------- 邀请码 API ----------
+@app.get('/api/invite/status')
+def api_invite_status():
+    return jsonify({'ok': True, 'invited': has_invite()})
+
+@app.post('/api/invite/verify')
+def api_invite_verify():
+    b = request.get_json(silent=True) or {}
+    code = str(b.get('code', '')).strip().upper()
+    if not code or code not in INVITE_CODES:
+        return jsonify({'ok': False, 'err': '邀请码不正确'})
+    resp = make_response(jsonify({'ok': True}))
+    resp.set_cookie('snack_invite', make_invite_token(), max_age=30*86400,
+                    httponly=True, samesite='Lax', path='/')
+    return resp
 
 # ---------- 账号 API ----------
 @app.post('/api/register')

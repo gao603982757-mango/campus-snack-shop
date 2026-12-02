@@ -273,6 +273,9 @@
   .auth-card .logo-big{font-size:46px;text-align:center;}
   .auth-card h3{text-align:center;font-size:20px;margin:6px 0 2px;}
   .auth-card .sub{text-align:center;font-size:12px;opacity:.6;margin-bottom:18px;}
+  .invite-mask{z-index:110;background:linear-gradient(135deg,rgba(46,36,0,.85),rgba(123,47,247,.7));}
+  .invite-code{letter-spacing:4px;text-transform:uppercase;text-align:center;font-weight:800;font-size:18px;}
+  .invite-err{color:var(--red);font-size:12px;text-align:center;min-height:16px;margin-top:8px;}
   .admin-hint{margin-top:14px;background:#fff5e6;border:1px dashed #f0b429;border-radius:10px;
     padding:9px 12px;font-size:11px;line-height:1.6;opacity:.85;}
   @media(max-width:600px){.brand h1{font-size:18px;}.wrap{padding:14px;}}
@@ -295,8 +298,20 @@
   </div>
 </header>
 
+<!-- 邀请码门禁 -->
+<div class="auth-mask show invite-mask" id="inviteMask">
+  <div class="auth-card">
+    <div class="logo-big">🎟️</div>
+    <h3>凭邀请码进入</h3>
+    <div class="sub">本网站仅对受邀同学开放，请输入邀请码</div>
+    <div class="frow"><label>邀请码</label><input id="inviteInput" class="invite-code" placeholder="10 位字母数字" maxlength="20" autocomplete="off"></div>
+    <button class="submit" onclick="verifyInvite()">🔓 进入网站</button>
+    <div class="invite-err" id="inviteErr"></div>
+  </div>
+</div>
+
 <!-- 登录 / 注册 -->
-<div class="auth-mask show" id="authMask">
+<div class="auth-mask" id="authMask">
   <div class="auth-card">
     <div class="logo-big">🍭</div>
     <h3>校园零食铺</h3>
@@ -424,6 +439,22 @@ async function api(path, opts={}){
     return data;
   }catch(e){ toast(e.message||'网络出错'); throw e; }
 }
+
+/* ============ 邀请码门禁 ============ */
+async function verifyInvite(){
+  const code=document.getElementById('inviteInput').value.trim();
+  const err=document.getElementById('inviteErr');
+  if(!code){ err.textContent='请输入邀请码'; return; }
+  err.textContent='';
+  try{
+    const res=await fetch('/api/invite/verify',{method:'POST',credentials:'include',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    const d=await res.json();
+    if(d.ok){ document.getElementById('inviteMask').classList.remove('show'); initApp(); }
+    else err.textContent=d.err||'邀请码不正确';
+  }catch(e){ err.textContent='网络错误，请重试'; }
+}
+function showInvite(){ document.getElementById('inviteMask').classList.add('show'); }
 
 /* ============ 账号体系 ============ */
 function showAuth(){ document.getElementById('authMask').classList.add('show'); renderAuthFields(); }
@@ -1209,7 +1240,7 @@ function toast(msg){
 document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='mask') closeModal(); });
 document.getElementById('checkoutBtn').addEventListener('click',openCheckout);
 renderAuthFields();
-(async function init(){
+async function initApp(){
   try{
     const d=await api('/api/me');  // 依靠 cookie 判定登录态
     me=d.user; await bootstrap(); hideAuth();
@@ -1217,6 +1248,12 @@ renderAuthFields();
     TOKEN=''; me=null; localStorage.removeItem('snack_token'); showAuth();
   }
   renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+}
+(async function init(){
+  try{
+    const d=await fetch('/api/invite/status',{credentials:'include'}).then(r=>r.json());
+    if(d.invited){ document.getElementById('inviteMask').classList.remove('show'); initApp(); }
+  }catch(e){ /* 网络异常则保持门禁显示 */ }
 })();
 </script>
 </body>
