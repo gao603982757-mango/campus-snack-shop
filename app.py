@@ -16,11 +16,17 @@ SECRET_KEY = 'campus-snack-2026-secret-key'
 # ---------- 邀请码门禁 ----------
 INVITE_FILE = os.path.join(BASE, 'invite_codes.json')
 def load_invites():
+    codes = set()
+    # 优先读环境变量（部署平台用，逗号分隔），再读本地文件
+    env_codes = os.environ.get('INVITE_CODES', '')
+    if env_codes:
+        codes |= set(str(c).strip().upper() for c in env_codes.split(',') if c.strip())
     try:
         with open(INVITE_FILE, encoding='utf-8') as f:
-            return set(str(c).strip().upper() for c in json.load(f).get('codes', []))
+            codes |= set(str(c).strip().upper() for c in json.load(f).get('codes', []))
     except Exception:
-        return set()
+        pass
+    return codes
 INVITE_CODES = load_invites()
 
 INVITE_SALT = 'invite-gate-v1'

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: campus-snack-shop
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: INVITE_CODES
+        sync: false
