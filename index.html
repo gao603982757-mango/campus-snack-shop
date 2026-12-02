@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园零食铺 · 全校零食一站买</title>
+<style>
+  :root{
+    --yellow:#FFD93D; --yellow-deep:#F4C430; --yellow-soft:#FFF6CC;
+    --ink:#2E2400; --red:#E63946; --green:#2A9D8F; --card:#FFFFFF; --hot:#FF5722;
+    --purple:#7B2FF7; --shadow:0 8px 24px rgba(90,70,0,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:linear-gradient(135deg,#FFE980 0%,#FFD93D 45%,#FFCF33 100%);
+    background-attachment:fixed;color:var(--ink);min-height:100vh;padding-bottom:70px;}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(circle at 15% 20%,rgba(255,255,255,.25) 0%,transparent 25%),
+                     radial-gradient(circle at 85% 60%,rgba(255,255,255,.18) 0%,transparent 22%);}
+  .wrap,.banner,.flash-wrap,.view{position:relative;z-index:1;}
+  header{background:linear-gradient(135deg,#FFD93D,#F4C430);padding:14px 20px;display:flex;align-items:center;
+    justify-content:space-between;gap:14px;box-shadow:0 6px 20px rgba(90,70,0,.18);
+    position:sticky;top:0;z-index:10;flex-wrap:wrap;backdrop-filter:blur(10px);}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .logo{font-size:34px;}
+  .brand h1{font-size:21px;letter-spacing:.5px;}
+  .brand p{font-size:11px;opacity:.75;}
+  .head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .navbtn{background:rgba(255,255,255,.6);padding:8px 12px;border-radius:11px;font-size:13px;
+    box-shadow:0 2px 6px rgba(90,70,0,.06);}
+  .navbtn.on{background:var(--ink);color:var(--yellow);box-shadow:inset 0 -3px 0 var(--yellow);}
+  .joinbtn{background:linear-gradient(135deg,#FF5A67,#E63946);color:#fff;padding:9px 14px;border-radius:11px;font-size:14px;box-shadow:0 3px 10px rgba(230,57,70,.3);}
+  .adminbtn{background:linear-gradient(135deg,#34C7B4,#2A9D8F);color:#fff;padding:9px 14px;border-radius:11px;font-size:14px;box-shadow:0 3px 10px rgba(42,157,143,.3);}
+  .masterbtn{background:linear-gradient(135deg,#9B59FF,#7B2FF7);color:#fff;padding:9px 14px;border-radius:11px;font-size:14px;box-shadow:0 3px 10px rgba(123,47,247,.3);}
+  button:hover{filter:brightness(1.05);}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px;}
+  .banner{background:linear-gradient(135deg,#3B2E00,#2E2400);color:var(--yellow);border-radius:18px;padding:16px 20px;
+    font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.5;
+    box-shadow:var(--shadow);}
+  .banner .tag{background:linear-gradient(135deg,#FF5A67,#E63946);color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;white-space:nowrap;}
+  h2{font-size:18px;margin-bottom:12px;}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;
+    font-weight:800;transition:transform .08s,filter .15s;}
+  button:active{transform:translateY(2px);}
+  .view{display:none;} .view.on{display:block;}
+
+  /* 抢购区 */
+  .flash-wrap{background:linear-gradient(135deg,#FF6B35,#FF5722);border-radius:20px;padding:18px;
+    margin-bottom:22px;box-shadow:0 6px 0 rgba(0,0,0,.12);color:#fff;}
+  .flash-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+  .flash-title h2{color:#fff;margin:0;display:flex;align-items:center;gap:8px;}
+  .flash-title .light{background:rgba(255,255,255,.2);padding:5px 12px;border-radius:999px;font-size:12px;}
+  .ticker{font-size:12px;opacity:.95;margin-bottom:14px;min-height:18px;}
+  .bundle-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+  .bundle{background:#fff;border-radius:16px;padding:16px;color:var(--ink);display:flex;flex-direction:column;gap:9px;}
+  .bundle-top{display:flex;align-items:center;gap:10px;}
+  .bundle-emoji{width:48px;height:48px;border-radius:12px;background:var(--yellow-soft);
+    display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;}
+  .bundle-name{font-weight:900;font-size:16px;}
+  .bundle-sub{font-size:11px;opacity:.65;margin-top:2px;}
+  .hot-tag{background:var(--hot);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;margin-left:6px;}
+  .bprice{display:flex;align-items:baseline;gap:8px;}
+  .bprice .now{font-size:26px;font-weight:900;color:var(--red);}
+  .bprice .old{font-size:13px;opacity:.5;text-decoration:line-through;}
+  .bar{height:10px;background:#f0e6c8;border-radius:999px;overflow:hidden;}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--hot),var(--red));border-radius:999px;}
+  .bmeta{display:flex;justify-content:space-between;font-size:12px;opacity:.8;}
+  .cd{font-variant-numeric:tabular-nums;font-weight:800;color:var(--hot);}
+  .grab{background:var(--hot);color:#fff;padding:11px;font-size:15px;width:100%;}
+  .grab:disabled{background:#ccc;cursor:not-allowed;}
+
+  /* 店铺广场 */
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+  .shop-card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.9);transition:all .25s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden;}
+  .shop-card::after{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,#FFD93D,#FF9F43);}
+  .shop-card:hover{transform:translateY(-6px);box-shadow:0 16px 32px rgba(90,70,0,.18);}
+  .shop-card .hit{position:absolute;inset:0;cursor:pointer;z-index:1;}
+  .shop-card .shop-top,.shop-card .shop-meta{position:relative;z-index:0;pointer-events:none;}
+  .shop-card .mini-btn{position:relative;z-index:2;}
+  .shop-top{display:flex;align-items:center;gap:12px;}
+  .shop-emoji{width:56px;height:56px;border-radius:15px;display:flex;align-items:center;
+    justify-content:center;font-size:32px;background:linear-gradient(135deg,#FFE9A8,#FFC93C);flex:none;}
+  .shop-name{font-size:17px;font-weight:900;}
+  .shop-owner{font-size:12px;opacity:.65;margin-top:2px;}
+  .shop-meta{margin-top:12px;font-size:12px;opacity:.75;display:flex;justify-content:space-between;align-items:center;}
+  .shop-count{background:var(--yellow-soft);padding:3px 9px;border-radius:999px;}
+  .mine-tag{background:var(--red);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;margin-left:6px;}
+  .vip-tag{background:linear-gradient(135deg,#FFD700,#FFA500);color:#6b4a00;font-size:10px;padding:2px 7px;border-radius:999px;margin-left:6px;}
+  .member-card{background:linear-gradient(135deg,#2E2400,#5a4700);border-radius:18px;padding:18px 20px;
+    color:#FFD93D;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;
+    gap:14px;flex-wrap:wrap;box-shadow:var(--shadow);border:1px solid rgba(255,217,61,.2);}
+  .member-card .mc-title{font-size:13px;opacity:.75;}
+  .member-card .mc-name{font-size:20px;font-weight:900;margin:3px 0;}
+  .member-card .mc-desc{font-size:12px;opacity:.8;}
+  .member-card .mc-btn{background:linear-gradient(135deg,#FFD700,#FFA500);color:#5a3d00;padding:10px 18px;font-size:14px;}
+  .member-price{color:var(--hot);font-weight:900;}
+  .member-old{font-size:11px;opacity:.45;text-decoration:line-through;margin-left:5px;}
+  .member-badge{display:inline-block;background:linear-gradient(135deg,#FFD700,#FFA500);color:#6b4a00;
+    font-size:10px;padding:2px 7px;border-radius:999px;margin-left:5px;}
+  .mini-btn{position:relative;z-index:2;background:var(--green);color:#fff;font-size:11px;padding:6px 10px;border-radius:8px;}
+
+  /* 店铺详情 */
+  .back{background:rgba(255,255,255,.6);padding:8px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;}
+  .shop-head{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:18px;
+    padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.08);margin-bottom:18px;}
+  .shop-head .shop-emoji{width:70px;height:70px;font-size:40px;}
+  .shop-head h2{margin:0 0 4px;}
+  .shop-head .info{font-size:13px;opacity:.7;line-height:1.7;}
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;}
+  .product{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.9);display:flex;flex-direction:column;gap:9px;
+    transition:all .25s cubic-bezier(.2,.8,.2,1);}
+  .product:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(90,70,0,.16);}
+  .pimg{height:96px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:52px;background:linear-gradient(135deg,#FFF0B8,#FFD15C);transition:transform .3s;}
+  .product:hover .pimg{transform:scale(1.05);}
+  .pname{font-size:16px;font-weight:800;}
+  .pbot{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .price{color:var(--red);font-weight:900;font-size:19px;}
+  .add{background:var(--ink);color:var(--yellow);padding:8px 13px;font-size:13px;}
+  .lim{background:var(--hot);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;}
+  .danger{background:#fff;color:var(--red);border:2px solid var(--red);padding:10px 16px;font-size:13px;margin-top:18px;}
+
+  /* 购物车 */
+  .cart-row{background:var(--card);border-radius:14px;padding:13px 16px;margin-bottom:10px;
+    display:flex;align-items:center;gap:12px;box-shadow:0 3px 0 rgba(0,0,0,.06);}
+  .cart-row .cname{flex:1;font-size:14px;font-weight:700;}
+  .cart-row .cshop{font-size:11px;opacity:.6;font-weight:400;}
+  .qty{display:flex;align-items:center;gap:7px;}
+  .qty button{width:28px;height:28px;background:var(--yellow-soft);font-size:16px;line-height:1;}
+  .qty span{min-width:18px;text-align:center;font-weight:800;}
+  .total-bar{background:var(--ink);color:var(--yellow);border-radius:16px;padding:16px 20px;
+    margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .total-bar .t{font-size:21px;font-weight:900;}
+  .checkout{background:var(--red);color:#fff;padding:13px 22px;font-size:16px;}
+  .checkout:disabled{opacity:.4;cursor:not-allowed;}
+  .empty{opacity:.55;font-size:13px;text-align:center;padding:34px 0;}
+
+  /* 表单 */
+  .form,.panel{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 6px 0 rgba(0,0,0,.08);max-width:760px;}
+  .frow{margin-bottom:14px;}
+  .frow label{display:block;font-size:13px;font-weight:800;margin-bottom:6px;}
+  .frow input,.frow select{width:100%;padding:11px 13px;border:2px solid #eee;border-radius:11px;
+    font-size:14px;font-family:inherit;background:#fff;}
+  .frow input:focus,.frow select:focus{outline:none;border-color:var(--yellow-deep);}
+  .emoji-pick{display:flex;gap:7px;flex-wrap:wrap;}
+  .emoji-pick button{width:40px;height:40px;font-size:22px;background:#fff;border:2px solid #eee;}
+  .emoji-pick button.sel{border-color:var(--green);background:var(--yellow-soft);}
+  .prod-line{display:flex;gap:8px;margin-bottom:8px;}
+  .prod-line input{flex:1;min-width:0;}
+  .prod-line input.pprice{flex:0 0 90px;}
+  .prod-line button,.arow button{flex:0 0 40px;background:#eee;font-size:18px;}
+  .addline{background:var(--yellow-soft);padding:9px 14px;font-size:13px;margin-top:4px;}
+  .submit{width:100%;background:var(--green);color:#fff;padding:14px;font-size:16px;margin-top:8px;}
+  .hint{font-size:12px;opacity:.6;margin-top:6px;}
+
+  /* 平台总后台 */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;}
+  .stat{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.06);}
+  .stat .sv{font-size:26px;font-weight:900;color:#7B2FF7;}
+  .stat .sl{font-size:12px;opacity:.65;margin-top:4px;}
+  .master-row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;
+    padding:10px 12px;margin-bottom:8px;font-size:13px;flex-wrap:wrap;}
+  .master-row>div:first-child{flex:1;min-width:160px;}
+  .master-row button{padding:7px 11px;font-size:11px;}
+  .master-add{background:#7B2FF7;color:#fff;padding:5px 12px;font-size:12px;border-radius:8px;margin-left:8px;vertical-align:middle;}
+  .member-set{background:linear-gradient(135deg,#FFF9E0,#FFF3C4);border-radius:12px;padding:14px;border:1px solid #F5E4A0;}
+  .member-set input[type=checkbox]{width:18px;height:18px;}
+  .member-set .frow{margin-bottom:8px;}
+
+  /* 商家后台 */
+  .admin-shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px;}
+  .admin-shop{background:#fff;border-radius:14px;padding:14px;box-shadow:0 3px 0 rgba(0,0,0,.06);}
+  .admin-shop b{font-size:15px;}
+  .admin-shop p{font-size:11px;opacity:.6;margin:4px 0 10px;}
+  .admin-shop button{background:var(--green);color:#fff;padding:8px 12px;font-size:12px;width:100%;}
+  .panel h3{font-size:15px;margin:20px 0 10px;padding-bottom:6px;border-bottom:2px dashed var(--yellow-deep);}
+  .panel h3:first-child{margin-top:0;}
+  .arow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
+  .arow input{padding:9px 10px;border:2px solid #eee;border-radius:9px;font-family:inherit;font-size:13px;}
+  .arow .an{flex:1 1 150px;} .arow .ap{flex:0 0 80px;} .arow .as{flex:0 0 80px;}
+  .arow label{font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+  .arow button{flex:0 0 36px;height:36px;}
+  .bundle-admin{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;border:2px solid var(--yellow-soft);}
+  .bundle-admin .ba-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;}
+  .bundle-admin .ba-top b{font-size:14px;}
+  .bundle-admin .ba-act{display:flex;gap:6px;}
+  .bundle-admin .ba-act button{padding:6px 10px;font-size:11px;}
+  .bbtn{background:var(--hot);color:#fff;} .bbtn2{background:#eee;color:var(--ink);}
+  .pick-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0;}
+  .pick-products label{background:#fff;border:2px solid #eee;border-radius:10px;padding:8px 10px;
+    font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .pick-products input[type=number]{width:52px;padding:5px;border:1px solid #ddd;border-radius:6px;}
+  .savebar{display:flex;gap:10px;margin-top:14px;}
+  .savebar button{flex:1;padding:12px;}
+  .btn-save{background:var(--green);color:#fff;} .btn-out{background:#eee;}
+
+  /* 订单/弹窗 */
+  .order{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:10px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;
+    box-shadow:0 3px 0 rgba(0,0,0,.06);}
+  .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;}
+  .badge.paid{background:#D9F0E4;color:var(--green);}
+  .badge.school{background:#FFE9A8;color:#8a6d00;}
+  .modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;
+    align-items:center;justify-content:center;z-index:50;padding:16px;}
+  .modal-mask.show{display:flex;}
+  .modal{background:#fff;border-radius:22px;padding:24px;width:100%;max-width:420px;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;max-height:92vh;overflow:auto;}
+  .modal h3{font-size:20px;margin-bottom:4px;}
+  .modal .sub{font-size:12px;opacity:.6;margin-bottom:16px;}
+  .fake-shell{border:2px dashed var(--yellow-deep);border-radius:14px;padding:16px;margin-bottom:16px;background:#FFFDF2;}
+  .amount{font-size:26px;font-weight:900;color:var(--red);}
+  .cashier{text-align:left;}
+  .cashier-head{text-align:center;padding-bottom:14px;border-bottom:1px solid #f0f0f0;}
+  .cashier-head .shop{font-size:14px;opacity:.7;}
+  .cashier-head .amt{font-size:34px;font-weight:900;margin:6px 0;}
+  .pay-list{display:flex;flex-direction:column;gap:8px;margin:14px 0;}
+  .pay-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid #eee;
+    border-radius:12px;cursor:pointer;transition:.15s;background:#fff;}
+  .pay-opt.sel{border-color:var(--green);background:#f0fbf7;}
+  .pay-opt .ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;
+    justify-content:center;font-size:19px;color:#fff;flex:none;}
+  .ico-wx{background:#07C160;}.ico-ali{background:#1677FF;}.ico-card{background:#F5A623;}.ico-school{background:#8A6D00;}
+  .pay-opt .txt{flex:1;}
+  .pay-opt .txt b{display:block;font-size:15px;}
+  .pay-opt .txt small{font-size:11px;opacity:.55;}
+  .radio{width:20px;height:20px;border:2px solid #ccc;border-radius:50%;flex:none;}
+  .pay-opt.sel .radio{border:6px solid var(--green);}
+  .pay-now{width:100%;background:var(--green);color:#fff;padding:15px;font-size:17px;border-radius:12px;}
+  .paypage .pp-head{padding:14px 0;border-bottom:1px solid #f0f0f0;font-weight:800;font-size:16px;}
+  .paypage .pp-amt{font-size:40px;font-weight:900;margin:18px 0 6px;}
+  .paypage .pp-to{font-size:13px;opacity:.6;margin-bottom:18px;}
+  .pwdbots{display:flex;gap:8px;justify-content:center;margin:16px 0;}
+  .pwdbots i{width:38px;height:38px;border:1px solid #ddd;border-radius:8px;display:flex;
+    align-items:center;justify-content:center;font-style:normal;font-size:20px;background:#fafafa;}
+  .pwdbots i.on{background:#fff;border-color:var(--green);}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+  .keypad button{background:#fff;border:1px solid #eee;padding:12px;font-size:18px;border-radius:10px;}
+  .back-link{font-size:12px;opacity:.6;margin-top:10px;cursor:pointer;}
+  .checking{padding:24px 0;}
+  .spinner{width:46px;height:46px;border:5px solid var(--yellow-soft);border-top-color:var(--green);
+    border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .success .tick{font-size:56px;}
+  .code-in{width:100%;padding:14px;font-size:24px;letter-spacing:12px;text-align:center;
+    border:2px solid #eee;border-radius:12px;font-family:inherit;}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--yellow);padding:12px 22px;border-radius:999px;
+    font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .disclaimer{font-size:11px;opacity:.55;margin-top:12px;}
+  /* 账号系统 */
+  .userbar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);
+    padding:6px 6px 6px 12px;border-radius:999px;font-size:13px;font-weight:800;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.06);}
+  .userbar .uname{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .userbar button{border:none;font-family:inherit;font-weight:800;cursor:pointer;
+    padding:6px 11px;border-radius:999px;font-size:12px;}
+  .logoutbtn{background:rgba(0,0,0,.08);color:var(--ink);}
+  .guestbtn{background:var(--ink);color:var(--yellow);}
+  .auth-tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .auth-tabs button{flex:1;padding:11px;border:2px solid rgba(0,0,0,.08);background:#fff;
+    border-radius:11px;font-family:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;}
+  .auth-tabs button.on{border-color:var(--red);background:var(--red);color:#fff;}
+  .auth-mask{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;
+    padding:20px;background:linear-gradient(135deg,rgba(59,47,0,.55),rgba(123,47,247,.35));backdrop-filter:blur(5px);}
+  .auth-mask.show{display:flex;}
+  .auth-card{background:var(--card);border-radius:24px;padding:28px 24px;width:100%;max-width:400px;
+    box-shadow:0 18px 50px rgba(0,0,0,.28);}
+  .auth-card .logo-big{font-size:46px;text-align:center;}
+  .auth-card h3{text-align:center;font-size:20px;margin:6px 0 2px;}
+  .auth-card .sub{text-align:center;font-size:12px;opacity:.6;margin-bottom:18px;}
+  .admin-hint{margin-top:14px;background:#fff5e6;border:1px dashed #f0b429;border-radius:10px;
+    padding:9px 12px;font-size:11px;line-height:1.6;opacity:.85;}
+  @media(max-width:600px){.brand h1{font-size:18px;}.wrap{padding:14px;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">🍭</div>
+    <div><h1>校园零食铺</h1><p>全校零食一站买 · 限量套餐手慢无</p></div>
+  </div>
+  <div class="head-right">
+    <button class="navbtn on" onclick="go('home')">🏪 店铺</button>
+    <button class="navbtn" id="navCart" onclick="go('cart')">🛒 购物车 <span id="cartNum">0</span></button>
+    <button class="navbtn" onclick="go('orders')">📋 订单</button>
+    <button class="joinbtn" onclick="go('join')">＋ 商家入驻</button>
+    <button class="adminbtn" onclick="go('admin')">⚙ 商家后台</button>
+    <button class="masterbtn" onclick="go('master')">🔐 平台总后台</button>
+    <div class="userbar" id="userbar"></div>
+  </div>
+</header>
+
+<!-- 登录 / 注册 -->
+<div class="auth-mask show" id="authMask">
+  <div class="auth-card">
+    <div class="logo-big">🍭</div>
+    <h3>校园零食铺</h3>
+    <div class="sub">登录后开店、下单、抢套餐，全校数据实时同步</div>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="on" onclick="authTab('login')">🔑 登录</button>
+      <button id="tabReg" onclick="authTab('reg')">✍ 注册</button>
+    </div>
+    <div id="authFields"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="banner">
+    <span class="tag">全校零食</span>
+    <span>辣条、小卖部、奶茶、煎饼… 全校摊位都在这 → 挑好一起结账，还能「到学校付款」🏫</span>
+  </div>
+
+  <!-- 抢购区（首页） -->
+  <section class="flash-wrap" id="flashHome">
+    <div class="flash-title"><h2>⚡ 限量抢购 · 手慢无</h2><span class="light" id="liveCount">🔥 128 人正在抢</span></div>
+    <div class="ticker" id="grabTicker">🔥 抢购进行中…</div>
+    <div class="bundle-grid" id="bundleGrid"></div>
+  </section>
+
+  <!-- 店铺广场 -->
+  <section class="view on" id="v-home">
+    <h2>🏪 全校零食摊</h2>
+    <div class="shop-grid" id="shopGrid"></div>
+  </section>
+
+  <!-- 店铺详情 -->
+  <section class="view" id="v-shop">
+    <button class="back" onclick="go('home')">← 返回店铺广场</button>
+    <div class="shop-head" id="shopHead"></div>
+    <div id="memberCard"></div>
+    <div id="shopBundles"></div>
+    <h2>🍬 本店商品</h2>
+    <div class="products" id="shopProducts"></div>
+    <button class="danger" id="delShopBtn" onclick="delShop()">🗑 删除本店</button>
+  </section>
+
+  <!-- 购物车 -->
+  <section class="view" id="v-cart">
+    <h2>🛒 我的购物车（可跨店）</h2>
+    <div id="cartList"></div>
+    <div class="total-bar">
+      <div><div style="font-size:12px;opacity:.7">合计</div><div class="t" id="totalPrice">¥0.00</div></div>
+      <button class="checkout" id="checkoutBtn" disabled>立即支付</button>
+    </div>
+  </section>
+
+  <!-- 入驻 -->
+  <section class="view" id="v-join">
+    <h2>＋ 商家入驻（30 秒搞定）</h2>
+    <div class="form">
+      <div class="frow"><label>店铺名称 *</label><input id="f-name" placeholder="例：阿香辣条铺"></div>
+      <div class="frow"><label>摊主昵称</label><input id="f-owner" placeholder="例：小卖部张阿姨"></div>
+      <div class="frow"><label>摊位位置 *</label><input id="f-loc" placeholder="例：教学楼一楼门口 / 食堂二楼"></div>
+      <div class="frow"><label>联系方式（微信/QQ）</label><input id="f-contact" placeholder="选填，方便同学找你"></div>
+      <div class="frow"><label>店铺图标</label><div class="emoji-pick" id="emojiPick"></div></div>
+      <div class="frow">
+        <label>上架商品（至少 1 个）</label>
+        <div id="prodLines"></div>
+        <button class="addline" onclick="addLine()">＋ 添加商品</button>
+      </div>
+      <button class="submit" onclick="submitJoin()">✅ 提交入驻</button>
+      <div class="disclaimer">入驻信息仅保存在本机浏览器，演示用途。</div>
+    </div>
+  </section>
+
+  <!-- 订单 -->
+  <section class="view" id="v-orders">
+    <h2>📋 我的订单</h2>
+    <div id="orderList"></div>
+  </section>
+
+  <!-- 商家后台 -->
+  <section class="view" id="v-admin">
+    <div id="adminLogin">
+      <h2>⚙ 商家后台 · 选择你的店铺</h2>
+      <div class="admin-shops" id="adminShopList"></div>
+      <div class="hint">演示管理码统一为 <b>1234</b>，进入后可在后台修改。</div>
+    </div>
+    <div id="adminPanel" style="display:none"></div>
+  </section>
+
+  <!-- 平台总后台 -->
+  <section class="view" id="v-master">
+    <div id="masterLogin">
+      <h2>🔐 平台总后台</h2>
+      <div class="form" style="max-width:420px">
+        <div class="hint">平台总后台仅对管理员开放。</div>
+      </div>
+    </div>
+    <div id="masterPanel" style="display:none"></div>
+  </section>
+</div>
+
+<div class="modal-mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 默认数据 ============ */
+/* 无预制商家：所有店铺与套餐均由用户入驻后在后台创建 */
+const EMOJIS = ['🌶️','🫛','🍭','🍪','🧃','🥛','🍜','🍗','🥤','🍦','🍉','🍌','☕','🧁','🍿','🍫','🔥','⚡'];
+const FAKE_NAMES=['小明','阿花','班长','同桌','学委','小胖','大壮','小红','体育委员','课代表','小美','阿强'];
+
+/* ============ 云端 API ============ */
+const API_BASE='';
+let TOKEN = localStorage.getItem('snack_token') || '';
+let me = null;           // 当前用户 {id,username,nickname,isAdmin}
+let state = {shops:[], bundles:[], orders:[], members:{}, cart:{}, codes:{}, adminShop:null};
+
+async function api(path, opts={}){
+  try{
+    const res = await fetch(API_BASE+path, {
+      method: opts.method||'GET',
+      credentials:'include',
+      headers: {'Content-Type':'application/json', 'X-Snack-Token':TOKEN, 'Authorization':'Bearer '+TOKEN},
+      body: opts.body?JSON.stringify(opts.body):undefined
+    });
+    const data = await res.json();
+    if(!res.ok || data.ok===false){ throw new Error(data.err||'请求失败'); }
+    return data;
+  }catch(e){ toast(e.message||'网络出错'); throw e; }
+}
+
+/* ============ 账号体系 ============ */
+function showAuth(){ document.getElementById('authMask').classList.add('show'); renderAuthFields(); }
+function hideAuth(){ document.getElementById('authMask').classList.remove('show'); }
+let authMode='login';
+function authTab(m){ authMode=m;
+  document.getElementById('tabLogin').className=m==='login'?'on':'';
+  document.getElementById('tabReg').className=m==='reg'?'on':'';
+  renderAuthFields();
+}
+function renderAuthFields(){
+  const box=document.getElementById('authFields');
+  if(authMode==='login'){
+    box.innerHTML=`
+      <div class="frow"><label>账号</label><input id="au" placeholder="用户名" autocomplete="username"></div>
+      <div class="frow"><label>密码</label><input id="ap" type="password" placeholder="密码" autocomplete="current-password"></div>
+      <button class="submit" onclick="doLogin()">🔑 登录</button>
+      <div class="back-link" style="text-align:center" onclick="authTab('reg')">还没有账号？去注册 →</div>`;
+  }else{
+    box.innerHTML=`
+      <div class="frow"><label>用户名（2-20 字符）</label><input id="au" placeholder="例：xiaoming" autocomplete="username"></div>
+      <div class="frow"><label>昵称</label><input id="an" placeholder="例：小明同学"></div>
+      <div class="frow"><label>密码（至少 4 位）</label><input id="ap" type="password" placeholder="密码" autocomplete="new-password"></div>
+      <div class="frow"><label>管理员口令（选填）</label><input id="ak" type="password" placeholder="普通同学留空即可"></div>
+      <button class="submit" onclick="doReg()">✍ 注册并登录</button>
+      <div class="back-link" style="text-align:center" onclick="authTab('login')">已有账号？去登录 →</div>`;
+  }
+}
+async function doLogin(){
+  const username=document.getElementById('au').value.trim(), password=document.getElementById('ap').value;
+  if(!username||!password){ toast('请填账号和密码'); return; }
+  try{
+    const d=await api('/api/login',{method:'POST',body:{username,password}});
+    TOKEN=d.token; localStorage.setItem('snack_token',TOKEN); me=d.user;
+    hideAuth(); await bootstrap(); toast('欢迎回来，'+me.nickname);
+  }catch(e){}
+}
+async function doReg(){
+  const username=document.getElementById('au').value.trim();
+  const nickname=document.getElementById('an').value.trim();
+  const password=document.getElementById('ap').value;
+  const adminKey=document.getElementById('ak').value.trim();
+  if(!username||!password){ toast('请填账号和密码'); return; }
+  try{
+    const d=await api('/api/register',{method:'POST',body:{username,nickname,password,adminKey}});
+    TOKEN=d.token; localStorage.setItem('snack_token',TOKEN); me=d.user;
+    hideAuth(); await bootstrap(); toast('注册成功，欢迎 '+me.nickname+(me.isAdmin?'（管理员）':''));
+  }catch(e){}
+}
+async function logout(){
+  try{ await api('/api/logout',{method:'POST'}); }catch(e){}
+  TOKEN=''; me=null; localStorage.removeItem('snack_token');
+  state={shops:[],bundles:[],orders:[],members:{},cart:{},codes:{},adminShop:null};
+  showAuth();
+}
+function renderUserbar(){
+  const bar=document.getElementById('userbar');
+  if(!me){ bar.innerHTML='<button class="guestbtn" onclick="showAuth()">登录 / 注册</button>'; return; }
+  bar.innerHTML=`<span class="uname">${me.isAdmin?'🔐':'👤'} ${esc(me.nickname)}</span>
+    <button class="logoutbtn" onclick="logout()">退出</button>`;
+}
+async function bootstrap(){
+  const d=await api('/api/bootstrap');
+  me=d.user;
+  state.shops=d.shops; state.bundles=d.bundles; state.orders=d.orders;
+  state.members=d.members||{}; state.codes={};
+  d.shops.forEach(s=>{ state.codes[s.id]='****'; }); // 管理码由店主自设，云端不暴露明文
+  renderUserbar(); renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+}
+const money = n => '¥' + Number(n).toFixed(2);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'x'+Date.now().toString(36)+Math.floor(Math.random()*999).toString(36);
+const getShop = id => state.shops.find(s=>s.id===id);
+const getBundle = id => state.bundles.find(b=>b.id===id);
+const ck = (sid,pid) => sid+'__'+pid;
+const origPrice = b => b.items.reduce((s,it)=>{
+  const shop=getShop(b.shopId); const p=shop&&shop.products.find(x=>x.id===it.pid);
+  return s+(p?p.price*it.qty:0);
+},0);
+
+/* ============ 视图 ============ */
+let curShop=null;
+function go(v){
+  if(!me && ['join','admin','master','cart','orders'].includes(v)){ showAuth(); return; }
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  document.getElementById('flashHome').style.display = v==='home'?'':'none';
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('on'));
+  const map={home:0,cart:1,orders:2};
+  if(map[v]!==undefined) document.querySelectorAll('.navbtn')[map[v]].classList.add('on');
+  if(v==='home'){ renderShops(); renderBundles(); }
+  if(v==='cart') renderCart();
+  if(v==='orders') renderOrders();
+  if(v==='join') initJoin();
+  if(v==='admin') renderAdminEntry();
+  if(v==='master') renderMasterEntry();
+  window.scrollTo(0,0);
+}
+const isOwner = s => me && (s.ownerId===me.id || me.isAdmin);
+
+/* ============ 抢购 ============ */
+function renderBundles(){
+  const active=state.bundles.filter(b=>b.endAt>Date.now());
+  document.getElementById('bundleGrid').innerHTML = active.length ? active.map(b=>`
+    <div class="bundle">
+      <div class="bundle-top">
+        <div class="bundle-emoji">${b.emoji}</div>
+        <div><div class="bundle-name">${esc(b.name)}<span class="hot-tag">限量抢</span></div>
+          <div class="bundle-sub">${esc(b.desc)} · ${esc(getShop(b.shopId)?.name||'')}</div></div>
+      </div>
+      <div class="bprice"><span class="now">${money(b.price)}</span>
+        <span class="old">原价 ${money(origPrice(b))}</span></div>
+      <div class="bar"><i style="width:${Math.max(0,100-b.stock/b.total*100)}%"></i></div>
+      <div class="bmeta"><span>仅剩 <b style="color:#FF5722">${b.stock}</b> / ${b.total} 份</span>
+        <span>距结束 <span class="cd" data-end="${b.endAt}"></span></span></div>
+      <button class="grab" data-grab="${b.id}" onclick="grab('${b.id}')">⚡ 立即抢购</button>
+    </div>`).join('') : `<div class="empty" style="color:#fff">
+      ${state.bundles.length?'本场抢购已结束，等商家上一波吧～':'还没有限量套餐，商家可在后台创建秒杀套餐'}</div>`;
+  tick();
+}
+async function grab(id){
+  try{
+    const d=await api('/api/bundles/'+id+'/grab',{method:'POST'});
+    const b=getBundle(id); if(b) b.stock=d.stock;
+    state.cart['b__'+id]=(state.cart['b__'+id]||0)+1;
+    refreshCartBadge(); renderBundles();
+    toast('🎉 抢到了！已放入购物车');
+  }catch(e){}
+}
+function tick(){
+  document.querySelectorAll('[data-end]').forEach(el=>{
+    const diff=+el.dataset.end-Date.now();
+    if(diff<=0){ el.textContent='已结束'; return; }
+    const h=Math.floor(diff/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
+    el.textContent=(h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  });
+  document.querySelectorAll('[data-grab]').forEach(btn=>{
+    const b=getBundle(btn.dataset.grab); if(!b) return;
+    if(b.stock<=0){ btn.textContent='已抢光'; btn.disabled=true; }
+    else if(b.endAt<=Date.now()){ btn.textContent='已结束'; btn.disabled=true; }
+  });
+}
+setInterval(tick,1000);
+setInterval(()=>{
+  const el=document.getElementById('grabTicker'); if(!el) return;
+  const live=state.bundles.filter(b=>b.endAt>Date.now()&&b.stock>0);
+  const lc=document.getElementById('liveCount');
+  if(!live.length){
+    el.textContent='🔥 暂无进行中的抢购，等商家上架套餐';
+    if(lc) lc.style.display='none';
+    return;
+  }
+  if(lc) lc.style.display='';
+  const b=live[Math.floor(Math.random()*live.length)];
+  el.textContent='🔥 '+FAKE_NAMES[Math.floor(Math.random()*FAKE_NAMES.length)]+' 刚刚抢到了「'+b.name+'」';
+  if(lc) lc.textContent='🔥 '+(80+Math.floor(Math.random()*120))+' 人正在抢';
+},4000);
+
+/* ============ 店铺广场/详情 ============ */
+function renderShops(){
+  if(!state.shops.length){
+    document.getElementById('shopGrid').innerHTML=`<div class="empty" style="grid-column:1/-1">
+      还没有任何商家入驻 🏪<br>点右上角「＋ 商家入驻」开第一家店吧！</div>`;
+    return;
+  }
+  document.getElementById('shopGrid').innerHTML = state.shops.map(s=>{
+    const hot=state.bundles.some(b=>b.shopId===s.id&&b.endAt>Date.now()&&b.stock>0);
+    const mine=isOwner(s);
+    return `<div class="shop-card">
+      <div class="hit" onclick="openShop('${s.id}')"></div>
+      <div class="shop-top"><div class="shop-emoji">${s.emoji}</div>
+        <div><div class="shop-name">${esc(s.name)}${mine?'<span class="mine-tag">我的店</span>':''}${s.member&&s.member.on?'<span class="vip-tag">👑会员</span>':''}${hot?'<span class="hot-tag">抢购中</span>':''}</div>
+          <div class="shop-owner">摊主：${esc(s.owner||'匿名')}</div></div></div>
+      <div class="shop-meta"><span>📍 ${esc(s.location)}</span><span class="shop-count">${s.products.length} 样商品</span></div>
+      ${mine?`<div style="margin-top:12px;text-align:right"><button class="mini-btn" onclick="go('admin');enterShop('${s.id}')">⚙ 管理本店</button></div>`:''}
+    </div>`;
+  }).join('');
+}
+function openShop(id){
+  curShop=getShop(id); if(!curShop) return;
+  document.getElementById('shopHead').innerHTML=`
+    <div class="shop-emoji">${curShop.emoji}</div>
+    <div><h2>${esc(curShop.name)}${isOwner(curShop)?'<span class="mine-tag">我的店</span>':''}</h2>
+      <div class="info">👤 ${esc(curShop.owner||'匿名')}<br>📍 ${esc(curShop.location)}${curShop.contact?'<br>💬 '+esc(curShop.contact):''}</div></div>`;
+  renderMemberCard();
+  const bs=state.bundles.filter(b=>b.shopId===id&&b.endAt>Date.now());
+  document.getElementById('shopBundles').innerHTML = bs.length ? `
+    <h2>⚡ 本店限量套餐</h2>
+    <div class="bundle-grid">${bs.map(b=>`
+      <div class="bundle">
+        <div class="bundle-top"><div class="bundle-emoji">${b.emoji}</div>
+          <div><div class="bundle-name">${esc(b.name)}</div>
+            <div class="bundle-sub">${esc(b.desc)}</div></div></div>
+        <div class="bprice"><span class="now">${money(b.price)}</span>
+          <span class="old">原价 ${money(origPrice(b))}</span></div>
+        <div class="bar"><i style="width:${Math.max(0,100-b.stock/b.total*100)}%"></i></div>
+        <div class="bmeta"><span>仅剩 <b style="color:#FF5722">${b.stock}</b> 份</span>
+          <span>距结束 <span class="cd" data-end="${b.endAt}"></span></span></div>
+        <button class="grab" data-grab="${b.id}" onclick="grab('${b.id}')">⚡ 立即抢购</button>
+      </div>`).join('')}</div>` : '';
+  document.getElementById('shopProducts').innerHTML=curShop.products.map(p=>{
+    const lim=p.stock!=null;
+    const soldOut=lim&&p.stock<=0;
+    const vip=isMember(curShop.id)&&curShop.member&&curShop.member.on;
+    const vp=mPrice(curShop.id,p.price);
+    const priceHtml=vip?`<span class="member-price">${money(vp)}</span><span class="member-old">${money(p.price)}</span>`
+      :`<span class="price">${money(p.price)}</span>`;
+    return `<div class="product">
+      <div class="pimg">${p.emoji}</div>
+      <div class="pname">${esc(p.name)} ${lim?`<span class="lim">${soldOut?'已抢光':'仅剩'+p.stock}</span>`:''}${vip?'<span class="member-badge">会员价</span>':''}</div>
+      <div class="pbot">${priceHtml}
+        <button class="add" onclick="add('${curShop.id}','${p.id}')" ${soldOut?'disabled':''}>＋ 加购</button></div>
+    </div>`;
+  }).join('');
+  document.getElementById('delShopBtn').style.display=isOwner(curShop)?'':'none';
+  go('shop'); tick();
+}
+async function delShop(){
+  if(!curShop||!confirm('确定删除「'+curShop.name+'」吗？')) return;
+  try{
+    await api('/api/shops/'+curShop.id,{method:'DELETE'});
+    await bootstrap(); toast('已删除店铺'); go('home');
+  }catch(e){}
+}
+
+/* ============ 会员 ============ */
+function isMember(sid){ return !!(state.members && state.members[sid]); }
+function mPrice(sid,price){
+  const sh=getShop(sid);
+  if(isMember(sid)&&sh&&sh.member&&sh.member.on) return +(price*sh.member.discount).toFixed(2);
+  return price;
+}
+function renderMemberCard(){
+  const box=document.getElementById('memberCard'); if(!box||!curShop) return;
+  const sh=curShop;
+  if(!sh.member||!sh.member.on){ box.innerHTML=''; return; }
+  const joined=isMember(sh.id);
+  box.innerHTML=`
+    <div class="member-card">
+      <div>
+        <div class="mc-title">👑 ${esc(sh.name)} · 店铺会员</div>
+        <div class="mc-name">${joined?'⭐ 已开通会员':'开通会员，全店享 '+Math.round(sh.member.discount*10)+' 折'}</div>
+        <div class="mc-desc">${joined?'本店商品自动按会员价结算，永久有效':'加入后本店所有商品享专属折扣，省更多～'}</div>
+      </div>
+      ${joined?'<span class="member-badge">✓ 会员已生效</span>'
+        :`<button class="mc-btn" onclick="joinMember('${sh.id}')">👑 立即开通</button>`}
+    </div>`;
+}
+async function joinMember(sid){
+  try{
+    await api('/api/members/'+sid,{method:'POST'});
+    state.members[sid]=true;
+    renderMemberCard(); openShop(sid); toast('🎉 会员开通成功！已享专属折扣');
+  }catch(e){}
+}
+
+/* ============ 购物车 ============ */
+function cartEntries(){
+  const out=[];
+  Object.entries(state.cart).forEach(([k,q])=>{
+    if(q<=0) return;
+    if(k.startsWith('b__')){
+      const b=getBundle(k.slice(3)); if(!b) return;
+      const sh=getShop(b.shopId);
+      out.push({k,emoji:b.emoji,name:b.name+'（套餐）',price:mPrice(b.shopId,b.price),q,shopName:sh?sh.name:'',shopId:b.shopId});
+    }else{
+      const [sid,pid]=k.split('__'); const sh=getShop(sid);
+      const p=sh&&sh.products.find(x=>x.id===pid);
+      if(sh&&p) out.push({k,emoji:p.emoji,name:p.name,price:mPrice(sid,p.price),q,shopName:sh.name,shopId:sid});
+    }
+  });
+  return out;
+}
+function cartTotal(){ return cartEntries().reduce((a,e)=>a+e.price*e.q,0); }
+function cartCount(){ return cartEntries().reduce((a,e)=>a+e.q,0); }
+function refreshCartBadge(){ document.getElementById('cartNum').textContent=cartCount(); }
+async function add(sid,pid){
+  const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid); if(!p) return;
+  try{
+    if(p.stock!=null){
+      const d=await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:-1}});
+      p.stock=d.stock;
+    }
+    const k=ck(sid,pid);
+    state.cart[k]=(state.cart[k]||0)+1;
+    await api('/api/cart',{method:'POST',body:{cart:state.cart}});
+    refreshCartBadge(); toast('已加入购物车');
+  }catch(e){}
+}
+async function chg(k,d){
+  const e=cartEntries().find(x=>x.k===k); if(!e) return;
+  try{
+    if(d>0){
+      if(k.startsWith('b__')){
+        const bid=k.slice(3); const rr=await api('/api/bundles/'+bid+'/grab',{method:'POST'});
+        const b=getBundle(bid); if(b) b.stock=rr.stock;
+      }else{
+        const [sid,pid]=k.split('__');
+        const rr=await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:-1}});
+        const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid); if(p) p.stock=rr.stock;
+      }
+    }else if(d<0){
+      if(k.startsWith('b__')){
+        const bid=k.slice(3); const b=getBundle(bid);
+        if(b) await api('/api/bundles/'+bid,{method:'PUT',body:{stock:b.stock+1}});
+      }else{
+        const [sid,pid]=k.split('__');
+        await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:1}});
+        const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid); if(p&&p.stock!=null) p.stock++;
+      }
+    }
+    state.cart[k]=(state.cart[k]||0)+d;
+    if(state.cart[k]<=0) delete state.cart[k];
+    await api('/api/cart',{method:'POST',body:{cart:state.cart}});
+    refreshCartBadge(); renderCart();
+  }catch(e){}
+}
+function renderCart(){
+  const list=cartEntries();
+  document.getElementById('cartList').innerHTML=list.length?list.map(e=>`
+    <div class="cart-row"><span style="font-size:24px">${e.emoji}</span>
+      <div class="cname">${esc(e.name)}<div class="cshop">来自：${esc(e.shopName)}</div></div>
+      <div class="qty"><button onclick="chg('${e.k}',-1)">−</button><span>${e.q}</span>
+        <button onclick="chg('${e.k}',1)">＋</button></div>
+      <b style="color:var(--red)">${money(e.price*e.q)}</b></div>`).join('')
+    :'<div class="empty">购物车还是空的，去店铺逛逛吧～</div>';
+  const total=cartTotal();
+  document.getElementById('totalPrice').textContent=money(total);
+  const btn=document.getElementById('checkoutBtn');
+  btn.disabled=list.length===0; btn.textContent=list.length?`立即支付 · ${money(total)}`:'立即支付';
+}
+
+/* ============ 商家入驻 ============ */
+let joinEmoji='🌶️';
+function initJoin(){
+  joinEmoji='🌶️';
+  document.getElementById('emojiPick').innerHTML=EMOJIS.map(e=>
+    `<button class="${e===joinEmoji?'sel':''}" onclick="pickEmoji(this,'${e}')">${e}</button>`).join('');
+  document.getElementById('prodLines').innerHTML=''; addLine();
+}
+function pickEmoji(btn,e){
+  document.querySelectorAll('#emojiPick button').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel'); joinEmoji=e;
+}
+function addLine(name='',price=''){
+  const div=document.createElement('div'); div.className='prod-line';
+  div.innerHTML=`<input placeholder="商品名" value="${esc(name)}">
+    <input class="pprice" type="number" min="0" step="0.1" placeholder="价格" value="${price}">
+    <button onclick="this.parentNode.remove()">×</button>`;
+  document.getElementById('prodLines').appendChild(div);
+}
+async function submitJoin(){
+  if(!me){ showAuth(); return; }
+  const name=document.getElementById('f-name').value.trim();
+  const loc=document.getElementById('f-loc').value.trim();
+  if(!name){ alert('请填写店铺名称'); return; }
+  if(!loc){ alert('请填写摊位位置'); return; }
+  const products=[];
+  for(const l of document.querySelectorAll('#prodLines .prod-line')){
+    const n=l.querySelector('input').value.trim();
+    const p=parseFloat(l.querySelector('.pprice').value);
+    if(n&&!isNaN(p)&&p>=0) products.push({name:n,price:p});
+  }
+  if(!products.length){ alert('请至少填写一个商品'); return; }
+  try{
+    await api('/api/shops',{method:'POST',body:{name,owner:document.getElementById('f-owner').value.trim()||me.nickname,
+      location:loc,contact:document.getElementById('f-contact').value.trim(),emoji:joinEmoji,products}});
+    ['f-name','f-owner','f-loc','f-contact'].forEach(x=>document.getElementById(x).value='');
+    await bootstrap(); toast('入驻成功！现在你是这家店的店主'); go('home');
+  }catch(e){}
+}
+
+/* ============ 商家后台 ============ */
+function renderAdminEntry(){
+  document.getElementById('adminLogin').style.display='';
+  document.getElementById('adminPanel').style.display='none';
+  const mine=state.shops.filter(isOwner);
+  document.getElementById('adminShopList').innerHTML=mine.length?mine.map(s=>`
+    <div class="admin-shop"><b>${s.emoji} ${esc(s.name)}</b>
+      <p>摊主 ${esc(s.owner||'匿名')} · ${esc(s.location)}</p>
+      <button onclick="enterShop('${s.id}')">⚙ 管理本店</button></div>`).join('')
+    :'<div class="empty" style="grid-column:1/-1">你还没有店铺，去「＋ 商家入驻」开一家吧～</div>';
+}
+function enterShop(sid){
+  const sh=getShop(sid); if(!sh||!isOwner(sh)){ toast('只能管理自己的店铺'); return; }
+  state.adminShop=sid; renderAdmin();
+}
+function renderAdmin(){
+  const sh=getShop(state.adminShop); if(!sh){ renderAdminEntry(); return; }
+  document.getElementById('adminLogin').style.display='none';
+  const p=document.getElementById('adminPanel'); p.style.display='';
+  const myBundles=state.bundles.filter(b=>b.shopId===sh.id);
+  const myOrders=state.orders.filter(o=>(o.shopIds||[]).includes(sh.id));
+  p.innerHTML=`
+    <h2>⚙ 后台：${esc(sh.name)}</h2>
+    <div class="panel">
+      <h3>① 店铺信息</h3>
+      <div class="frow"><label>店铺名称</label><input id="a-name" value="${esc(sh.name)}"></div>
+      <div class="frow"><label>摊主</label><input id="a-owner" value="${esc(sh.owner||'')}"></div>
+      <div class="frow"><label>摊位位置</label><input id="a-loc" value="${esc(sh.location)}"></div>
+      <div class="frow"><label>联系方式</label><input id="a-contact" value="${esc(sh.contact||'')}"></div>
+      <div class="frow"><label>图标</label><div class="emoji-pick" id="a-emoji">
+        ${EMOJIS.map(e=>`<button class="${e===sh.emoji?'sel':''}" onclick="pickAdminEmoji(this,'${e}')">${e}</button>`).join('')}</div></div>
+      <h3>② 商品管理（库存留空＝不限量）</h3>
+      <div id="a-products">${sh.products.map(pr=>`
+        <div class="arow">
+          <input class="an" data-pid="${pr.id}" value="${esc(pr.name)}">
+          <input class="ap" type="number" min="0" step="0.1" data-p="${pr.id}" value="${pr.price}">
+          <input class="as" type="number" min="0" data-s="${pr.id}" value="${pr.stock==null?'':pr.stock}" placeholder="不限">
+          <label>限量</label>
+          <button onclick="delProduct('${pr.id}')">×</button>
+        </div>`).join('')}</div>
+      <button class="addline" onclick="addProduct()">＋ 添加商品</button>
+      <h3>③ 店铺会员</h3>
+      <div class="member-set">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-bottom:10px">
+          <input type="checkbox" id="a-member-on" ${sh.member&&sh.member.on?'checked':''} style="width:auto"> 开启本店会员
+        </label>
+        <div class="frow"><label>会员折扣（0.9＝9折，0.8＝8折）</label>
+          <input id="a-member-discount" type="number" min="0.1" max="1" step="0.05"
+            value="${sh.member?sh.member.discount:0.9}"></div>
+        <div class="hint">开启后，加入会员的同学在本店购物自动享受会员价。</div>
+      </div>
+      <h3>④ 限量套餐（秒杀）</h3>
+      ${myBundles.map(b=>`
+        <div class="bundle-admin">
+          <div class="ba-top"><div><b>${b.emoji} ${esc(b.name)}</b>
+            <div style="font-size:11px;opacity:.6">${esc(b.desc)} · 售价 ${money(b.price)} · 剩 ${b.stock}/${b.total} 份</div></div>
+            <div class="ba-act">
+              <button class="bbtn" onclick="resetBundle('${b.id}')">重开抢购</button>
+              <button class="bbtn2" onclick="delBundle('${b.id}')">删除</button>
+            </div></div>
+        </div>`).join('')||'<div class="hint">还没有套餐，下面创建一个 👇</div>'}
+      <div class="frow" style="margin-top:14px"><label>套餐名称</label><input id="b-name" placeholder="例：霸王丝双味尝鲜包"></div>
+      <div class="frow"><label>包含商品（填数量，0＝不选）</label>
+        <div class="pick-products">${sh.products.map(pr=>`
+          <label>${esc(pr.name)} <input type="number" min="0" value="0" data-bpid="${pr.id}"></label>`).join('')}</div></div>
+      <div class="frow"><label>套餐价（元）</label><input id="b-price" type="number" min="0" step="0.1" placeholder="例：4.5"></div>
+      <div class="frow"><label>限量份数</label><input id="b-total" type="number" min="1" value="10"></div>
+      <div class="frow"><label>抢购时长（分钟）</label><input id="b-mins" type="number" min="1" value="30"></div>
+      <button class="addline" onclick="createBundle('${sh.id}')">＋ 创建抢购套餐</button>
+      <h3>⑤ 本店会员</h3>
+      <div class="hint">${Object.keys(state.members||{}).filter(id=>id===sh.id).length?'已有 '+Object.keys(state.members).filter(id=>id===sh.id).length+' 位同学开通会员':'暂无会员'}</div>
+      <h3>⑥ 本店订单</h3>
+      ${myOrders.length?myOrders.slice().reverse().map(o=>`<div class="order">
+        <div>${esc(o.items)}<br><small>${esc(o.time)} · ${money(o.total)}</small></div>
+        <span class="badge ${o.type==='school'?'school':'paid'}">${o.type==='school'?'到校付款':'已支付'}</span></div>`).join('')
+        :'<div class="hint">暂无订单</div>'}
+      <div class="savebar">
+        <button class="btn-save" onclick="saveAdmin()">💾 保存修改</button>
+        <button class="btn-out" onclick="exitAdmin()">退出后台</button>
+      </div>
+    </div>`;
+}
+let adminEmoji='🌶️';
+function pickAdminEmoji(btn,e){
+  document.querySelectorAll('#a-emoji button').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel'); adminEmoji=e;
+}
+async function addProduct(){
+  const sh=getShop(state.adminShop);
+  sh.products.push({id:uid(),name:'新商品',price:1,emoji:sh.emoji,stock:null});
+  try{ await api('/api/shops/'+sh.id,{method:'PUT',body:{products:sh.products}}); toast('已添加'); renderAdmin(); }
+  catch(e){ sh.products.pop(); }
+}
+async function delProduct(pid){
+  const sh=getShop(state.adminShop);
+  sh.products=sh.products.filter(p=>p.id!==pid);
+  state.bundles.forEach(b=>{ if(b.shopId===sh.id) b.items=b.items.filter(it=>it.pid!==pid); });
+  try{ await api('/api/shops/'+sh.id,{method:'PUT',body:{products:sh.products}}); toast('已删除商品'); renderAdmin(); }
+  catch(e){}
+}
+async function saveAdmin(){
+  const sh=getShop(state.adminShop);
+  sh.name=document.getElementById('a-name').value.trim()||sh.name;
+  sh.owner=document.getElementById('a-owner').value.trim();
+  sh.location=document.getElementById('a-loc').value.trim();
+  sh.contact=document.getElementById('a-contact').value.trim();
+  sh.emoji=adminEmoji||sh.emoji;
+  sh.products.forEach(pr=>{
+    const n=document.querySelector(`[data-pid="${pr.id}"]`);
+    const p=document.querySelector(`[data-p="${pr.id}"]`);
+    const s=document.querySelector(`[data-s="${pr.id}"]`);
+    if(n&&n.value.trim()) pr.name=n.value.trim();
+    if(p&&!isNaN(parseFloat(p.value))) pr.price=parseFloat(p.value);
+    if(s) pr.stock = s.value.trim()===''?null:Math.max(0,parseInt(s.value));
+  });
+  const mOn=document.getElementById('a-member-on');
+  const mDis=document.getElementById('a-member-discount');
+  if(mOn&&mDis){
+    let d=parseFloat(mDis.value); if(isNaN(d)||d<0.1||d>1) d=0.9;
+    sh.member={on:mOn.checked, discount:d};
+  }
+  try{
+    await api('/api/shops/'+sh.id,{method:'PUT',body:{name:sh.name,owner:sh.owner,location:sh.location,
+      contact:sh.contact,emoji:sh.emoji,products:sh.products,member:sh.member}});
+    toast('已保存到云端'); renderAdmin();
+  }catch(e){}
+}
+async function createBundle(sid){
+  const name=document.getElementById('b-name').value.trim();
+  const price=parseFloat(document.getElementById('b-price').value);
+  const total=parseInt(document.getElementById('b-total').value);
+  const mins=parseInt(document.getElementById('b-mins').value)||30;
+  if(!name||isNaN(price)||!total||total<1){ alert('请填套餐名称、价格、份数'); return; }
+  const items=[];
+  document.querySelectorAll('[data-bpid]').forEach(inp=>{
+    const q=parseInt(inp.value)||0; if(q>0) items.push({pid:inp.dataset.bpid,qty:q});
+  });
+  if(!items.length){ alert('请至少选择一个商品并填数量'); return; }
+  const sh=getShop(sid);
+  const desc=items.map(it=>{
+    const p=sh.products.find(x=>x.id===it.pid); return p?p.name+'×'+it.qty:'';
+  }).filter(Boolean).join(' + ');
+  try{
+    await api('/api/bundles',{method:'POST',body:{shopId:sid,name,emoji:sh.emoji,items,desc,price,total,mins}});
+    await bootstrap(); toast('抢购套餐已创建并开抢！'); enterShop(sid);
+  }catch(e){}
+}
+async function resetBundle(id){
+  try{ await api('/api/bundles/'+id,{method:'PUT',body:{reset:true}}); await bootstrap(); toast('已重新开抢'); enterShop(state.adminShop); }
+  catch(e){}
+}
+async function delBundle(id){
+  if(!confirm('删除这个抢购套餐？')) return;
+  try{ await api('/api/bundles/'+id,{method:'DELETE'}); delete state.cart['b__'+id]; await bootstrap(); toast('已删除'); enterShop(state.adminShop); }
+  catch(e){}
+}
+function exitAdmin(){ state.adminShop=null; renderAdminEntry(); }
+
+/* ============ 订单 ============ */
+function renderOrders(){
+  const box=document.getElementById('orderList');
+  const mine=state.orders.filter(o=>!o.buyerId||o.buyerId===me?.id);
+  if(!mine.length){ box.innerHTML='<div class="empty">还没有订单哦～</div>'; return; }
+  box.innerHTML=mine.slice().reverse().map(o=>`
+    <div class="order"><div><b>${esc(o.items)}</b><br><small>${esc(o.time)} · ${money(o.total)}</small></div>
+      <span class="badge ${o.type==='school'?'school':'paid'}">
+        ${o.type==='school'?'🏫 到学校付款':'✅ 已支付'}</span></div>`).join('');
+}
+
+/* ============ 平台总后台 ============ */
+function renderMasterEntry(){
+  if(!me){ showAuth(); return; }
+  if(!me.isAdmin){
+    document.getElementById('masterLogin').style.display='';
+    document.getElementById('masterPanel').style.display='none';
+    document.getElementById('masterLogin').innerHTML=`<h2>🔐 平台总后台</h2>
+      <div class="empty">只有平台管理员可以进入。</div>`;
+    return;
+  }
+  renderMaster();
+}
+async function renderMaster(){
+  document.getElementById('masterLogin').style.display='none';
+  const p=document.getElementById('masterPanel'); p.style.display='';
+  let stats={shops:state.shops.length,products:state.shops.reduce((a,s)=>a+s.products.length,0),
+    bundles:state.bundles.length,orders:state.orders.length,
+    paid:state.orders.filter(o=>o.type!=='school').length,members:Object.keys(state.members||{}).length,
+    sales:state.orders.reduce((a,o)=>a+o.total,0),users:0};
+  try{ Object.assign(stats, await api('/api/admin/stats')); }catch(e){}
+  p.innerHTML=`
+    <h2>🔐 平台总后台 · 全校数据</h2>
+    <div class="stats">
+      <div class="stat"><div class="sv">${stats.users}</div><div class="sl">注册用户</div></div>
+      <div class="stat"><div class="sv">${stats.shops}</div><div class="sl">入驻商家</div></div>
+      <div class="stat"><div class="sv">${stats.products}</div><div class="sl">在售商品</div></div>
+      <div class="stat"><div class="sv">${stats.bundles}</div><div class="sl">抢购套餐</div></div>
+      <div class="stat"><div class="sv">${stats.orders}</div><div class="sl">总订单</div></div>
+      <div class="stat"><div class="sv">${stats.paid}</div><div class="sl">已支付</div></div>
+      <div class="stat"><div class="sv">${stats.members}</div><div class="sl">会员数</div></div>
+      <div class="stat"><div class="sv">${money(stats.sales)}</div><div class="sl">累计销售额</div></div>
+    </div>
+    <div class="panel" style="max-width:none;margin-top:18px">
+      <h3>① 全部商家</h3>
+      ${state.shops.length?state.shops.map(s=>`
+        <div class="master-row">
+          <div><b>${s.emoji} ${esc(s.name)}</b>
+            <div style="font-size:11px;opacity:.6">${esc(s.owner||'匿名')} · ${esc(s.location)} · ${s.products.length} 样商品 · 店主 ${esc(s.ownerId||'')}</div></div>
+          <button class="bbtn2" onclick="masterDelShop('${s.id}')">删除</button>
+        </div>`).join(''):'<div class="hint">暂无商家</div>'}
+      <h3>② 全部抢购套餐
+        <button class="master-add" onclick="masterAddBundle()">＋ 增加套餐</button></h3>
+      ${state.bundles.length?state.bundles.map(b=>`
+        <div class="master-row">
+          <div><b>${b.emoji} ${esc(b.name)}</b>
+            <div style="font-size:11px;opacity:.6">${esc(getShop(b.shopId)?.name||'')} · ${money(b.price)} · 剩 ${b.stock}/${b.total} 份</div></div>
+          <button class="bbtn" onclick="masterResetBundle('${b.id}')">重开</button>
+          <button class="bbtn2" onclick="masterDelBundle('${b.id}')">删除</button>
+        </div>`).join(''):'<div class="hint">暂无套餐</div>'}
+      <h3>③ 全部订单</h3>
+      ${state.orders.length?state.orders.slice().reverse().map(o=>`
+        <div class="master-row">
+          <div><b>${esc(o.items)}</b>
+            <div style="font-size:11px;opacity:.6">${esc(o.time)} · ${money(o.total)}</div></div>
+          <span class="badge ${o.type==='school'?'school':'paid'}">${o.type==='school'?'到校付款':'已支付'}</span>
+        </div>`).join(''):'<div class="hint">暂无订单</div>'}
+      <h3>④ 危险操作</h3>
+      <button class="bbtn2" style="background:var(--red);color:#fff;width:100%;padding:12px" onclick="masterReset()">⚠ 清空全部数据（重置平台）</button>
+      <div class="savebar"><button class="btn-out" onclick="go('home')">返回前台</button></div>
+    </div>`;
+}
+async function masterDelShop(id){
+  if(!confirm('删除该商家及其商品、套餐？')) return;
+  try{ await api('/api/shops/'+id,{method:'DELETE'}); await bootstrap(); renderMaster(); toast('已删除商家'); }
+  catch(e){}
+}
+async function masterDelBundle(id){
+  try{ await api('/api/bundles/'+id,{method:'DELETE'}); delete state.cart['b__'+id];
+    await api('/api/cart',{method:'POST',body:{cart:state.cart}}); await bootstrap(); renderMaster(); toast('已删除套餐'); }
+  catch(e){}
+}
+async function masterResetBundle(id){
+  try{ await api('/api/bundles/'+id,{method:'PUT',body:{reset:true}}); await bootstrap(); renderMaster(); toast('已重开抢购'); }
+  catch(e){}
+}
+function masterAddBundle(){
+  if(!state.shops.length){ toast('请先让商家入驻'); return; }
+  openModal(`
+    <h3>＋ 增加抢购套餐</h3>
+    <div class="sub">为商家创建一个限量秒杀套餐</div>
+    <div style="text-align:left">
+      <div class="frow"><label>选择商家</label>
+        <select id="mb-shop" onchange="renderMasterProdPick()" style="width:100%;padding:11px;border:2px solid #eee;border-radius:11px;font-family:inherit">
+          ${state.shops.map(s=>`<option value="${s.id}">${s.emoji} ${esc(s.name)}</option>`).join('')}
+        </select></div>
+      <div class="frow"><label>套餐名称</label><input id="mb-name" placeholder="例：霸王丝尝鲜包"></div>
+      <div class="frow"><label>包含商品（填数量，0＝不选）</label>
+        <div class="pick-products" id="mb-prodPick"></div></div>
+      <div class="frow"><label>套餐价（元）</label><input id="mb-price" type="number" min="0" step="0.1" placeholder="例：4.5"></div>
+      <div class="frow" style="display:flex;gap:8px">
+        <div style="flex:1"><label>限量份数</label><input id="mb-total" type="number" min="1" value="10"></div>
+        <div style="flex:1"><label>时长(分钟)</label><input id="mb-mins" type="number" min="1" value="30"></div>
+      </div>
+    </div>
+    <button class="pay-now" style="margin-top:8px" onclick="masterSaveBundle()">✅ 创建套餐</button>
+    <div class="back-link" onclick="closeModal()">取消</div>`);
+  renderMasterProdPick();
+}
+function renderMasterProdPick(){
+  const sid=document.getElementById('mb-shop').value;
+  const sh=getShop(sid);
+  const box=document.getElementById('mb-prodPick');
+  if(!box||!sh) return;
+  box.innerHTML=sh.products.map(pr=>`<label>${esc(pr.name)} <input type="number" min="0" value="0" data-mbp="${pr.id}"></label>`).join('')
+    || '<div class="hint">该商家还没有商品</div>';
+}
+async function masterSaveBundle(){
+  const sid=document.getElementById('mb-shop').value;
+  const sh=getShop(sid); if(!sh) return;
+  const name=document.getElementById('mb-name').value.trim();
+  const price=parseFloat(document.getElementById('mb-price').value);
+  const total=parseInt(document.getElementById('mb-total').value);
+  const mins=parseInt(document.getElementById('mb-mins').value)||30;
+  if(!name||isNaN(price)||!total||total<1){ alert('请填套餐名称、价格、份数'); return; }
+  const items=[];
+  document.querySelectorAll('[data-mbp]').forEach(inp=>{
+    const q=parseInt(inp.value)||0; if(q>0) items.push({pid:inp.dataset.mbp,qty:q});
+  });
+  if(!items.length){ alert('请至少选一个商品并填数量'); return; }
+  const desc=items.map(it=>{
+    const p=sh.products.find(x=>x.id===it.pid); return p?p.name+'×'+it.qty:'';
+  }).filter(Boolean).join(' + ');
+  try{
+    await api('/api/bundles',{method:'POST',body:{shopId:sid,name,emoji:sh.emoji,items,desc,price,total,mins}});
+    closeModal(); await bootstrap(); renderMaster(); toast('套餐已创建并开抢');
+  }catch(e){}
+}
+async function masterReset(){
+  if(!confirm('确定清空全部商家、商品、套餐、订单？此操作不可恢复！')) return;
+  if(!confirm('再次确认：真的要重置整个平台吗？')) return;
+  try{
+    await api('/api/admin/reset',{method:'DELETE'});
+    await api('/api/cart/clear',{method:'POST'});
+    await bootstrap(); go('home'); toast('平台已重置');
+  }catch(e){}
+}
+
+/* ============ 仿真收银台 ============ */
+let chosen='wx', currentTotal=0, currentDesc='', currentShopIds=[];
+function openModal(html){
+  document.getElementById('modal').innerHTML=html;
+  document.getElementById('mask').classList.add('show');
+}
+function openCheckout(){
+  const list=cartEntries(); if(!list.length) return;
+  currentTotal=cartTotal();
+  currentDesc=list.map(e=>e.name+'×'+e.q).join('，');
+  currentShopIds=[...new Set(list.map(e=>e.shopId))];
+  chosen='wx';
+  openModal(`
+    <div class="cashier">
+      <div class="cashier-head"><div class="shop">校园零食铺 · 收银台</div>
+        <div class="amt">${money(currentTotal)}</div>
+        <div style="font-size:11px;opacity:.5">${esc(currentDesc)}</div></div>
+      <div class="pay-list">
+        <div class="pay-opt sel" id="p-wx" onclick="pick('wx')"><span class="ico ico-wx">💬</span>
+          <span class="txt"><b>微信支付</b><small>推荐使用微信快捷支付</small></span><span class="radio"></span></div>
+        <div class="pay-opt" id="p-ali" onclick="pick('ali')"><span class="ico ico-ali">💙</span>
+          <span class="txt"><b>支付宝</b><small>使用支付宝账户付款</small></span><span class="radio"></span></div>
+        <div class="pay-opt" id="p-card" onclick="pick('card')"><span class="ico ico-card">💳</span>
+          <span class="txt"><b>银行卡支付</b><small>储蓄卡 / 信用卡</small></span><span class="radio"></span></div>
+        <div class="pay-opt" id="p-school" onclick="pick('school')"><span class="ico ico-school">🏫</span>
+          <span class="txt"><b>到学校付款</b><small>货到付款，送到学校再给钱</small></span><span class="radio"></span></div>
+      </div>
+      <button class="pay-now" onclick="toPay()">${money(currentTotal)} &nbsp;确认支付</button>
+      <div class="disclaimer">演示收银台 · 不会产生真实扣款</div>
+    </div>`);
+}
+function pick(m){
+  chosen=m;
+  ['wx','ali','card','school'].forEach(k=>{
+    const el=document.getElementById('p-'+k); if(el) el.className='pay-opt'+(m===k?' sel':'');
+  });
+  document.querySelector('.pay-now').textContent=(m==='school'?'立即下单 · ':'确认支付 · ')+money(currentTotal);
+}
+const PAY_INFO={wx:{name:'微信支付',color:'#07C160',icon:'💬'},ali:{name:'支付宝',color:'#1677FF',icon:'💙'},card:{name:'银行卡支付',color:'#F5A623',icon:'💳'}};
+function toPay(){
+  if(chosen==='school'){ commitOrder('school'); showResult(false,currentDesc,currentTotal); return; }
+  const info=PAY_INFO[chosen];
+  openModal(`
+    <div class="paypage">
+      <div class="pp-head" style="color:${info.color}">${info.icon} ${info.name} · 确认付款</div>
+      <div class="pp-amt">${money(currentTotal)}</div>
+      <div class="pp-to">收款方：校园零食铺</div>
+      <div class="pwdbots" id="pwdbots">${'<i></i>'.repeat(6)}</div>
+      <div style="font-size:12px;opacity:.6">请输入 6 位支付密码（演示：点数字键即可）</div>
+      <div class="keypad">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="press(${n})">${n}</button>`).join('')}
+        <button onclick="press('c')">清除</button><button onclick="press(0)">0</button>
+        <button onclick="press('x')">⌫</button>
+      </div>
+      <button class="pay-now" style="margin-top:14px;background:${info.color}" onclick="confirmPay()">确认付款 ${money(currentTotal)}</button>
+      <div class="back-link" onclick="openCheckout()">〈 返回选择支付方式</div>
+    </div>`);
+  pwd='';
+}
+let pwd='';
+function press(k){
+  if(k==='c') pwd=''; else if(k==='x') pwd=pwd.slice(0,-1);
+  else if(pwd.length<6) pwd+=String(k);
+  document.querySelectorAll('#pwdbots i').forEach((b,i)=>{
+    b.className=i<pwd.length?'on':''; b.textContent=i<pwd.length?'•':'';
+  });
+}
+async function commitOrder(type){
+  const time=new Date().toLocaleString('zh-CN',{hour12:false});
+  try{
+    await api('/api/orders',{method:'POST',body:{items:currentDesc,total:currentTotal,shopIds:currentShopIds,time,type}});
+    state.orders.push({items:currentDesc,total:currentTotal,shopIds:currentShopIds,time,type,buyerId:me.id});
+    await api('/api/cart/clear',{method:'POST'});
+    state.cart={}; refreshCartBadge(); renderCart();
+  }catch(e){}
+}
+function confirmPay(){
+  if(pwd.length<6){ toast('请输入 6 位支付密码'); return; }
+  openModal(`<div class="checking"><div class="spinner"></div>
+    <h3 style="font-size:17px">正在查询支付结果…</h3>
+    <div class="sub" style="margin-top:6px">自动核对支付状态，请稍候</div></div>`);
+  setTimeout(()=>{
+    commitOrder('paid'); showResult(true,currentDesc,currentTotal);
+  },1600);
+}
+function showResult(paid,desc,total){
+  const mname=paid?(PAY_INFO[chosen]?PAY_INFO[chosen].name:'在线支付'):'到学校付款';
+  openModal(`
+    <div class="success"><div class="tick">${paid?'✅':'🏫'}</div>
+      <h3>${paid?'支付成功！':'下单成功！'}</h3>
+      <div class="sub">${paid?'支付结果已自动确认':'已选择到学校付款，送到后再给钱'}</div>
+      <div class="fake-shell" style="text-align:left;margin-top:14px">
+        <div>商品：${esc(desc)}</div>
+        <div style="margin-top:6px">金额：<b style="color:var(--red)">${money(total)}</b></div>
+        <div style="margin-top:6px">${paid?'支付方式：'+mname:'付款方式：到学校付款'}</div>
+      </div>
+      <button class="pay-now" style="background:var(--ink);color:var(--yellow)" onclick="closeModal()">好的</button>
+    </div>`);
+}
+function closeModal(){ document.getElementById('mask').classList.remove('show'); }
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),1500);
+}
+document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='mask') closeModal(); });
+document.getElementById('checkoutBtn').addEventListener('click',openCheckout);
+renderAuthFields();
+(async function init(){
+  try{
+    const d=await api('/api/me');  // 依靠 cookie 判定登录态
+    me=d.user; await bootstrap(); hideAuth();
+  }catch(e){
+    TOKEN=''; me=null; localStorage.removeItem('snack_token'); showAuth();
+  }
+  renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+})();
+</script>
+</body>
+</html>
