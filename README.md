@@ -1,6 +1,6 @@
 # 校园零食铺
 
-一个面向校园场景的零食团购网站，采用 Flask + SQLite 的全栈实现，前后端分离部署在同一个服务中。
+一个面向校园场景的零食团购网站，采用 Flask + CloudBase PostgreSQL 的全栈实现，前后端部署在同一个服务中。数据存放在云端数据库，容器重启不丢失。
 
 ## 功能
 
@@ -23,14 +23,32 @@ python app.py
 PORT=8080 python app.py
 ```
 
-首次启动会在项目目录自动创建 `data.db`。
+数据层走 CloudBase PostgreSQL HTTP API，需要在环境变量中配置 `TCB_API_KEY`（服务端 API Key）和可选的 `TCB_ENV_ID`（默认 `mango-air-vault-union-d9756d7cf2`）。表结构定义在 `cloudbase/migrations/` 下。
 
 ## 技术栈
 
 - 后端：Flask（Python 3）
-- 数据库：SQLite（WAL 模式）
+- 数据库：腾讯云 CloudBase PostgreSQL（体验版免费额度，PostgREST HTTP API）
 - 前端：原生 HTML / CSS / JavaScript（单文件 `index.html`）
+
+## 邀请码门禁
+
+网站设有邀请码门禁，进入前需输入有效邀请码。邀请码通过环境变量 `INVITE_CODES` 配置（多个用逗号分隔），不写入公开仓库。本地开发时也可放在 `invite_codes.json`（已加入 `.gitignore`）。
+
+## 部署（腾讯云 CloudBase 云托管）
+
+`cloudrun/` 目录包含容器化部署所需文件：
+
+```bash
+# 环境变量 INVITE_CODES 传入邀请码，PORT 默认 3000
+docker build -t campus-snack .
+docker run -p 3000:3000 -e INVITE_CODES="码1,码2" campus-snack
+```
+
+线上服务域名：`https://campus-snack-358765-13-1465398606.sh.run.tcloudbase.com/`
+
+> 数据已迁移到 CloudBase PostgreSQL，容器重启或缩容不会丢数据。数据库迁移文件在 `cloudbase/migrations/`。`TCB_API_KEY` 是服务端凭据，不要提交到仓库。代码中的 `SECRET_KEY` 和管理员密钥仅供演示，正式部署前请更换。
 
 ## 说明
 
-注册时填写管理员密钥 `8888` 可获得管理员权限。代码中的 `SECRET_KEY` 和管理员密钥仅供演示，部署到公开环境前请务必更换。
+注册时填写管理员密钥 `8888` 可获得管理员权限。
