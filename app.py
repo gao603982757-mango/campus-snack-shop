@@ -35,7 +35,8 @@ def make_invite_token():
     return base64.urlsafe_b64encode((raw + '|' + sig).encode()).decode()
 
 def has_invite():
-    tok = request.cookies.get('snack_invite', '')
+    # 跨域部署（GitHub Pages）时 Cookie 不会自动带上，允许 Header 传递
+    tok = request.headers.get('X-Snack-Invite', '') or request.cookies.get('snack_invite', '')
     try:
         raw = base64.urlsafe_b64decode(tok.encode()).decode()
         salt, ts, sig = raw.split('|')
@@ -46,8 +47,22 @@ def has_invite():
     except Exception:
         return False
 
+@app.after_request
+def cors(resp):
+    origin = request.headers.get('Origin', '')
+    # 允许 GitHub Pages 等任意来源跨域调用（公开演示站）
+    if origin:
+        resp.headers['Access-Control-Allow-Origin'] = origin
+        resp.headers['Access-Control-Allow-Credentials'] = 'true'
+        resp.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-Snack-Token, X-Snack-Invite, Authorization'
+        resp.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+        resp.headers['Vary'] = 'Origin'
+    return resp
+
 @app.before_request
 def invite_gate():
+    if request.method == 'OPTIONS':
+        return make_response('', 204)
     p = request.path
     if p.startswith('/api/') and p not in ('/api/invite/verify', '/api/invite/status', '/api/_debug'):
         if not has_invite():
@@ -163,8 +178,9 @@ def api_invite_verify():
     code = str(b.get('code', '')).strip().upper()
     if not code or code not in INVITE_CODES:
         return jsonify({'ok': False, 'err': '邀请码不正确'})
-    resp = make_response(jsonify({'ok': True}))
-    resp.set_cookie('snack_invite', make_invite_token(), max_age=30*86400,
+    itok = make_invite_token()
+    resp = make_response(jsonify({'ok': True, 'inviteToken': itok}))
+    resp.set_cookie('snack_invite', itok, max_age=30*86400,
                     httponly=True, samesite='Lax', path='/')
     return resp
 
