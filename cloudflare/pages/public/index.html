@@ -334,6 +334,8 @@
   .chat-msg .who{font-size:11px;opacity:.6;margin-bottom:2px;}
   .chat-msg.them{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;}
   .chat-msg.mine{background:var(--yellow);align-self:flex-end;border-bottom-right-radius:4px;}
+  .chat-msg.sys{background:#fff3e0;border:1px dashed #f0b429;color:#8a5a00;align-self:center;
+    max-width:92%;text-align:center;font-size:12px;padding:8px 12px;}
   .chat-input{display:flex;gap:8px;margin-top:10px;}
   .chat-input input{flex:1;padding:12px;border:2px solid var(--yellow-soft);border-radius:12px;font-size:14px;font-family:inherit;}
   .chat-input button{background:var(--ink);color:var(--yellow);padding:0 18px;border-radius:12px;font-weight:800;}
@@ -1273,9 +1275,11 @@ async function loadChat(){
   try{
     const d=await api('/api/messages/'+chatShopId);
     const box=document.getElementById('chatMsgs'); if(!box) return;
-    box.innerHTML=d.messages.length ? d.messages.map(m=>`
-      <div class="chat-msg ${m.userId===me?.id?'mine':'them'}">
-        <div class="who">${esc(m.nickname)} · ${timeAgo(m.created)}</div>${esc(m.text)}</div>`).join('')
+    box.innerHTML=d.messages.length ? d.messages.map(m=>{
+      if(m.userId==='system') return `<div class="chat-msg sys">${esc(m.text)}<div class="who">${timeAgo(m.created)}</div></div>`;
+      return `<div class="chat-msg ${m.userId===me?.id?'mine':'them'}">
+        <div class="who">${esc(m.nickname)} · ${timeAgo(m.created)}</div>${esc(m.text)}</div>`;
+    }).join('')
       : '<div class="hint">还没有消息，来说第一句吧～</div>';
     box.scrollTop=box.scrollHeight;
   }catch(e){}
