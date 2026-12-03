@@ -104,6 +104,13 @@
     padding:5px 9px;border-radius:8px;white-space:nowrap;}
   .order-del:hover{background:#fff0f0;}
   .order-del:disabled{opacity:.6;cursor:default;}
+  .qr-set{background:#fff;border-radius:14px;padding:14px;box-shadow:0 3px 0 rgba(0,0,0,.05);}
+  .qr-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--yellow-soft);flex-wrap:wrap;}
+  .qr-label{font-weight:800;font-size:14px;min-width:90px;}
+  .qr-actions{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap;}
+  .qr-thumb{width:46px;height:46px;object-fit:contain;border:1px solid #eee;border-radius:8px;background:#fff;cursor:zoom-in;}
+  .qr-none{font-size:12px;opacity:.5;}
+  .qr-upload{cursor:pointer;display:inline-block;}
   .ask-icon{font-size:44px;margin-bottom:6px;}
   .ask-msg{font-size:14px;line-height:1.6;opacity:.8;margin:10px 0 20px;}
   .ask-btns{display:flex;gap:10px;}
@@ -240,6 +247,13 @@
   .pay-opt .txt small{font-size:11px;opacity:.55;}
   .radio{width:20px;height:20px;border:2px solid #ccc;border-radius:50%;flex:none;}
   .pay-opt.sel .radio{border:6px solid var(--green);}
+  .pay-group{background:#fff;border:2px solid var(--yellow-soft);border-radius:14px;padding:12px 14px;margin:12px 0;}
+  .pg-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;}
+  .pg-items{font-size:11px;opacity:.6;margin:6px 0 10px;}
+  .pg-opts{display:flex;gap:8px;flex-wrap:wrap;}
+  .pg-opt{background:#fafafa;border:2px solid #eee;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;}
+  .pg-opt.sel{border-color:var(--green);background:#f0fbf7;color:var(--green);}
+  .pg-hint{font-size:11px;opacity:.55;margin-top:8px;}
   .pay-now{width:100%;background:var(--green);color:#fff;padding:15px;font-size:17px;border-radius:12px;}
   .paypage .pp-head{padding:14px 0;border-bottom:1px solid #f0f0f0;font-weight:800;font-size:16px;}
   .paypage .pp-amt{font-size:40px;font-weight:900;margin:18px 0 6px;}
@@ -1097,6 +1111,22 @@ function renderAdmin(){
           <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
         </div></div>`).join('')
         :'<div class="hint">暂无订单</div>'}
+      <h3>⑦ 收款码（上传后顾客才能用微信/支付宝付款）</h3>
+      <div class="qr-set">
+        <div class="hint" style="margin-bottom:10px">上传自己的收款码图片。没上传的支付方式，顾客结账时不会出现该选项。</div>
+        ${[['wx','微信支付','💬'],['ali','支付宝','💙']].map(([t,nm,ic])=>`
+          <div class="qr-row">
+            <div class="qr-label">${ic} ${nm}</div>
+            <div class="qr-actions" id="qrRow-${t}">
+              ${(sh.qrTypes||[]).includes(t)
+                ? `<img class="qr-thumb" src="/api/qr/${sh.id}/${t}" onclick="window.open(this.src,'_blank')" title="点击放大">
+                   <button class="mini-btn" onclick="previewQr('${sh.id}','${t}','${nm}')">查看</button>
+                   <button class="mini-btn" onclick="delQr('${sh.id}','${t}')">删除</button>`
+                : `<span class="qr-none">未上传</span>
+                   <label class="mini-btn qr-upload">上传<input type="file" accept="image/*" onchange="uploadQr('${sh.id}','${t}',this)" hidden></label>`}
+            </div>
+          </div>`).join('')}
+      </div>
       <div class="savebar">
         <button class="btn-save" onclick="saveAdmin()">💾 保存修改</button>
         <button class="btn-out" onclick="exitAdmin()">退出后台</button>
@@ -1107,6 +1137,55 @@ let adminEmoji='🌶️';
 function pickAdminEmoji(btn,e){
   document.querySelectorAll('#a-emoji button').forEach(b=>b.classList.remove('sel'));
   btn.classList.add('sel'); adminEmoji=e;
+}
+// 收款码：选图 → 压缩 → 上传云端
+function compressImage(file,maxSide=900,quality=0.82){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('读取图片失败'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('图片格式不对'));
+      img.onload=()=>{
+        let {width:w,height:h}=img;
+        const scale=Math.min(1,maxSide/Math.max(w,h));
+        w=Math.round(w*scale); h=Math.round(h*scale);
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL('image/jpeg',quality));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function uploadQr(sid,type,input){
+  const file=input.files&&input.files[0]; if(!file) return;
+  const old=input.parentElement.textContent;
+  input.parentElement.textContent='⏳ 处理中…';
+  try{
+    const data=await compressImage(file);
+    await api('/api/qr',{method:'POST',body:{shopId:sid,type,data}});
+    const sh=getShop(sid); if(sh){ sh.qrTypes=sh.qrTypes||[]; if(!sh.qrTypes.includes(type)) sh.qrTypes.push(type); }
+    toast('收款码已上传到云端'); renderAdmin();
+  }catch(e){ toast('上传失败：'+(e.message||e)); input.parentElement.textContent=old; }
+}
+async function delQr(sid,type){
+  if(!(await ask('删除这张收款码？删除后顾客将无法用该方式付款。',{title:'删除收款码',ok:'删除'}))) return;
+  try{
+    await api('/api/qr/'+sid+'/'+type,{method:'DELETE'});
+    const sh=getShop(sid); if(sh&&sh.qrTypes) sh.qrTypes=sh.qrTypes.filter(t=>t!==type);
+    toast('已删除'); renderAdmin();
+  }catch(e){ toast('删除失败：'+(e.message||e)); }
+}
+async function previewQr(sid,type,name){
+  try{
+    const d=await api('/api/qr/'+sid+'/'+type);
+    openModal(`<div style="text-align:center;padding:10px">
+      <h3>${esc(name)}收款码</h3>
+      <img src="${d.data}" style="max-width:100%;max-height:60vh;border-radius:12px">
+      <div class="back-link" onclick="closeModal()">关闭</div></div>`);
+  }catch(e){ toast('查看失败：'+(e.message||e)); }
 }
 async function addProduct(){
   const sh=getShop(state.adminShop);
@@ -1602,83 +1681,94 @@ async function masterReset(){
 }
 
 /* ============ 仿真收银台 ============ */
-let chosen='wx', currentTotal=0, currentDesc='', currentShopIds=[];
+const PAY_INFO={
+  wx:{name:'微信支付',color:'#07C160',icon:'💬'},
+  ali:{name:'支付宝',color:'#1677FF',icon:'💙'}
+};
+let payGroups=[], payIdx=0;   // 按店铺拆开的付款队列
 function openModal(html){
   document.getElementById('modal').innerHTML=html;
   document.getElementById('mask').classList.add('show');
 }
+// 按店铺分组购物车，每家店独立选支付方式
 function openCheckout(){
   const list=cartEntries(); if(!list.length) return;
-  currentTotal=cartTotal();
-  currentDesc=list.map(e=>e.name+'×'+e.q).join('，');
-  currentShopIds=[...new Set(list.map(e=>e.shopId))];
-  chosen='wx';
+  const map={};
+  list.forEach(e=>{ (map[e.shopId]=map[e.shopId]||{shopId:e.shopId,shopName:e.shopName||'店铺',items:[],total:0}).items.push(e); });
+  payGroups=Object.values(map).map(g=>{
+    g.total=g.items.reduce((a,e)=>a+e.price*e.q,0);
+    const sh=getShop(g.shopId);
+    g.qrTypes=(sh&&sh.qrTypes)||[];
+    // 默认选中：有微信码选微信，否则有支付宝码选支付宝，否则到校付款
+    g.chosen=g.qrTypes.includes('wx')?'wx':g.qrTypes.includes('ali')?'ali':'school';
+    return g;
+  });
+  renderCashier();
+}
+function renderCashier(){
+  const grand=payGroups.reduce((a,g)=>a+g.total,0);
   openModal(`
     <div class="cashier">
       <div class="cashier-head"><div class="shop">校园零食铺 · 收银台</div>
-        <div class="amt">${money(currentTotal)}</div>
-        <div style="font-size:11px;opacity:.5">${esc(currentDesc)}</div></div>
-      <div class="pay-list">
-        <div class="pay-opt sel" id="p-wx" onclick="pick('wx')"><span class="ico ico-wx">💬</span>
-          <span class="txt"><b>微信支付</b><small>推荐使用微信快捷支付</small></span><span class="radio"></span></div>
-        <div class="pay-opt" id="p-ali" onclick="pick('ali')"><span class="ico ico-ali">💙</span>
-          <span class="txt"><b>支付宝</b><small>使用支付宝账户付款</small></span><span class="radio"></span></div>
-        <div class="pay-opt" id="p-school" onclick="pick('school')"><span class="ico ico-school">🏫</span>
-          <span class="txt"><b>到学校付款</b><small>货到付款，送到学校再给钱</small></span><span class="radio"></span></div>
-      </div>
-      <button class="pay-now" onclick="toPay()">${money(currentTotal)} &nbsp;确认支付</button>
-      <div class="disclaimer">微信 / 支付宝为个人收款码，扫码付款后请点「我已完成付款」</div>
+        <div class="amt">${money(grand)}</div>
+        <div style="font-size:11px;opacity:.5">共 ${payGroups.length} 家店 · 按店分别付款</div></div>
+      ${payGroups.map((g,i)=>`
+        <div class="pay-group">
+          <div class="pg-top"><b>🏪 ${esc(g.shopName)}</b><span style="color:var(--red);font-weight:800">${money(g.total)}</span></div>
+          <div class="pg-items">${esc(g.items.map(e=>e.name+'×'+e.q).join('，'))}</div>
+          <div class="pg-opts">
+            ${g.qrTypes.includes('wx')?`<button class="pg-opt ${g.chosen==='wx'?'sel':''}" onclick="pickPay(${i},'wx')">💬 微信支付</button>`:''}
+            ${g.qrTypes.includes('ali')?`<button class="pg-opt ${g.chosen==='ali'?'sel':''}" onclick="pickPay(${i},'ali')">💙 支付宝</button>`:''}
+            <button class="pg-opt ${g.chosen==='school'?'sel':''}" onclick="pickPay(${i},'school')">🏫 到校付款</button>
+          </div>
+          ${!g.qrTypes.length?'<div class="pg-hint">该店未上传收款码，仅可到校付款</div>':''}
+        </div>`).join('')}
+      <button class="pay-now" onclick="startPay()">${money(grand)} &nbsp;确认下单</button>
+      <div class="disclaimer">微信/支付宝为该店店主自传收款码，扫码付款后请点「我已完成付款」；本店没传码就不会出现该选项。</div>
     </div>`);
 }
-function pick(m){
-  chosen=m;
-  ['wx','ali','school'].forEach(k=>{
-    const el=document.getElementById('p-'+k); if(el) el.className='pay-opt'+(m===k?' sel':'');
-  });
-  document.querySelector('.pay-now').textContent=(m==='school'?'立即下单 · ':'确认支付 · ')+money(currentTotal);
-}
-const PAY_INFO={
-  wx:{name:'微信支付',color:'#07C160',icon:'💬',qr:'pay-wechat.png'},
-  ali:{name:'支付宝',color:'#1677FF',icon:'💙',qr:'pay-alipay.jpg'}
-};
-function toPay(){
-  if(chosen==='school'){ commitOrder('school'); showResult(false,currentDesc,currentTotal); return; }
-  const info=PAY_INFO[chosen];
+function pickPay(i,m){ payGroups[i].chosen=m; renderCashier(); }
+// 逐店处理付款
+function startPay(){ payIdx=0; processPayGroup(); }
+function processPayGroup(){
+  // 跳过已处理的到校付款店，找到下一个需要扫码的店；没有则全部完成
+  while(payIdx<payGroups.length && payGroups[payIdx].chosen==='school'){
+    const g=payGroups[payIdx];
+    submitOrder(g,'school'); payIdx++;
+  }
+  if(payIdx>=payGroups.length){ finishPay(); return; }
+  const g=payGroups[payIdx], info=PAY_INFO[g.chosen];
   openModal(`
     <div class="qrpay">
       <div class="qr-head" style="color:${info.color}">${info.icon} ${info.name} · 扫码付款</div>
-      <div class="qr-amt">${money(currentTotal)}</div>
-      <div class="qr-to">收款方：校园零食铺</div>
-      <img class="qr-img" src="${info.qr}" alt="${info.name}收款码" onclick="window.open(this.src,'_blank')">
-      <div class="qr-tip">请用${info.name}扫一扫上方二维码付款<br>点图片可放大查看</div>
-      <button class="pay-now" style="margin-top:12px;background:${info.color}" onclick="paidDone()">我已完成付款</button>
-      <div class="back-link" onclick="openCheckout()">〈 返回选择支付方式</div>
+      <div class="qr-amt">${money(g.total)}</div>
+      <div class="qr-to">收款方：${esc(g.shopName)} · 第 ${payIdx+1}/${payGroups.length} 家</div>
+      <img class="qr-img" src="/api/qr/${g.shopId}/${g.chosen}" alt="${info.name}收款码" onclick="window.open(this.src,'_blank')">
+      <div class="qr-tip">请用${info.name}扫一扫上方二维码付款给「${esc(g.shopName)}」<br>点图片可放大查看</div>
+      <button class="pay-now" style="margin-top:12px;background:${info.color}" onclick="paidDone()">我已完成付款${payIdx+1<payGroups.length?'，下一家':''}</button>
+      <div class="back-link" onclick="renderCashier()">〈 返回选择支付方式</div>
       <div class="disclaimer">自觉付款模式 · 本站不自动校验到账，付完请点上方按钮</div>
     </div>`);
 }
-function paidDone(){
-  commitOrder('paid');
-  showResult(true,currentDesc,currentTotal);
+async function paidDone(){
+  const g=payGroups[payIdx];
+  submitOrder(g,'paid');
+  payIdx++; processPayGroup();
 }
-async function commitOrder(type){
+function submitOrder(g,type){
   const time=new Date().toLocaleString('zh-CN',{hour12:false});
-  try{
-    await api('/api/orders',{method:'POST',body:{items:currentDesc,total:currentTotal,shopIds:currentShopIds,time,type}});
-    state.orders.push({items:currentDesc,total:currentTotal,shopIds:currentShopIds,time,type,buyerId:me.id});
-    await api('/api/cart/clear',{method:'POST'});
-    state.cart={}; refreshCartBadge(); renderCart();
-  }catch(e){}
+  state.orders.push({items:g.items.map(e=>e.name+'×'+e.q).join('，'),total:g.total,shopIds:[g.shopId],time,type,buyerId:me.id});
+  api('/api/orders',{method:'POST',body:{items:g.items.map(e=>e.name+'×'+e.q).join('，'),total:g.total,shopIds:[g.shopId],time,type}}).catch(()=>{});
 }
-function showResult(paid,desc,total){
-  const mname=paid?(PAY_INFO[chosen]?PAY_INFO[chosen].name:'在线支付'):'到学校付款';
+async function finishPay(){
+  try{ await api('/api/cart/clear',{method:'POST'}); }catch(e){}
+  state.cart={}; refreshCartBadge(); renderCart();
   openModal(`
-    <div class="success"><div class="tick">${paid?'✅':'🏫'}</div>
-      <h3>${paid?'已提交付款！':'下单成功！'}</h3>
-      <div class="sub">${paid?'感谢自觉付款，订单已记录':'已选择到学校付款，送到后再给钱'}</div>
+    <div class="success"><div class="tick">✅</div>
+      <h3>下单成功！</h3>
+      <div class="sub">共 ${payGroups.length} 笔订单，已按店铺拆开</div>
       <div class="fake-shell" style="text-align:left;margin-top:14px">
-        <div>商品：${esc(desc)}</div>
-        <div style="margin-top:6px">金额：<b style="color:var(--red)">${money(total)}</b></div>
-        <div style="margin-top:6px">${paid?'支付方式：'+mname:'付款方式：到学校付款'}</div>
+        ${payGroups.map(g=>`<div style="margin-bottom:6px">${esc(g.shopName)}：${money(g.total)} · ${g.chosen==='school'?'到校付款':(PAY_INFO[g.chosen]?PAY_INFO[g.chosen].name:'在线支付')}</div>`).join('')}
       </div>
       <button class="pay-now" style="background:var(--ink);color:var(--yellow)" onclick="closeModal()">好的</button>
     </div>`);
