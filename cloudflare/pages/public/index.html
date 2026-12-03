@@ -278,6 +278,16 @@
   .invite-err{color:var(--red);font-size:12px;text-align:center;min-height:16px;margin-top:8px;}
   .admin-hint{margin-top:14px;background:#fff5e6;border:1px dashed #f0b429;border-radius:10px;
     padding:9px 12px;font-size:11px;line-height:1.6;opacity:.85;}
+  /* 桌面端：单列内容居中，标题与内容对齐 */
+  @media(min-width:900px){
+    .wrap{max-width:1080px;}
+    .view > h2{max-width:760px;margin-left:auto;margin-right:auto;}
+    .form,.panel,.order,.empty{max-width:760px;margin-left:auto;margin-right:auto;}
+    .view > h2 + .form, .view > h2 + .panel,
+    .view > .form:first-child, .view > .panel:first-child{margin-top:0;}
+    #v-orders > h2, #v-admin > h2, #v-master > h2{max-width:760px;margin-left:auto;margin-right:auto;}
+    #orderList{max-width:760px;margin-left:auto;margin-right:auto;}
+  }
   @media(max-width:600px){.brand h1{font-size:18px;}.wrap{padding:14px;}}
 </style>
 </head>
