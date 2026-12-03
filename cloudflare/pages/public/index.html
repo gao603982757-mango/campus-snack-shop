@@ -100,6 +100,10 @@
   .member-badge{display:inline-block;background:linear-gradient(135deg,#FFD700,#FFA500);color:#6b4a00;
     font-size:10px;padding:2px 7px;border-radius:999px;margin-left:5px;}
   .mini-btn{position:relative;z-index:2;background:var(--green);color:#fff;font-size:11px;padding:6px 10px;border-radius:8px;}
+  .order-del{background:#fff;color:var(--red);border:1px solid var(--red);font-size:11px;
+    padding:5px 9px;border-radius:8px;white-space:nowrap;}
+  .order-del:hover{background:#fff0f0;}
+  .order-del:disabled{opacity:.6;cursor:default;}
 
   /* 店铺详情 */
   .back{background:rgba(255,255,255,.6);padding:8px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;}
@@ -920,7 +924,10 @@ function renderAdmin(){
       <h3>⑥ 本店订单</h3>
       ${myOrders.length?myOrders.slice().reverse().map(o=>`<div class="order">
         <div>${esc(o.items)}<br><small>${esc(o.time)} · ${money(o.total)}</small></div>
-        <span class="badge ${o.type==='school'?'school':'paid'}">${o.type==='school'?'到校付款':'已支付'}</span></div>`).join('')
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${o.type==='school'?'school':'paid'}">${o.type==='school'?'到校付款':'已支付'}</span>
+          <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
+        </div></div>`).join('')
         :'<div class="hint">暂无订单</div>'}
       <div class="savebar">
         <button class="btn-save" onclick="saveAdmin()">💾 保存修改</button>
@@ -1011,8 +1018,25 @@ function renderOrders(){
   if(!mine.length){ box.innerHTML='<div class="empty">还没有订单哦～</div>'; return; }
   box.innerHTML=mine.slice().reverse().map(o=>`
     <div class="order"><div><b>${esc(o.items)}</b><br><small>${esc(o.time)} · ${money(o.total)}</small></div>
-      <span class="badge ${o.type==='school'?'school':'paid'}">
-        ${o.type==='school'?'🏫 到学校付款':'✅ 已支付'}</span></div>`).join('');
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge ${o.type==='school'?'school':'paid'}">
+          ${o.type==='school'?'🏫 到学校付款':'✅ 已支付'}</span>
+        <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
+      </div></div>`).join('');
+}
+async function delOrder(id,btn){
+  if(!confirm('确定删除这条订单？删除后不可恢复。')) return;
+  const old=btn.textContent; btn.disabled=true; btn.textContent='⏳ 删除中…';
+  try{
+    await api('/api/orders/'+id,{method:'DELETE'});
+    state.orders=state.orders.filter(o=>o.id!==id);
+    renderOrders();
+    const ap=document.getElementById('adminPanel');
+    if(ap && ap.style.display!=='none' && state.adminShop) renderAdmin();
+    const mp=document.getElementById('masterPanel');
+    if(mp && mp.style.display!=='none' && me?.isAdmin) renderMaster();
+    toast('订单已删除');
+  }catch(e){ toast('删除失败：'+(e.message||e)); btn.disabled=false; btn.textContent=old; }
 }
 
 /* ============ 平台总后台 ============ */
