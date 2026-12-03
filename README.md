@@ -47,6 +47,14 @@ docker run -p 3000:3000 -e INVITE_CODES="码1,码2" campus-snack
 
 线上服务域名：`https://campus-snack-358765-13-1465398606.sh.run.tcloudbase.com/`
 
+## 部署（GitHub Pages 前端 + 云端后端）
+
+仓库的 `gh-pages` 分支存放纯前端 `index.html`，通过 GitHub Pages 提供网站入口：
+
+**https://gao603982757-mango.github.io/campus-snack-shop/**
+
+前端在 `github.io` 域名下时会自动把 `/api/*` 请求指向 CloudBase 后端；同源部署（本地或云托管）时走相对路径。跨域通过后端 CORS 头 + `X-Snack-Invite` / `X-Snack-Token` Header 传递凭证（Cookie 跨域不可靠）。
+
 > 数据已迁移到 CloudBase PostgreSQL，容器重启或缩容不会丢数据。数据库迁移文件在 `cloudbase/migrations/`。`TCB_API_KEY` 是服务端凭据，不要提交到仓库。代码中的 `SECRET_KEY` 和管理员密钥仅供演示，正式部署前请更换。
 
 ## 说明
