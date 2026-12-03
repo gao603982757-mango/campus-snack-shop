@@ -809,7 +809,8 @@ function openShop(id){
     <div class="shop-emoji">${curShop.emoji}</div>
     <div><h2>${esc(curShop.name)}${isOwner(curShop)?'<span class="mine-tag">我的店</span>':''}</h2>
       <div class="info">👤 ${esc(curShop.owner||'匿名')}<br>📍 ${esc(curShop.location)}${curShop.contact?'<br>💬 '+esc(curShop.contact):''}</div></div>`;
-  // 社交操作栏：进群聊天 / 关注 / 评价
+  // 社交操作栏：进群聊天 / 关注 / 评价（先删旧的，避免重复打开时堆叠多份）
+  const old=document.getElementById('shopSocialBar'); if(old) old.remove();
   const acts=document.createElement('div');
   acts.id='shopSocialBar';
   acts.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0';
