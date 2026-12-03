@@ -389,7 +389,7 @@
         <button class="addline" onclick="addLine()">＋ 添加商品</button>
       </div>
       <button class="submit" onclick="submitJoin()">✅ 提交入驻</button>
-      <div class="disclaimer">入驻信息仅保存在本机浏览器，演示用途。</div>
+      <div class="disclaimer">入驻信息已保存到云端数据库，换设备登录也能看到。</div>
     </div>
   </section>
 
@@ -817,24 +817,32 @@ function addLine(name='',price=''){
   document.getElementById('prodLines').appendChild(div);
 }
 async function submitJoin(){
-  if(!me){ showAuth(); return; }
+  const btn=document.querySelector('#v-join button.submit');
+  if(!me){ toast('请先登录'); showAuth(); return; }
   const name=document.getElementById('f-name').value.trim();
   const loc=document.getElementById('f-loc').value.trim();
-  if(!name){ alert('请填写店铺名称'); return; }
-  if(!loc){ alert('请填写摊位位置'); return; }
+  if(!name){ toast('请填写店铺名称'); return; }
+  if(!loc){ toast('请填写摊位位置'); return; }
   const products=[];
   for(const l of document.querySelectorAll('#prodLines .prod-line')){
     const n=l.querySelector('input').value.trim();
     const p=parseFloat(l.querySelector('.pprice').value);
     if(n&&!isNaN(p)&&p>=0) products.push({name:n,price:p});
   }
-  if(!products.length){ alert('请至少填写一个商品'); return; }
+  if(!products.length){ toast('请至少填写一个商品（名称+价格）'); return; }
+  if(btn){ btn.disabled=true; btn.textContent='⏳ 提交中…'; }
   try{
     await api('/api/shops',{method:'POST',body:{name,owner:document.getElementById('f-owner').value.trim()||me.nickname,
       location:loc,contact:document.getElementById('f-contact').value.trim(),emoji:joinEmoji,products}});
     ['f-name','f-owner','f-loc','f-contact'].forEach(x=>document.getElementById(x).value='');
-    await bootstrap(); toast('入驻成功！现在你是这家店的店主'); go('home');
-  }catch(e){}
+    addLine();
+    await bootstrap();
+    toast('✅ 入驻成功！你已是这家店的店主'); go('home');
+  }catch(e){
+    toast('入驻失败：'+(e.message||'请稍后重试'));
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent='✅ 提交入驻'; }
+  }
 }
 
 /* ============ 商家后台 ============ */
