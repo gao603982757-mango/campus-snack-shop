@@ -255,6 +255,11 @@ async function handleApi(request, env, path) {
     const shops = (await dbAll(env, 'SELECT * FROM shops')).map(shopOut);
     const bundles = (await dbAll(env, 'SELECT * FROM bundles')).map(bundleOut);
     const orders = (await dbAll(env, 'SELECT * FROM orders')).map(orderOut);
+    // 附加每家店已上传的收款码类型（不含图片数据，响应体积可控）
+    const qrRows = await dbAll(env, 'SELECT shop_id, type FROM shop_qrcodes');
+    const qrMap = {};
+    for (const r of qrRows) { (qrMap[r.shop_id] = qrMap[r.shop_id] || []).push(r.type); }
+    for (const s of shops) s.qrTypes = qrMap[s.id] || [];
     return json({ ok: true, user: userOut(u), shops, bundles, orders,
       members: jload(u.member_of, {}), cart: jload(u.cart, {}), serverTime: Date.now()/1000 });
   }
@@ -297,8 +302,41 @@ async function handleApi(request, env, path) {
     if (method === 'DELETE') {
       await dbRun(env, 'DELETE FROM shops WHERE id=?', [sid]);
       await dbRun(env, 'DELETE FROM bundles WHERE shop_id=?', [sid]);
+      await dbRun(env, 'DELETE FROM shop_qrcodes WHERE shop_id=?', [sid]);
       return json({ ok: true });
     }
+  }
+
+  // ===== 店铺收款码 =====
+  // 上传（店主/管理员）：type=wx|ali，data=base64 dataURL
+  if (path === '/api/qr' && method === 'POST') {
+    const sid = String(b.shopId || ''), type = String(b.type || ''), data = String(b.data || '');
+    if (!['wx', 'ali'].includes(type)) return json({ ok: false, err: '收款码类型不对' });
+    if (!data.startsWith('data:image/')) return json({ ok: false, err: '请上传图片' });
+    if (data.length > 1.5 * 1024 * 1024) return json({ ok: false, err: '图片太大，请压缩后再传（上限约 1MB）' });
+    const row = await dbFirst(env, 'SELECT * FROM shops WHERE id=?', [sid]);
+    if (!row) return json({ ok: false, err: '店铺不存在' }, 404);
+    if (row.owner_id !== u.id && !u.is_admin) return json({ ok: false, err: '只能上传自己店铺的收款码' }, 403);
+    await dbRun(env, `INSERT INTO shop_qrcodes(shop_id,type,data,created) VALUES(?,?,?,?)
+      ON CONFLICT(shop_id,type) DO UPDATE SET data=excluded.data, created=excluded.created`,
+      [sid, type, data, Date.now() / 1000]);
+    return json({ ok: true });
+  }
+  // 读取某店某类收款码（登录用户结账时用）
+  m = path.match(/^\/api\/qr\/([^/]+)\/(wx|ali)$/);
+  if (m && method === 'GET') {
+    const row = await dbFirst(env, 'SELECT data FROM shop_qrcodes WHERE shop_id=? AND type=?', [m[1], m[2]]);
+    if (!row) return json({ ok: false, err: '这家店还没上传收款码' }, 404);
+    return json({ ok: true, data: row.data });
+  }
+  // 删除收款码（店主/管理员）
+  m = path.match(/^\/api\/qr\/([^/]+)\/(wx|ali)$/);
+  if (m && method === 'DELETE') {
+    const row = await dbFirst(env, 'SELECT * FROM shops WHERE id=?', [m[1]]);
+    if (!row) return json({ ok: false, err: '店铺不存在' }, 404);
+    if (row.owner_id !== u.id && !u.is_admin) return json({ ok: false, err: '只能删除自己店铺的收款码' }, 403);
+    await dbRun(env, 'DELETE FROM shop_qrcodes WHERE shop_id=? AND type=?', [m[1], m[2]]);
+    return json({ ok: true });
   }
 
   // 商品库存（乐观锁，保证原子性）
