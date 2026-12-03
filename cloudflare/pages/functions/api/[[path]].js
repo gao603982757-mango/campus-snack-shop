@@ -394,6 +394,22 @@ async function handleApi(request, env, path) {
     return json({ ok: true, id: oid });
   }
 
+  // 删除单条订单：买家本人 / 订单涉及店铺的店主 / 平台管理员
+  if (path.startsWith('/api/orders/') && method === 'DELETE') {
+    const oid = path.slice('/api/orders/'.length);
+    const row = await dbFirst(env, 'SELECT * FROM orders WHERE id=?', [oid]);
+    if (!row) return json({ ok: false, err: '订单不存在' }, 404);
+    const d = jload(row.data, {});
+    const shopIds = Array.isArray(d.shopIds) ? d.shopIds : [];
+    const ownedShops = shopIds.length
+      ? (await dbAll(env, `SELECT id FROM shops WHERE id IN (${shopIds.map(() => '?').join(',')}) AND owner_id=?`, [...shopIds, u.id]))
+      : [];
+    if (row.buyer_id !== u.id && !u.is_admin && !ownedShops.length)
+      return json({ ok: false, err: '没有权限删除此订单' }, 403);
+    await dbRun(env, 'DELETE FROM orders WHERE id=?', [oid]);
+    return json({ ok: true });
+  }
+
   // 管理端
   if (path === '/api/admin/stats' && method === 'GET') {
     if (!u.is_admin) return json({ ok: false, err: '需要管理员权限' }, 403);
