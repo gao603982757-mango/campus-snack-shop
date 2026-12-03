@@ -1250,6 +1250,29 @@ async function initApp(){
   renderShops(); renderBundles(); refreshCartBadge(); renderCart();
 }
 (async function init(){
+  // 设备免登：URL 带 ?dk= 时保存密钥到本机并清除地址栏参数
+  try{
+    const u=new URL(location.href);
+    const dk=u.searchParams.get('dk');
+    if(dk){ localStorage.setItem('snack_device_key',dk); u.searchParams.delete('dk'); history.replaceState({},'',u.pathname+u.hash); }
+  }catch(e){}
+  // 已绑定设备：自动登录，跳过邀请码和密码
+  const dk=localStorage.getItem('snack_device_key');
+  if(dk){
+    try{
+      const r=await fetch('/api/device/login',{method:'POST',credentials:'include',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({key:dk})});
+      const d=await r.json();
+      if(d.ok){
+        TOKEN=d.token; localStorage.setItem('snack_token',TOKEN); me=d.user;
+        document.getElementById('inviteMask').classList.remove('show');
+        await bootstrap(); hideAuth();
+        renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+        return;
+      }
+      localStorage.removeItem('snack_device_key'); // 密钥失效则清理
+    }catch(e){}
+  }
   try{
     const d=await fetch('/api/invite/status',{credentials:'include'}).then(r=>r.json());
     if(d.invited){ document.getElementById('inviteMask').classList.remove('show'); initApp(); }

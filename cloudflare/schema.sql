@@ -29,3 +29,12 @@ CREATE TABLE IF NOT EXISTS orders (
 CREATE INDEX IF NOT EXISTS idx_shops_owner ON shops(owner_id);
 CREATE INDEX IF NOT EXISTS idx_bundles_shop ON bundles(shop_id);
 CREATE INDEX IF NOT EXISTS idx_orders_buyer ON orders(buyer_id);
+
+CREATE TABLE IF NOT EXISTS devices (
+  token TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  label TEXT NOT NULL DEFAULT 'Mac',
+  created REAL NOT NULL,
+  last_seen REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_devices_user ON devices(user_id);

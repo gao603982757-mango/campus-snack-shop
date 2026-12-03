@@ -71,8 +71,8 @@ export async function onRequest({ request, env, ctx }) {
     const path = url.pathname;
     try {
       if (path.startsWith('/api/')) {
-        // 邀请码门禁：verify / status / _debug 之外都要先验证
-        if (path !== '/api/invite/verify' && path !== '/api/invite/status' && path !== '/api/_debug') {
+        // 邀请码门禁：verify / status / device login / _debug 之外都要先验证
+        if (path !== '/api/invite/verify' && path !== '/api/invite/status' && path !== '/api/device/login' && path !== '/api/_debug') {
           if (!(await hasInvite(request, env))) {
             return json({ ok: false, err: '需要邀请码才能访问', needInvite: true }, 403);
           }
@@ -180,6 +180,20 @@ async function handleApi(request, env, path) {
   }
   if (path === '/api/_debug') {
     return json({ headers: Object.fromEntries(request.headers), cookies: parseCookies(request.headers.get('Cookie')) });
+  }
+
+  // 设备免登：用设备密钥换取登录态（绑定过的 Mac 无需邀请码/密码）
+  if (path === '/api/device/login' && method === 'POST') {
+    const key = String(b.key || '').trim();
+    if (!key) return json({ ok: false, err: '缺少设备密钥' });
+    const dev = await dbFirst(env, 'SELECT * FROM devices WHERE token=?', [key]);
+    if (!dev) return json({ ok: false, err: '设备未绑定或已解绑' });
+    const u = await dbFirst(env, 'SELECT * FROM users WHERE id=?', [dev.user_id]);
+    if (!u) return json({ ok: false, err: '绑定账号不存在' });
+    await dbRun(env, 'UPDATE devices SET last_seen=? WHERE token=?', [Date.now() / 1000, key]);
+    const tok = await makeToken(env, u.id);
+    return json({ ok: true, token: tok, user: userOut(u) }, 200,
+      { 'Set-Cookie': cookie('snack_invite', await makeInviteToken(env), 30 * 86400) });
   }
 
   // 注册
