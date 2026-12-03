@@ -154,6 +154,27 @@ function bundleOut(r) {
 function orderOut(r) {
   const d = jload(r.data, {}); d.id = r.id; d.buyerId = r.buyer_id; return d;
 }
+function messageOut(r) {
+  return { id: r.id, shopId: r.shop_id, userId: r.user_id, nickname: r.nickname,
+    text: r.text, created: r.created };
+}
+function postOut(r) {
+  return { id: r.id, userId: r.user_id, nickname: r.nickname, text: r.text,
+    likes: jload(r.likes, []), created: r.created };
+}
+function commentOut(r) {
+  return { id: r.id, targetType: r.target_type, targetId: r.target_id,
+    userId: r.user_id, nickname: r.nickname, rating: r.rating, text: r.text, created: r.created };
+}
+function notifOut(r) {
+  return { id: r.id, type: r.type, title: r.title, text: r.text,
+    isRead: !!r.is_read, created: r.created };
+}
+async function notify(env, userId, title, text, type = 'system') {
+  if (!userId) return;
+  await dbRun(env, 'INSERT INTO notifications(id,user_id,type,title,text,is_read,created) VALUES(?,?,?,?,?,0,?)',
+    [uid('n_'), userId, type, title, text, Date.now() / 1000]);
+}
 async function requireUser(request, env) {
   const u = await currentUser(request, env);
   if (!u) return { err: json({ ok: false, err: '请先登录' }, 401) };
@@ -164,7 +185,7 @@ async function requireUser(request, env) {
 async function handleApi(request, env, path) {
   const method = request.method;
   let b = {};
-  if (['POST', 'PUT', 'PATCH'].includes(method)) {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     try { b = await request.json(); } catch { b = {}; }
   }
 
@@ -404,9 +425,149 @@ async function handleApi(request, env, path) {
     const ownedShops = shopIds.length
       ? (await dbAll(env, `SELECT id FROM shops WHERE id IN (${shopIds.map(() => '?').join(',')}) AND owner_id=?`, [...shopIds, u.id]))
       : [];
-    if (row.buyer_id !== u.id && !u.is_admin && !ownedShops.length)
+    const isBuyer = row.buyer_id === u.id;
+    if (!isBuyer && !u.is_admin && !ownedShops.length)
       return json({ ok: false, err: '没有权限删除此订单' }, 403);
     await dbRun(env, 'DELETE FROM orders WHERE id=?', [oid]);
+    // 不是买家自己删的（店主/管理员删的），给买家发系统消息
+    if (!isBuyer && row.buyer_id) {
+      const reason = String(b.reason || '').trim() || '订单已被取消';
+      await notify(env, row.buyer_id, '订单被删除',
+        '你的订单（' + String(d.items || '').slice(0, 40) + '）已被删除，原因：' + reason, 'order');
+    }
+    return json({ ok: true });
+  }
+
+  // ===== 社交：店铺聊天群 =====
+  if (path.startsWith('/api/messages/') && method === 'GET') {
+    const shopId = path.slice('/api/messages/'.length);
+    if (!(await dbFirst(env, 'SELECT id FROM shops WHERE id=?', [shopId])))
+      return json({ ok: false, err: '店铺不存在' }, 404);
+    const rows = await dbAll(env, 'SELECT * FROM messages WHERE shop_id=? ORDER BY created DESC LIMIT 100', [shopId]);
+    return json({ ok: true, messages: rows.reverse().map(messageOut) });
+  }
+  if (path === '/api/messages' && method === 'POST') {
+    const shopId = String(b.shopId || ''), text = String(b.text || '').trim();
+    if (!shopId || !text) return json({ ok: false, err: '消息不能为空' });
+    if (!(await dbFirst(env, 'SELECT id FROM shops WHERE id=?', [shopId])))
+      return json({ ok: false, err: '店铺不存在' }, 404);
+    if (text.length > 500) return json({ ok: false, err: '消息太长（最多 500 字）' });
+    const mid = uid('m_');
+    await dbRun(env, 'INSERT INTO messages(id,shop_id,user_id,nickname,text,created) VALUES(?,?,?,?,?,?)',
+      [mid, shopId, u.id, u.nickname, text, Date.now() / 1000]);
+    return json({ ok: true, message: { id: mid, shopId, userId: u.id, nickname: u.nickname, text, created: Date.now() / 1000 } });
+  }
+
+  // ===== 动态广场 =====
+  if (path === '/api/posts' && method === 'GET') {
+    const rows = await dbAll(env, 'SELECT * FROM posts ORDER BY created DESC LIMIT 100');
+    return json({ ok: true, posts: rows.map(postOut) });
+  }
+  if (path === '/api/posts' && method === 'POST') {
+    const text = String(b.text || '').trim();
+    if (!text) return json({ ok: false, err: '动态内容不能为空' });
+    if (text.length > 500) return json({ ok: false, err: '动态太长（最多 500 字）' });
+    const pid = uid('p_');
+    await dbRun(env, 'INSERT INTO posts(id,user_id,nickname,text,likes,created) VALUES(?,?,?,?,?,?)',
+      [pid, u.id, u.nickname, text, '[]', Date.now() / 1000]);
+    return json({ ok: true, post: { id: pid, userId: u.id, nickname: u.nickname, text, likes: [], created: Date.now() / 1000 } });
+  }
+  if (path === '/api/posts/like' && method === 'POST') {
+    const pid = String(b.id || '');
+    const row = await dbFirst(env, 'SELECT * FROM posts WHERE id=?', [pid]);
+    if (!row) return json({ ok: false, err: '动态不存在' }, 404);
+    const likes = jload(row.likes, []);
+    const i = likes.indexOf(u.id);
+    if (i >= 0) likes.splice(i, 1); else likes.push(u.id);
+    await dbRun(env, 'UPDATE posts SET likes=? WHERE id=?', [JSON.stringify(likes), pid]);
+    return json({ ok: true, likes, liked: i < 0 });
+  }
+  if (path.startsWith('/api/posts/') && method === 'DELETE') {
+    const pid = path.slice('/api/posts/'.length);
+    const row = await dbFirst(env, 'SELECT * FROM posts WHERE id=?', [pid]);
+    if (!row) return json({ ok: false, err: '动态不存在' }, 404);
+    if (row.user_id !== u.id && !u.is_admin) return json({ ok: false, err: '只能删除自己的动态' }, 403);
+    await dbRun(env, 'DELETE FROM posts WHERE id=?', [pid]);
+    return json({ ok: true });
+  }
+
+  // ===== 评价 =====
+  if (path.startsWith('/api/comments/del/') && method === 'DELETE') {
+    const cid = path.slice('/api/comments/del/'.length);
+    const row = await dbFirst(env, 'SELECT * FROM comments WHERE id=?', [cid]);
+    if (!row) return json({ ok: false, err: '评价不存在' }, 404);
+    if (row.user_id !== u.id && !u.is_admin) return json({ ok: false, err: '只能删除自己的评价' }, 403);
+    await dbRun(env, 'DELETE FROM comments WHERE id=?', [cid]);
+    return json({ ok: true });
+  }
+  if (path.startsWith('/api/comments/')) {
+    const parts = path.slice('/api/comments/'.length).split('/');
+    const targetType = parts[0], targetId = parts[1] || '';
+    if (method === 'GET') {
+      const rows = await dbAll(env, 'SELECT * FROM comments WHERE target_type=? AND target_id=? ORDER BY created DESC', [targetType, targetId]);
+      return json({ ok: true, comments: rows.map(commentOut) });
+    }
+    if (method === 'POST' && targetId) {
+      const text = String(b.text || '').trim();
+      const rating = Math.max(1, Math.min(5, parseInt(b.rating) || 5));
+      if (!text) return json({ ok: false, err: '评价内容不能为空' });
+      if (text.length > 300) return json({ ok: false, err: '评价太长（最多 300 字）' });
+      const cid = uid('c_');
+      await dbRun(env, 'INSERT INTO comments(id,target_type,target_id,user_id,nickname,rating,text,created) VALUES(?,?,?,?,?,?,?,?)',
+        [cid, targetType, targetId, u.id, u.nickname, rating, text, Date.now() / 1000]);
+      return json({ ok: true, comment: { id: cid, targetType, targetId, userId: u.id, nickname: u.nickname, rating, text, created: Date.now() / 1000 } });
+    }
+  }
+
+  // ===== 好友 / 关注 =====
+  if (path === '/api/friends' && method === 'GET') {
+    const rows = await dbAll(env, "SELECT * FROM follows WHERE user_id=? AND type='friend'", [u.id]);
+    const users = [];
+    for (const r of rows) {
+      const f = await dbFirst(env, 'SELECT id,username,nickname FROM users WHERE id=?', [r.target_id]);
+      if (f) users.push({ id: f.id, username: f.username, nickname: f.nickname });
+    }
+    const followers = await dbAll(env, "SELECT user_id FROM follows WHERE target_id=? AND type='friend'", [u.id]);
+    return json({ ok: true, friends: users, followerCount: followers.length });
+  }
+  if (path === '/api/friends/add' && method === 'POST') {
+    const target = String(b.username || '').trim().toLowerCase();
+    const f = await dbFirst(env, 'SELECT id,username,nickname FROM users WHERE username=?', [target]);
+    if (!f) return json({ ok: false, err: '找不到这个用户' });
+    if (f.id === u.id) return json({ ok: false, err: '不能加自己为好友' });
+    await dbRun(env, 'INSERT OR IGNORE INTO follows(user_id,target_id,type,created) VALUES(?,?,?,?)',
+      [u.id, f.id, 'friend', Date.now() / 1000]);
+    await notify(env, f.id, '新的好友', u.nickname + ' 加了你为好友', 'friend');
+    return json({ ok: true, friend: { id: f.id, username: f.username, nickname: f.nickname } });
+  }
+  if (path === '/api/friends/remove' && method === 'POST') {
+    await dbRun(env, "DELETE FROM follows WHERE user_id=? AND target_id=? AND type='friend'", [u.id, String(b.id || '')]);
+    return json({ ok: true });
+  }
+  if (path === '/api/follows/shops' && method === 'GET') {
+    const rows = await dbAll(env, "SELECT target_id FROM follows WHERE user_id=? AND type='follow'", [u.id]);
+    return json({ ok: true, shopIds: rows.map(r => r.target_id) });
+  }
+  if (path === '/api/follows/toggle' && method === 'POST') {
+    const sid = String(b.shopId || '');
+    const exists = await dbFirst(env, "SELECT target_id FROM follows WHERE user_id=? AND target_id=? AND type='follow'", [u.id, sid]);
+    if (exists) await dbRun(env, "DELETE FROM follows WHERE user_id=? AND target_id=? AND type='follow'", [u.id, sid]);
+    else await dbRun(env, 'INSERT INTO follows(user_id,target_id,type,created) VALUES(?,?,?,?)', [u.id, sid, 'follow', Date.now() / 1000]);
+    return json({ ok: true, followed: !exists });
+  }
+
+  // ===== 系统消息 =====
+  if (path === '/api/notifications' && method === 'GET') {
+    const rows = await dbAll(env, 'SELECT * FROM notifications WHERE user_id=? ORDER BY created DESC LIMIT 100', [u.id]);
+    return json({ ok: true, notifications: rows.map(notifOut) });
+  }
+  if (path === '/api/notifications/read' && method === 'POST') {
+    if (b.id) await dbRun(env, 'UPDATE notifications SET is_read=1 WHERE id=? AND user_id=?', [String(b.id), u.id]);
+    else await dbRun(env, 'UPDATE notifications SET is_read=1 WHERE user_id=?', [u.id]);
+    return json({ ok: true });
+  }
+  if (path.startsWith('/api/notifications/del/') && method === 'DELETE') {
+    await dbRun(env, 'DELETE FROM notifications WHERE id=? AND user_id=?', [path.slice('/api/notifications/del/'.length), u.id]);
     return json({ ok: true });
   }
 
