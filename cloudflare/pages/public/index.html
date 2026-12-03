@@ -104,6 +104,13 @@
     padding:5px 9px;border-radius:8px;white-space:nowrap;}
   .order-del:hover{background:#fff0f0;}
   .order-del:disabled{opacity:.6;cursor:default;}
+  .ask-icon{font-size:44px;margin-bottom:6px;}
+  .ask-msg{font-size:14px;line-height:1.6;opacity:.8;margin:10px 0 20px;}
+  .ask-btns{display:flex;gap:10px;}
+  .ask-btns button{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:800;}
+  .ask-no{background:#f2f2f2;color:var(--ink);}
+  .ask-yes{background:var(--green);color:#fff;}
+  .ask-yes.danger{background:var(--red);color:#fff;}
 
   /* 店铺详情 */
   .back{background:rgba(255,255,255,.6);padding:8px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;}
@@ -688,7 +695,7 @@ function openShop(id){
   go('shop'); tick();
 }
 async function delShop(){
-  if(!curShop||!confirm('确定删除「'+curShop.name+'」吗？')) return;
+  if(!curShop||!(await ask('确定删除「'+curShop.name+'」吗？',{title:'删除店铺',ok:'删除'}))) return;
   try{
     await api('/api/shops/'+curShop.id,{method:'DELETE'});
     await bootstrap(); toast('已删除店铺'); go('home');
@@ -985,12 +992,12 @@ async function createBundle(sid){
   const price=parseFloat(document.getElementById('b-price').value);
   const total=parseInt(document.getElementById('b-total').value);
   const mins=parseInt(document.getElementById('b-mins').value)||30;
-  if(!name||isNaN(price)||!total||total<1){ alert('请填套餐名称、价格、份数'); return; }
+  if(!name||isNaN(price)||!total||total<1){ toast('请填套餐名称、价格、份数'); return; }
   const items=[];
   document.querySelectorAll('[data-bpid]').forEach(inp=>{
     const q=parseInt(inp.value)||0; if(q>0) items.push({pid:inp.dataset.bpid,qty:q});
   });
-  if(!items.length){ alert('请至少选择一个商品并填数量'); return; }
+  if(!items.length){ toast('请至少选择一个商品并填数量'); return; }
   const sh=getShop(sid);
   const desc=items.map(it=>{
     const p=sh.products.find(x=>x.id===it.pid); return p?p.name+'×'+it.qty:'';
@@ -1005,7 +1012,7 @@ async function resetBundle(id){
   catch(e){}
 }
 async function delBundle(id){
-  if(!confirm('删除这个抢购套餐？')) return;
+  if(!(await ask('删除这个抢购套餐？',{title:'删除套餐',ok:'删除'}))) return;
   try{ await api('/api/bundles/'+id,{method:'DELETE'}); delete state.cart['b__'+id]; await bootstrap(); toast('已删除'); enterShop(state.adminShop); }
   catch(e){}
 }
@@ -1025,7 +1032,7 @@ function renderOrders(){
       </div></div>`).join('');
 }
 async function delOrder(id,btn){
-  if(!confirm('确定删除这条订单？删除后不可恢复。')) return;
+  if(!(await ask('确定删除这条订单？删除后不可恢复。',{title:'删除订单',ok:'删除'}))) return;
   const old=btn.textContent; btn.disabled=true; btn.textContent='⏳ 删除中…';
   try{
     await api('/api/orders/'+id,{method:'DELETE'});
@@ -1101,7 +1108,7 @@ async function renderMaster(){
     </div>`;
 }
 async function masterDelShop(id){
-  if(!confirm('删除该商家及其商品、套餐？')) return;
+  if(!(await ask('删除该商家及其商品、套餐？',{title:'删除商家',ok:'删除'}))) return;
   try{ await api('/api/shops/'+id,{method:'DELETE'}); await bootstrap(); renderMaster(); toast('已删除商家'); }
   catch(e){}
 }
@@ -1152,12 +1159,12 @@ async function masterSaveBundle(){
   const price=parseFloat(document.getElementById('mb-price').value);
   const total=parseInt(document.getElementById('mb-total').value);
   const mins=parseInt(document.getElementById('mb-mins').value)||30;
-  if(!name||isNaN(price)||!total||total<1){ alert('请填套餐名称、价格、份数'); return; }
+  if(!name||isNaN(price)||!total||total<1){ toast('请填套餐名称、价格、份数'); return; }
   const items=[];
   document.querySelectorAll('[data-mbp]').forEach(inp=>{
     const q=parseInt(inp.value)||0; if(q>0) items.push({pid:inp.dataset.mbp,qty:q});
   });
-  if(!items.length){ alert('请至少选一个商品并填数量'); return; }
+  if(!items.length){ toast('请至少选一个商品并填数量'); return; }
   const desc=items.map(it=>{
     const p=sh.products.find(x=>x.id===it.pid); return p?p.name+'×'+it.qty:'';
   }).filter(Boolean).join(' + ');
@@ -1167,8 +1174,8 @@ async function masterSaveBundle(){
   }catch(e){}
 }
 async function masterReset(){
-  if(!confirm('确定清空全部商家、商品、套餐、订单？此操作不可恢复！')) return;
-  if(!confirm('再次确认：真的要重置整个平台吗？')) return;
+  if(!(await ask('确定清空全部商家、商品、套餐、订单？此操作不可恢复！',{title:'重置平台',ok:'继续'}))) return;
+  if(!(await ask('再次确认：真的要重置整个平台吗？',{title:'最后确认',ok:'确定重置'}))) return;
   try{
     await api('/api/admin/reset',{method:'DELETE'});
     await api('/api/cart/clear',{method:'POST'});
@@ -1259,6 +1266,25 @@ function showResult(paid,desc,total){
     </div>`);
 }
 function closeModal(){ document.getElementById('mask').classList.remove('show'); }
+/* 页面内确认框：替代原生 confirm（预览面板会拦截原生弹窗） */
+function ask(msg, opts={}){
+  return new Promise(resolve=>{
+    const title=opts.title||'请确认', okText=opts.ok||'确定', danger=opts.danger!==false;
+    openModal(`
+      <div class="askbox">
+        <div class="ask-icon">${danger?'⚠️':'❓'}</div>
+        <h3>${esc(title)}</h3>
+        <div class="ask-msg">${esc(msg)}</div>
+        <div class="ask-btns">
+          <button class="ask-no" id="askNo">取消</button>
+          <button class="ask-yes ${danger?'danger':''}" id="askYes">${esc(okText)}</button>
+        </div>
+      </div>`);
+    const done=v=>{ closeModal(); resolve(v); };
+    document.getElementById('askNo').onclick=()=>done(false);
+    document.getElementById('askYes').onclick=()=>done(true);
+  });
+}
 function toast(msg){
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),1500);
