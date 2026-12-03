@@ -275,6 +275,18 @@
     background:var(--ink);color:var(--yellow);padding:12px 22px;border-radius:999px;
     font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .notif-banner{position:fixed;top:14px;left:50%;width:min(92vw,420px);
+    transform:translate(-50%,-170%);opacity:0;pointer-events:none;
+    background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.2);
+    display:flex;align-items:center;gap:10px;padding:12px 14px;z-index:200;
+    border-left:4px solid var(--red);
+    transition:transform .42s cubic-bezier(.2,.85,.25,1),opacity .3s;}
+  .notif-banner.show{transform:translate(-50%,0);opacity:1;pointer-events:auto;}
+  .notif-banner .bi{font-size:26px;flex:none;}
+  .notif-banner .bb{flex:1;min-width:0;}
+  .notif-banner .bb b{display:block;font-size:14px;}
+  .notif-banner .bb p{margin:2px 0 0;font-size:12px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .notif-banner .bx{font-size:11px;opacity:.45;align-self:flex-start;flex:none;}
   .disclaimer{font-size:11px;opacity:.55;margin-top:12px;}
   .qrpay{text-align:center;}
   .qrpay .qr-head{font-size:16px;font-weight:800;padding:12px 0 4px;}
@@ -591,6 +603,11 @@
 
 <div class="modal-mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
+<div class="notif-banner" id="notifBanner" onclick="bannerClick()">
+  <div class="bi" id="nbIcon">🔔</div>
+  <div class="bb"><b id="nbTitle"></b><p id="nbText"></p></div>
+  <div class="bx" id="nbTime"></div>
+</div>
 
 <script>
 /* ============ 默认数据 ============ */
@@ -1476,10 +1493,10 @@ async function renderProfile(){
     <div style="font-size:12px;opacity:.6">@${esc(me?.username||'')}</div></div>`;
   refreshUnread();
 }
-async function refreshUnread(){
+async function refreshUnread(list){
   try{
-    const d=await api('/api/notifications');
-    const n=d.notifications.filter(x=>!x.isRead).length;
+    if(!list) list=(await api('/api/notifications')).notifications||[];
+    const n=list.filter(x=>!x.isRead).length;
     const btn=document.getElementById('tab-profile');
     let dot=btn.querySelector('.dot');
     if(n>0){ if(!dot){ dot=document.createElement('span'); dot.className='dot'; btn.appendChild(dot); } dot.textContent=n>99?'99+':n; }
@@ -1511,6 +1528,43 @@ async function markAllRead(){
 }
 async function delNotif(id){
   try{ await api('/api/notifications/del/'+id,{method:'DELETE'}); await renderNotifications(); refreshUnread(); }catch(e){}
+}
+
+/* ===== 顶部微信式通知横幅：轮询检测新通知，只弹新来的 ===== */
+let seenNotifIds=null, notifPollTimer=null, bannerHideTimer=null;
+function showBanner(n){
+  const b=document.getElementById('notifBanner'); if(!b) return;
+  document.getElementById('nbIcon').textContent = n.type==='order'?'📋':n.type==='friend'?'👥':'🔔';
+  document.getElementById('nbTitle').textContent = n.title||'新消息';
+  document.getElementById('nbText').textContent = n.text||'';
+  document.getElementById('nbTime').textContent = timeAgo(n.created);
+  b.classList.add('show');
+  clearTimeout(bannerHideTimer);
+  bannerHideTimer=setTimeout(hideBanner, 5000);
+}
+function hideBanner(){ const b=document.getElementById('notifBanner'); if(b) b.classList.remove('show'); }
+function bannerClick(){ hideBanner(); go('notifications'); }
+async function pollNotifs(){
+  if(!me || !TOKEN) return;
+  try{
+    const d=await api('/api/notifications');
+    const list=d.notifications||[];
+    if(seenNotifIds===null){
+      seenNotifIds=new Set(list.map(x=>x.id)); // 首次记录现有通知，不弹历史
+    }else{
+      const fresh=list.filter(x=>!seenNotifIds.has(x.id) && !x.isRead);
+      if(fresh.length){
+        seenNotifIds.add(fresh[0].id);
+        showBanner(fresh[0]); // 按 created DESC，fresh[0] 最新
+      }
+      list.forEach(x=>seenNotifIds.add(x.id));
+    }
+  }catch(e){}
+}
+function startNotifWatch(){
+  if(notifPollTimer) clearInterval(notifPollTimer);
+  notifPollTimer=setInterval(pollNotifs, 6000); // 每 6 秒查一次新消息
+  pollNotifs();
 }
 
 // 好友与关注
@@ -1828,6 +1882,7 @@ async function initApp(){
   }
   renderShops(); renderBundles(); refreshCartBadge(); renderCart();
   refreshUnread(); // 刷新未读消息红点
+  startNotifWatch(); // 启动新消息横幅轮询
 }
 (async function init(){
   // 设备免登：URL 带 ?dk= 时保存密钥到本机并清除地址栏参数
@@ -1848,6 +1903,8 @@ async function initApp(){
         document.getElementById('inviteMask').classList.remove('show');
         await bootstrap(); hideAuth();
         renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+        refreshUnread();
+        startNotifWatch(); // 设备免登后也启动新消息横幅
         return;
       }
       localStorage.removeItem('snack_device_key'); // 密钥失效则清理
