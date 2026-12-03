@@ -233,12 +233,6 @@
   .paypage .pp-head{padding:14px 0;border-bottom:1px solid #f0f0f0;font-weight:800;font-size:16px;}
   .paypage .pp-amt{font-size:40px;font-weight:900;margin:18px 0 6px;}
   .paypage .pp-to{font-size:13px;opacity:.6;margin-bottom:18px;}
-  .pwdbots{display:flex;gap:8px;justify-content:center;margin:16px 0;}
-  .pwdbots i{width:38px;height:38px;border:1px solid #ddd;border-radius:8px;display:flex;
-    align-items:center;justify-content:center;font-style:normal;font-size:20px;background:#fafafa;}
-  .pwdbots i.on{background:#fff;border-color:var(--green);}
-  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
-  .keypad button{background:#fff;border:1px solid #eee;padding:12px;font-size:18px;border-radius:10px;}
   .back-link{font-size:12px;opacity:.6;margin-top:10px;cursor:pointer;}
   .checking{padding:24px 0;}
   .spinner{width:46px;height:46px;border:5px solid var(--yellow-soft);border-top-color:var(--green);
@@ -252,6 +246,13 @@
     font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .disclaimer{font-size:11px;opacity:.55;margin-top:12px;}
+  .qrpay{text-align:center;}
+  .qrpay .qr-head{font-size:16px;font-weight:800;padding:12px 0 4px;}
+  .qrpay .qr-amt{font-size:38px;font-weight:900;margin:6px 0;}
+  .qrpay .qr-to{font-size:12px;opacity:.65;margin-bottom:12px;}
+  .qrpay .qr-img{width:100%;max-width:300px;border-radius:12px;border:1px solid #eee;
+    cursor:zoom-in;display:block;margin:0 auto;}
+  .qrpay .qr-tip{font-size:12px;opacity:.7;margin:10px 0;line-height:1.6;}
   /* 账号系统 */
   .userbar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);
     padding:6px 6px 6px 12px;border-radius:999px;font-size:13px;font-weight:800;
@@ -1173,50 +1174,42 @@ function openCheckout(){
           <span class="txt"><b>微信支付</b><small>推荐使用微信快捷支付</small></span><span class="radio"></span></div>
         <div class="pay-opt" id="p-ali" onclick="pick('ali')"><span class="ico ico-ali">💙</span>
           <span class="txt"><b>支付宝</b><small>使用支付宝账户付款</small></span><span class="radio"></span></div>
-        <div class="pay-opt" id="p-card" onclick="pick('card')"><span class="ico ico-card">💳</span>
-          <span class="txt"><b>银行卡支付</b><small>储蓄卡 / 信用卡</small></span><span class="radio"></span></div>
         <div class="pay-opt" id="p-school" onclick="pick('school')"><span class="ico ico-school">🏫</span>
           <span class="txt"><b>到学校付款</b><small>货到付款，送到学校再给钱</small></span><span class="radio"></span></div>
       </div>
       <button class="pay-now" onclick="toPay()">${money(currentTotal)} &nbsp;确认支付</button>
-      <div class="disclaimer">演示收银台 · 不会产生真实扣款</div>
+      <div class="disclaimer">微信 / 支付宝为个人收款码，扫码付款后请点「我已完成付款」</div>
     </div>`);
 }
 function pick(m){
   chosen=m;
-  ['wx','ali','card','school'].forEach(k=>{
+  ['wx','ali','school'].forEach(k=>{
     const el=document.getElementById('p-'+k); if(el) el.className='pay-opt'+(m===k?' sel':'');
   });
   document.querySelector('.pay-now').textContent=(m==='school'?'立即下单 · ':'确认支付 · ')+money(currentTotal);
 }
-const PAY_INFO={wx:{name:'微信支付',color:'#07C160',icon:'💬'},ali:{name:'支付宝',color:'#1677FF',icon:'💙'},card:{name:'银行卡支付',color:'#F5A623',icon:'💳'}};
+const PAY_INFO={
+  wx:{name:'微信支付',color:'#07C160',icon:'💬',qr:'pay-wechat.png'},
+  ali:{name:'支付宝',color:'#1677FF',icon:'💙',qr:'pay-alipay.jpg'}
+};
 function toPay(){
   if(chosen==='school'){ commitOrder('school'); showResult(false,currentDesc,currentTotal); return; }
   const info=PAY_INFO[chosen];
   openModal(`
-    <div class="paypage">
-      <div class="pp-head" style="color:${info.color}">${info.icon} ${info.name} · 确认付款</div>
-      <div class="pp-amt">${money(currentTotal)}</div>
-      <div class="pp-to">收款方：校园零食铺</div>
-      <div class="pwdbots" id="pwdbots">${'<i></i>'.repeat(6)}</div>
-      <div style="font-size:12px;opacity:.6">请输入 6 位支付密码（演示：点数字键即可）</div>
-      <div class="keypad">
-        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="press(${n})">${n}</button>`).join('')}
-        <button onclick="press('c')">清除</button><button onclick="press(0)">0</button>
-        <button onclick="press('x')">⌫</button>
-      </div>
-      <button class="pay-now" style="margin-top:14px;background:${info.color}" onclick="confirmPay()">确认付款 ${money(currentTotal)}</button>
+    <div class="qrpay">
+      <div class="qr-head" style="color:${info.color}">${info.icon} ${info.name} · 扫码付款</div>
+      <div class="qr-amt">${money(currentTotal)}</div>
+      <div class="qr-to">收款方：校园零食铺</div>
+      <img class="qr-img" src="${info.qr}" alt="${info.name}收款码" onclick="window.open(this.src,'_blank')">
+      <div class="qr-tip">请用${info.name}扫一扫上方二维码付款<br>点图片可放大查看</div>
+      <button class="pay-now" style="margin-top:12px;background:${info.color}" onclick="paidDone()">我已完成付款</button>
       <div class="back-link" onclick="openCheckout()">〈 返回选择支付方式</div>
+      <div class="disclaimer">自觉付款模式 · 本站不自动校验到账，付完请点上方按钮</div>
     </div>`);
-  pwd='';
 }
-let pwd='';
-function press(k){
-  if(k==='c') pwd=''; else if(k==='x') pwd=pwd.slice(0,-1);
-  else if(pwd.length<6) pwd+=String(k);
-  document.querySelectorAll('#pwdbots i').forEach((b,i)=>{
-    b.className=i<pwd.length?'on':''; b.textContent=i<pwd.length?'•':'';
-  });
+function paidDone(){
+  commitOrder('paid');
+  showResult(true,currentDesc,currentTotal);
 }
 async function commitOrder(type){
   const time=new Date().toLocaleString('zh-CN',{hour12:false});
@@ -1227,21 +1220,12 @@ async function commitOrder(type){
     state.cart={}; refreshCartBadge(); renderCart();
   }catch(e){}
 }
-function confirmPay(){
-  if(pwd.length<6){ toast('请输入 6 位支付密码'); return; }
-  openModal(`<div class="checking"><div class="spinner"></div>
-    <h3 style="font-size:17px">正在查询支付结果…</h3>
-    <div class="sub" style="margin-top:6px">自动核对支付状态，请稍候</div></div>`);
-  setTimeout(()=>{
-    commitOrder('paid'); showResult(true,currentDesc,currentTotal);
-  },1600);
-}
 function showResult(paid,desc,total){
   const mname=paid?(PAY_INFO[chosen]?PAY_INFO[chosen].name:'在线支付'):'到学校付款';
   openModal(`
     <div class="success"><div class="tick">${paid?'✅':'🏫'}</div>
-      <h3>${paid?'支付成功！':'下单成功！'}</h3>
-      <div class="sub">${paid?'支付结果已自动确认':'已选择到学校付款，送到后再给钱'}</div>
+      <h3>${paid?'已提交付款！':'下单成功！'}</h3>
+      <div class="sub">${paid?'感谢自觉付款，订单已记录':'已选择到学校付款，送到后再给钱'}</div>
       <div class="fake-shell" style="text-align:left;margin-top:14px">
         <div>商品：${esc(desc)}</div>
         <div style="margin-top:6px">金额：<b style="color:var(--red)">${money(total)}</b></div>
