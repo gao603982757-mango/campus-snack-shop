@@ -1,6 +1,13 @@
 # 校园零食铺
 
-一个面向校园场景的零食团购网站，采用 Flask + CloudBase PostgreSQL 的全栈实现，前后端部署在同一个服务中。数据存放在云端数据库，容器重启不丢失。
+一个面向校园场景的零食团购网站。提供两种全栈实现：
+
+- **Cloudflare Pages + D1**（推荐，永久免费）：`cloudflare/` 目录，前端静态资源 + Pages Functions 后端 + D1 云数据库
+- **Flask + CloudBase PostgreSQL**：`app.py` / `cloudstore.py`，云托管容器部署
+
+线上地址（Cloudflare，永久免费）：**https://campus-snack-shop-wad.pages.dev/**
+
+> Cloudflare 免费额度：Pages 每月 100 GB 流量、D1 每天 10 万次行读取 / 500 万次写入，无到期时间。`pages.dev` 域名在国内可正常访问（`workers.dev` 域名在国内会被 DNS 污染，故采用 Pages 方案）。
 
 ## 功能
 
@@ -56,6 +63,37 @@ docker run -p 3000:3000 -e INVITE_CODES="码1,码2" campus-snack
 前端在 `github.io` 域名下时会自动把 `/api/*` 请求指向 CloudBase 后端；同源部署（本地或云托管）时走相对路径。跨域通过后端 CORS 头 + `X-Snack-Invite` / `X-Snack-Token` Header 传递凭证（Cookie 跨域不可靠）。
 
 > 数据已迁移到 CloudBase PostgreSQL，容器重启或缩容不会丢数据。数据库迁移文件在 `cloudbase/migrations/`。`TCB_API_KEY` 是服务端凭据，不要提交到仓库。代码中的 `SECRET_KEY` 和管理员密钥仅供演示，正式部署前请更换。
+
+## 部署（Cloudflare Pages + D1，永久免费）
+
+`cloudflare/` 目录包含完整部署文件：
+
+```
+cloudflare/
+├── wrangler.toml              # Workers 版配置（备用）
+├── worker.js                  # Workers 版后端（备用）
+├── schema.sql                 # D1 表结构
+├── public/index.html          # 前端
+└── pages/
+    ├── wrangler.toml          # Pages 项目配置（含 D1 binding）
+    ├── public/index.html      # 前端
+    └── functions/api/[[path]].js  # Pages Functions 后端
+```
+
+部署步骤：
+
+```bash
+cd cloudflare
+npm install wrangler
+npx wrangler d1 create campus-snack-db      # 把返回的 database_id 写入两个 wrangler.toml
+npx wrangler d1 execute campus-snack-db --remote --file=schema.sql
+npx wrangler pages project create campus-snack-shop
+printf '%s' "你的密钥" | npx wrangler pages secret put SECRET_KEY --project-name=campus-snack-shop
+printf '%s' "码1,码2" | npx wrangler pages secret put INVITE_CODES --project-name=campus-snack-shop
+cd pages && npx wrangler pages deploy ./public --project-name=campus-snack-shop
+```
+
+邀请码和签名密钥通过 `wrangler pages secret put` 设置，不写入仓库。
 
 ## 说明
 
