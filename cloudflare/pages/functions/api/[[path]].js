@@ -450,6 +450,18 @@ async function handleApi(request, env, path) {
     const oid = uid('o_');
     await dbRun(env, 'INSERT INTO orders(id,buyer_id,data,created) VALUES(?,?,?,?)',
       [oid, u.id, JSON.stringify(data), Date.now()/1000]);
+    // 给订单涉及店铺的店主发「新订单」通知
+    const shopIds = data.shopIds;
+    if (shopIds.length) {
+      const ownerRows = await dbAll(env,
+        `SELECT DISTINCT owner_id FROM shops WHERE id IN (${shopIds.map(() => '?').join(',')})`, shopIds);
+      const payLabel = data.type === 'school' ? '到校付款' : '已付款';
+      const brief = String(data.items || '').slice(0, 40);
+      for (const r of ownerRows) {
+        await notify(env, r.owner_id, '🔔 新订单',
+          u.nickname + ' 下单了（' + payLabel + '）：' + brief + '，共 ¥' + data.total, 'order');
+      }
+    }
     return json({ ok: true, id: oid });
   }
 
