@@ -295,7 +295,7 @@ async function handleApi(request, env, path) {
     if (row.owner_id !== u.id && !u.is_admin) return json({ ok: false, err: '只能修改自己的店铺' }, 403);
     if (method === 'PUT') {
       const data = jload(row.data, {});
-      for (const k of ['name','owner','location','contact','emoji','products','member']) if (k in b) data[k] = b[k];
+      for (const k of ['name','owner','location','contact','emoji','products','member','schoolOnly']) if (k in b) data[k] = b[k];
       await dbRun(env, 'UPDATE shops SET data=? WHERE id=?', [JSON.stringify(data), sid]);
       return json({ ok: true });
     }
