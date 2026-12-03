@@ -95,3 +95,12 @@ CREATE TABLE IF NOT EXISTS notifications (
   created REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, created);
+
+-- 店铺收款码：每家店可上传 wx / ali 两张码，图片存 base64
+CREATE TABLE IF NOT EXISTS shop_qrcodes (
+  shop_id TEXT NOT NULL,
+  type TEXT NOT NULL,
+  data TEXT NOT NULL,
+  created REAL NOT NULL,
+  PRIMARY KEY (shop_id, type)
+);
