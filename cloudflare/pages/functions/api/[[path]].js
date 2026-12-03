@@ -429,11 +429,17 @@ async function handleApi(request, env, path) {
     if (!isBuyer && !u.is_admin && !ownedShops.length)
       return json({ ok: false, err: '没有权限删除此订单' }, 403);
     await dbRun(env, 'DELETE FROM orders WHERE id=?', [oid]);
-    // 不是买家自己删的（店主/管理员删的），给买家发系统消息
+    // 不是买家自己删的（店主/管理员删的），发系统消息
     if (!isBuyer && row.buyer_id) {
       const reason = String(b.reason || '').trim() || '订单已被取消';
       await notify(env, row.buyer_id, '订单被删除',
         '你的订单（' + String(d.items || '').slice(0, 40) + '）已被删除，原因：' + reason, 'order');
+      // 同时直接发到订单涉及的店铺聊天群，群里所有人都能看到
+      const sysText = '📢 系统通知：订单「' + String(d.items || '').slice(0, 40) + '」已被删除，原因：' + reason;
+      for (const sid of shopIds) {
+        await dbRun(env, 'INSERT INTO messages(id,shop_id,user_id,nickname,text,created) VALUES(?,?,?,?,?,?)',
+          [uid('m_'), sid, 'system', '📢 系统通知', sysText, Date.now() / 1000]);
+      }
     }
     return json({ ok: true });
   }
