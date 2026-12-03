@@ -111,6 +111,11 @@
   .qr-thumb{width:46px;height:46px;object-fit:contain;border:1px solid #eee;border-radius:8px;background:#fff;cursor:zoom-in;}
   .qr-none{font-size:12px;opacity:.5;}
   .qr-upload{cursor:pointer;display:inline-block;}
+  .schoolonly-row{display:flex;align-items:flex-start;gap:10px;background:#fff8e6;border:1px solid var(--yellow-soft);
+    border-radius:10px;padding:10px 12px;margin-bottom:12px;cursor:pointer;}
+  .schoolonly-row span{display:flex;flex-direction:column;line-height:1.5;}
+  .schoolonly-row b{font-size:13px;}
+  .schoolonly-row small{font-size:11px;opacity:.6;}
   .ask-icon{font-size:44px;margin-bottom:6px;}
   .ask-msg{font-size:14px;line-height:1.6;opacity:.8;margin:10px 0 20px;}
   .ask-btns{display:flex;gap:10px;}
@@ -1113,6 +1118,10 @@ function renderAdmin(){
         :'<div class="hint">暂无订单</div>'}
       <h3>⑦ 收款码（上传后顾客才能用微信/支付宝付款）</h3>
       <div class="qr-set">
+        <label class="schoolonly-row">
+          <input type="checkbox" id="a-schoolonly" ${sh.schoolOnly?'checked':''} style="width:auto" onchange="toggleSchoolOnly(this.checked)">
+          <span><b>仅允许到校付款</b><small>开启后，顾客在本店只能选「到校付款」，不显示微信/支付宝（已有收款码也会隐藏）</small></span>
+        </label>
         <div class="hint" style="margin-bottom:10px">上传自己的收款码图片。没上传的支付方式，顾客结账时不会出现该选项。</div>
         ${[['wx','微信支付','💬'],['ali','支付宝','💙']].map(([t,nm,ic])=>`
           <div class="qr-row">
@@ -1158,6 +1167,14 @@ function compressImage(file,maxSide=900,quality=0.82){
     };
     reader.readAsDataURL(file);
   });
+}
+async function toggleSchoolOnly(on){
+  const sh=getShop(state.adminShop); if(!sh) return;
+  try{
+    await api('/api/shops/'+sh.id,{method:'PUT',body:{schoolOnly:on}});
+    sh.schoolOnly=on;
+    toast(on?'已设为仅到校付款':'已恢复在线支付'); renderAdmin();
+  }catch(e){ toast('设置失败：'+(e.message||e)); }
 }
 async function uploadQr(sid,type,input){
   const file=input.files&&input.files[0]; if(!file) return;
@@ -1698,7 +1715,9 @@ function openCheckout(){
   payGroups=Object.values(map).map(g=>{
     g.total=g.items.reduce((a,e)=>a+e.price*e.q,0);
     const sh=getShop(g.shopId);
-    g.qrTypes=(sh&&sh.qrTypes)||[];
+    // 开启「仅到校付款」的店：无视收款码，只给到校付款
+    g.schoolOnly=!!(sh&&sh.schoolOnly);
+    g.qrTypes=g.schoolOnly?[]:((sh&&sh.qrTypes)||[]);
     // 默认选中：有微信码选微信，否则有支付宝码选支付宝，否则到校付款
     g.chosen=g.qrTypes.includes('wx')?'wx':g.qrTypes.includes('ali')?'ali':'school';
     return g;
@@ -1721,7 +1740,7 @@ function renderCashier(){
             ${g.qrTypes.includes('ali')?`<button class="pg-opt ${g.chosen==='ali'?'sel':''}" onclick="pickPay(${i},'ali')">💙 支付宝</button>`:''}
             <button class="pg-opt ${g.chosen==='school'?'sel':''}" onclick="pickPay(${i},'school')">🏫 到校付款</button>
           </div>
-          ${!g.qrTypes.length?'<div class="pg-hint">该店未上传收款码，仅可到校付款</div>':''}
+          ${g.schoolOnly?'<div class="pg-hint">该店设置为仅到校付款</div>':(!g.qrTypes.length?'<div class="pg-hint">该店未上传收款码，仅可到校付款</div>':'')}
         </div>`).join('')}
       <button class="pay-now" onclick="startPay()">${money(grand)} &nbsp;确认下单</button>
       <div class="disclaimer">微信/支付宝为该店店主自传收款码，扫码付款后请点「我已完成付款」；本店没传码就不会出现该选项。</div>
