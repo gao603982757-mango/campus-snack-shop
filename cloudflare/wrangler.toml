@@ -1,0 +1,17 @@
+name = "campus-snack-shop"
+main = "worker.js"
+compatibility_date = "2026-12-02"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "campus-snack-db"
+database_id = "8fb4d611-fde3-48d9-bae8-7de069044d99"
+
+# 敏感值用 secret 设置，不写进仓库：
+#   npx wrangler secret put SECRET_KEY
+#   npx wrangler secret put INVITE_CODES

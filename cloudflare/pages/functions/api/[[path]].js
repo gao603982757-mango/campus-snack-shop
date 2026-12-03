@@ -1,0 +1,407 @@
+// 校园零食铺 · Cloudflare Worker + D1
+// 全栈后端：注册登录、店铺、套餐抢购、订单、邀请码门禁，数据持久化在 D1（永久免费额度内）
+
+const enc = new TextEncoder();
+
+function hex(buf) {
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function randomHex(n) {
+  return hex(crypto.getRandomValues(new Uint8Array(n)));
+}
+function b64url(str) {
+  const bytes = enc.encode(str);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64url(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+async function hmac(secret, msg) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
+}
+async function phash(password) {
+  const salt = randomHex(8);
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: enc.encode(salt), iterations: 12000, hash: 'SHA-256' }, key, 256);
+  return salt + '$' + hex(bits);
+}
+async function verifyPass(password, stored) {
+  try {
+    const [salt, h] = stored.split('$');
+    const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: enc.encode(salt), iterations: 12000, hash: 'SHA-256' }, key, 256);
+    return hex(bits) === h;
+  } catch { return false; }
+}
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
+  });
+}
+function jload(s, def) {
+  try { return JSON.parse(s); } catch { return def; }
+}
+function uid(prefix = '') { return prefix + randomHex(6); }
+
+function parseCookies(header) {
+  const out = {};
+  for (const part of (header || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+function cookie(name, value, maxAge) {
+  return `${name}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Path=/; HttpOnly; SameSite=Lax; Secure`;
+}
+
+export async function onRequest({ request, env, ctx }) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    try {
+      if (path.startsWith('/api/')) {
+        // 邀请码门禁：verify / status / _debug 之外都要先验证
+        if (path !== '/api/invite/verify' && path !== '/api/invite/status' && path !== '/api/_debug') {
+          if (!(await hasInvite(request, env))) {
+            return json({ ok: false, err: '需要邀请码才能访问', needInvite: true }, 403);
+          }
+        }
+        return await handleApi(request, env, path);
+      }
+      // 静态资源（Workers Static Assets）
+      if (env.ASSETS) return await env.ASSETS.fetch(request);
+      return json({ err: 'not found' }, 404);
+    } catch (e) {
+      return json({ ok: false, err: '服务端错误: ' + (e && e.message ? e.message : String(e)) }, 500);
+    }
+}
+
+// ---------- 邀请码 ----------
+async function hasInvite(request, env) {
+  const tok = parseCookies(request.headers.get('Cookie'))['snack_invite'] || '';
+  try {
+    const raw = unb64url(tok);
+    const [salt, ts, sig] = raw.split('|');
+    if (salt !== 'invite-gate-v1' || Number(ts) < Date.now() / 1000 - 30 * 86400) return false;
+    const expect = await hmac(env.SECRET_KEY, salt + '|' + ts);
+    return sig === expect;
+  } catch { return false; }
+}
+async function makeInviteToken(env) {
+  const ts = String(Math.floor(Date.now() / 1000));
+  const raw = 'invite-gate-v1|' + ts;
+  return b64url(raw + '|' + await hmac(env.SECRET_KEY, raw));
+}
+
+// ---------- 登录 token ----------
+async function makeToken(env, userId) {
+  const raw = userId + '|' + Math.floor(Date.now() / 1000);
+  return b64url(raw + '|' + await hmac(env.SECRET_KEY, raw));
+}
+async function parseToken(env, token) {
+  try {
+    const [userId, ts, sig] = unb64url(token).split('|');
+    if (!userId || !ts || !sig) return null;
+    const expect = await hmac(env.SECRET_KEY, userId + '|' + ts);
+    return sig === expect ? userId : null;
+  } catch { return null; }
+}
+
+async function currentUser(request, env) {
+  let tok = request.headers.get('X-Snack-Token') || '';
+  const auth = request.headers.get('Authorization') || '';
+  if (!tok && auth.startsWith('Bearer ') && !auth.startsWith('Bearer sit_')) tok = auth.slice(7).trim();
+  if (!tok) tok = parseCookies(request.headers.get('Cookie'))['snack_token'] || '';
+  if (!tok) return null;
+  const userId = await parseToken(env, tok);
+  if (!userId) return null;
+  return await dbFirst(env, 'SELECT * FROM users WHERE id=?', [userId]);
+}
+
+// ---------- D1 小工具 ----------
+async function dbFirst(env, sql, params = []) {
+  const r = await env.DB.prepare(sql).bind(...params).first();
+  return r || null;
+}
+async function dbAll(env, sql, params = []) {
+  const r = await env.DB.prepare(sql).bind(...params).all();
+  return r.results || [];
+}
+async function dbRun(env, sql, params = []) {
+  return await env.DB.prepare(sql).bind(...params).run();
+}
+
+function userOut(u) {
+  return { id: u.id, username: u.username, nickname: u.nickname, isAdmin: !!u.is_admin };
+}
+function shopOut(r) {
+  const d = jload(r.data, {}); d.id = r.id; d.ownerId = r.owner_id; return d;
+}
+function bundleOut(r) {
+  const d = jload(r.data, {}); d.id = r.id; return d;
+}
+function orderOut(r) {
+  const d = jload(r.data, {}); d.id = r.id; d.buyerId = r.buyer_id; return d;
+}
+async function requireUser(request, env) {
+  const u = await currentUser(request, env);
+  if (!u) return { err: json({ ok: false, err: '请先登录' }, 401) };
+  return { user: u };
+}
+
+// ---------- 路由 ----------
+async function handleApi(request, env, path) {
+  const method = request.method;
+  let b = {};
+  if (['POST', 'PUT', 'PATCH'].includes(method)) {
+    try { b = await request.json(); } catch { b = {}; }
+  }
+
+  // 邀请码状态
+  if (path === '/api/invite/status' && method === 'GET') {
+    return json({ ok: true, invited: await hasInvite(request, env) });
+  }
+  if (path === '/api/invite/verify' && method === 'POST') {
+    const code = String(b.code || '').trim().toUpperCase();
+    const codes = String(env.INVITE_CODES || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+    if (!code || !codes.includes(code)) return json({ ok: false, err: '邀请码不正确' });
+    return json({ ok: true }, 200, { 'Set-Cookie': cookie('snack_invite', await makeInviteToken(env), 30 * 86400) });
+  }
+  if (path === '/api/_debug') {
+    return json({ headers: Object.fromEntries(request.headers), cookies: parseCookies(request.headers.get('Cookie')) });
+  }
+
+  // 注册
+  if (path === '/api/register' && method === 'POST') {
+    const username = String(b.username || '').trim().toLowerCase();
+    const password = String(b.password || '');
+    const nickname = String(b.nickname || '').trim() || username;
+    if (username.length < 2 || username.length > 20) return json({ ok: false, err: '账号需 2-20 个字符' });
+    if (password.length < 4) return json({ ok: false, err: '密码至少 4 位' });
+    if (await dbFirst(env, 'SELECT id FROM users WHERE username=?', [username])) return json({ ok: false, err: '这个账号已被注册' });
+    const isAdmin = b.adminKey && String(b.adminKey) === '8888' ? 1 : 0;
+    const userId = uid('u_');
+    await dbRun(env, `INSERT INTO users(id,username,pass_hash,nickname,is_admin,member_of,cart,created)
+      VALUES(?,?,?,?,?,?,?,?)`, [userId, username, await phash(password), nickname, isAdmin, '{}', '{}', Date.now()/1000]);
+    const tok = await makeToken(env, userId);
+    return json({ ok: true, token: tok, user: { id: userId, username, nickname, isAdmin: !!isAdmin } },
+      200, { 'Set-Cookie': cookie('snack_token', tok, 30 * 86400) });
+  }
+  // 登录
+  if (path === '/api/login' && method === 'POST') {
+    const username = String(b.username || '').trim().toLowerCase();
+    const password = String(b.password || '');
+    const row = await dbFirst(env, 'SELECT * FROM users WHERE username=?', [username]);
+    if (!row || !(await verifyPass(password, row.pass_hash))) return json({ ok: false, err: '账号或密码不对' });
+    const tok = await makeToken(env, row.id);
+    return json({ ok: true, token: tok, user: userOut(row) }, 200,
+      { 'Set-Cookie': cookie('snack_token', tok, 30 * 86400) });
+  }
+
+  const auth = await requireUser(request, env);
+  if (auth.err) return auth.err;
+  const u = auth.user;
+
+  if (path === '/api/logout' && method === 'POST') return json({ ok: true });
+  if (path === '/api/me' && method === 'GET') return json({ ok: true, user: userOut(u) });
+
+  if (path === '/api/bootstrap' && method === 'GET') {
+    const shops = (await dbAll(env, 'SELECT * FROM shops')).map(shopOut);
+    const bundles = (await dbAll(env, 'SELECT * FROM bundles')).map(bundleOut);
+    const orders = (await dbAll(env, 'SELECT * FROM orders')).map(orderOut);
+    return json({ ok: true, user: userOut(u), shops, bundles, orders,
+      members: jload(u.member_of, {}), cart: jload(u.cart, {}), serverTime: Date.now()/1000 });
+  }
+
+  // 店铺
+  if (path === '/api/shops' && method === 'POST') {
+    const name = String(b.name || '').trim(), loc = String(b.location || '').trim();
+    const products = b.products || [];
+    if (!name || !loc || !Array.isArray(products) || !products.length)
+      return json({ ok: false, err: '请填店名、位置并至少上架 1 个商品' });
+    const clean = [];
+    for (const p of products) {
+      const price = parseFloat(p.price);
+      const pname = String(p.name || '').trim();
+      if (pname && !isNaN(price) && price >= 0)
+        clean.push({ id: uid('p_'), name: pname, price, emoji: String(b.emoji || '🌶️'), stock: null });
+    }
+    if (!clean.length) return json({ ok: false, err: '商品信息不完整' });
+    const sid = uid('s_');
+    const data = { name, owner: String(b.owner || u.nickname), location: loc,
+      contact: String(b.contact || ''), emoji: String(b.emoji || '🌶️'), products: clean,
+      member: { on: false, discount: 0.9 } };
+    await dbRun(env, 'INSERT INTO shops(id,owner_id,data,created) VALUES(?,?,?,?)',
+      [sid, u.id, JSON.stringify(data), Date.now()/1000]);
+    return json({ ok: true, id: sid });
+  }
+
+  let m = path.match(/^\/api\/shops\/([^/]+)$/);
+  if (m) {
+    const sid = m[1];
+    const row = await dbFirst(env, 'SELECT * FROM shops WHERE id=?', [sid]);
+    if (!row) return json({ ok: false, err: '店铺不存在' }, 404);
+    if (row.owner_id !== u.id && !u.is_admin) return json({ ok: false, err: '只能修改自己的店铺' }, 403);
+    if (method === 'PUT') {
+      const data = jload(row.data, {});
+      for (const k of ['name','owner','location','contact','emoji','products','member']) if (k in b) data[k] = b[k];
+      await dbRun(env, 'UPDATE shops SET data=? WHERE id=?', [JSON.stringify(data), sid]);
+      return json({ ok: true });
+    }
+    if (method === 'DELETE') {
+      await dbRun(env, 'DELETE FROM shops WHERE id=?', [sid]);
+      await dbRun(env, 'DELETE FROM bundles WHERE shop_id=?', [sid]);
+      return json({ ok: true });
+    }
+  }
+
+  // 商品库存（乐观锁，保证原子性）
+  m = path.match(/^\/api\/shops\/([^/]+)\/products\/([^/]+)\/stock$/);
+  if (m && method === 'POST') {
+    const [sid, pid] = [m[1], m[2]];
+    const delta = parseInt(b.delta || 0, 10);
+    const row = await dbFirst(env, 'SELECT * FROM shops WHERE id=?', [sid]);
+    if (!row) return json({ ok: false, err: '商品不存在' }, 404);
+    const data = jload(row.data, {});
+    const idx = (data.products || []).findIndex(p => p.id === pid);
+    if (idx < 0) return json({ ok: false, err: '商品不存在' }, 404);
+    const prod = data.products[idx];
+    let stock = 0;
+    if (prod.stock !== null && prod.stock !== undefined) {
+      stock = Number(prod.stock) + delta;
+      if (stock < 0) return json({ ok: false, err: '已抢光，手慢无！' });
+      data.products[idx].stock = stock;
+    }
+    const res = await dbRun(env, 'UPDATE shops SET data=? WHERE id=? AND data=?',
+      [JSON.stringify(data), sid, row.data]);
+    if (res.changes === 0) return json({ ok: false, err: '操作冲突，请重试' });
+    return json({ ok: true, stock });
+  }
+
+  // 套餐
+  if (path === '/api/bundles' && method === 'POST') {
+    const sid = String(b.shopId || '');
+    const shop = await dbFirst(env, 'SELECT * FROM shops WHERE id=?', [sid]);
+    if (!shop) return json({ ok: false, err: '店铺不存在' }, 404);
+    if (shop.owner_id !== u.id && !u.is_admin) return json({ ok: false, err: '只能在自己店里创建套餐' }, 403);
+    const name = String(b.name || '').trim();
+    const price = parseFloat(b.price), total = parseInt(b.total), mins = parseInt(b.mins || 30);
+    const items = b.items || [];
+    if (!name || !Array.isArray(items) || !items.length || isNaN(price) || !total || total < 1)
+      return json({ ok: false, err: '套餐信息不完整' });
+    const data = { name, shopId: sid, emoji: String(b.emoji || '🔥'), items, desc: String(b.desc || ''),
+      price, stock: total, total, mins, endAt: Date.now() + mins * 60000 };
+    const bid = uid('b_');
+    await dbRun(env, 'INSERT INTO bundles(id,shop_id,data,created) VALUES(?,?,?,?)',
+      [bid, sid, JSON.stringify(data), Date.now()/1000]);
+    return json({ ok: true, id: bid });
+  }
+
+  m = path.match(/^\/api\/bundles\/([^/]+)$/);
+  if (m) {
+    const bid = m[1];
+    const row = await dbFirst(env, 'SELECT * FROM bundles WHERE id=?', [bid]);
+    if (!row) return json({ ok: method === 'DELETE' }, method === 'DELETE' ? 200 : 404);
+    const shop = await dbFirst(env, 'SELECT * FROM shops WHERE id=?', [row.shop_id]);
+    if (!shop || (shop.owner_id !== u.id && !u.is_admin)) return json({ ok: false, err: '无权操作' }, 403);
+    if (method === 'PUT') {
+      const data = jload(row.data, {});
+      if (b.reset) {
+        data.stock = data.total || 0;
+        data.endAt = Date.now() + (data.mins || 30) * 60000;
+      } else {
+        for (const k of ['name','price','stock','total','mins','endAt','emoji','desc','items']) if (k in b) data[k] = b[k];
+      }
+      await dbRun(env, 'UPDATE bundles SET data=? WHERE id=?', [JSON.stringify(data), bid]);
+      return json({ ok: true });
+    }
+    if (method === 'DELETE') {
+      await dbRun(env, 'DELETE FROM bundles WHERE id=?', [bid]);
+      return json({ ok: true });
+    }
+  }
+
+  // 抢购（单条 SQL 原子扣减，防超卖）
+  m = path.match(/^\/api\/bundles\/([^/]+)\/grab$/);
+  if (m && method === 'POST') {
+    const bid = m[1];
+    const row = await dbFirst(env, 'SELECT data FROM bundles WHERE id=?', [bid]);
+    if (!row) return json({ ok: false, err: '套餐不存在' });
+    const d = jload(row.data, {});
+    if (Number(d.endAt) <= Date.now()) return json({ ok: false, err: '本场已结束' });
+    const stock = Number(d.stock) || 0;
+    if (stock <= 0) return json({ ok: false, err: '已抢光，手慢无！' });
+    d.stock = stock - 1;
+    const res = await dbRun(env,
+      `UPDATE bundles SET data=? WHERE id=? AND data=?`, [JSON.stringify(d), bid, row.data]);
+    if (res.changes === 0) return json({ ok: false, err: '手慢了，再试一次' });
+    return json({ ok: true, stock: d.stock });
+  }
+
+  // 购物车
+  if (path === '/api/cart' && method === 'POST') {
+    const cart = b.cart && typeof b.cart === 'object' && !Array.isArray(b.cart) ? b.cart : {};
+    await dbRun(env, 'UPDATE users SET cart=? WHERE id=?', [JSON.stringify(cart), u.id]);
+    return json({ ok: true });
+  }
+  if (path === '/api/cart/clear' && method === 'POST') {
+    await dbRun(env, "UPDATE users SET cart='{}' WHERE id=?", [u.id]);
+    return json({ ok: true });
+  }
+
+  // 会员
+  m = path.match(/^\/api\/members\/([^/]+)$/);
+  if (m && method === 'POST') {
+    const members = jload(u.member_of, {}); members[m[1]] = true;
+    await dbRun(env, 'UPDATE users SET member_of=? WHERE id=?', [JSON.stringify(members), u.id]);
+    return json({ ok: true });
+  }
+
+  // 订单
+  if (path === '/api/orders' && method === 'POST') {
+    const data = { items: String(b.items || ''), total: parseFloat(b.total) || 0,
+      shopIds: Array.isArray(b.shopIds) ? b.shopIds : [],
+      time: b.time || new Date().toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '/'),
+      type: String(b.type || 'paid') };
+    const oid = uid('o_');
+    await dbRun(env, 'INSERT INTO orders(id,buyer_id,data,created) VALUES(?,?,?,?)',
+      [oid, u.id, JSON.stringify(data), Date.now()/1000]);
+    return json({ ok: true, id: oid });
+  }
+
+  // 管理端
+  if (path === '/api/admin/stats' && method === 'GET') {
+    if (!u.is_admin) return json({ ok: false, err: '需要管理员权限' }, 403);
+    const shops = await dbAll(env, 'SELECT * FROM shops');
+    const bundles = await dbAll(env, 'SELECT * FROM bundles');
+    const orders = await dbAll(env, 'SELECT * FROM orders');
+    const users = await dbAll(env, 'SELECT * FROM users');
+    const products = shops.reduce((n, r) => n + (jload(r.data, {}).products || []).length, 0);
+    const sales = orders.reduce((n, r) => n + (jload(r.data, {}).total || 0), 0);
+    const paid = orders.filter(r => jload(r.data, {}).type !== 'school').length;
+    const memberTotal = users.reduce((n, r) => n + Object.keys(jload(r.member_of, {})).length, 0);
+    return json({ ok: true, shops: shops.length, products, bundles: bundles.length,
+      orders: orders.length, sales, paid, members: memberTotal, users: users.length });
+  }
+  if (path === '/api/admin/reset' && method === 'DELETE') {
+    if (!u.is_admin) return json({ ok: false, err: '需要管理员权限' }, 403);
+    await dbRun(env, 'DELETE FROM shops');
+    await dbRun(env, 'DELETE FROM bundles');
+    await dbRun(env, 'DELETE FROM orders');
+    await dbRun(env, "UPDATE users SET member_of='{}'");
+    return json({ ok: true });
+  }
+
+  return json({ ok: false, err: '接口不存在' }, 404);
+}

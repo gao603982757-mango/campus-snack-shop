@@ -1,0 +1,8 @@
+name = "campus-snack-shop"
+compatibility_date = "2026-12-02"
+pages_build_output_dir = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "campus-snack-db"
+database_id = "8fb4d611-fde3-48d9-bae8-7de069044d99"
