@@ -409,6 +409,82 @@
   .review{display:flex;gap:10px;background:#fff;border:1px solid var(--yellow-soft);
     border-radius:12px;padding:12px;margin-bottom:10px;}
   .review .stars{color:#F5A623;font-size:13px;}
+
+  /* ===== 淘宝风格首页 ===== */
+  body.tb-home{background:#f5f5f5;}
+  .tb-top{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#FF6B35,#FF5000);padding:10px 12px 0;}
+  .tb-cats{display:flex;gap:18px;overflow-x:auto;align-items:center;padding-bottom:8px;scrollbar-width:none;}
+  .tb-cats::-webkit-scrollbar{display:none;}
+  .tb-cats button{background:none;color:#fff;font-size:14px;opacity:.8;padding:4px 0;white-space:nowrap;flex:none;}
+  .tb-cats button.on{opacity:1;font-weight:900;font-size:17px;position:relative;}
+  .tb-cats button.on::after{content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);
+    width:18px;height:3px;background:#fff;border-radius:2px;}
+  .tb-search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;
+    padding:5px 5px 5px 14px;margin:2px 0 10px;}
+  .tb-search .cam{font-size:20px;opacity:.6;}
+  .tb-search input{flex:1;border:none;outline:none;font-size:14px;background:transparent;min-width:0;}
+  .tb-search .sbtn{background:linear-gradient(135deg,#FF6B35,#FF5000);color:#fff;
+    padding:9px 22px;border-radius:999px;font-size:14px;font-weight:800;flex:none;}
+  .tb-king{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;background:#fff;
+    border-radius:16px;padding:14px 6px;margin-bottom:10px;}
+  .tb-king button{background:none;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--ink);}
+  .tb-king .ki{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:24px;background:linear-gradient(135deg,#FFF0B8,#FFD15C);}
+  .tb-king button:nth-child(2) .ki{background:linear-gradient(135deg,#FFB0B0,#FF6B6B);}
+  .tb-king button:nth-child(3) .ki{background:linear-gradient(135deg,#B8E0FF,#5CA8FF);}
+  .tb-king button:nth-child(4) .ki{background:linear-gradient(135deg,#C8F0D8,#5FC98A);}
+  .tb-king button:nth-child(5) .ki{background:linear-gradient(135deg,#E0C8FF,#A86BFF);}
+  .tb-notice{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#FFECE5,#FFF6F0);
+    border:1px solid #FFD0BC;border-radius:12px;padding:9px 12px;margin-bottom:12px;font-size:12px;}
+  .tb-notice .horn{font-size:16px;}
+  .tb-notice b{color:var(--red);}
+  .tb-notice .get{background:var(--red);color:#fff;padding:4px 12px;border-radius:999px;font-size:11px;margin-left:auto;flex:none;}
+  .tb-sect{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px;}
+  .tb-sect h2{font-size:18px;margin:0;color:var(--red);font-weight:900;}
+  .tb-sect .sub{font-size:11px;opacity:.55;}
+  /* 双列商品瀑布流（限时抢购） */
+  .tb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .tb-card{background:#fff;border-radius:14px;overflow:hidden;position:relative;
+    box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;}
+  .tb-card .tb-img{height:150px;display:flex;align-items:center;justify-content:center;
+    font-size:72px;background:linear-gradient(135deg,#FFF3C4,#FFE07A);position:relative;}
+  .tb-card:nth-child(3n) .tb-img{background:linear-gradient(135deg,#FFE0E0,#FFB8B8);}
+  .tb-card:nth-child(3n+2) .tb-img{background:linear-gradient(135deg,#DDF3FF,#A8D8FF);}
+  .tb-card .tb-corner{position:absolute;top:8px;left:8px;background:linear-gradient(135deg,#FF5A67,#E63946);
+    color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;}
+  .tb-card .tb-shop-tag{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.45);color:#fff;
+    font-size:10px;padding:2px 7px;border-radius:6px;}
+  .tb-card .tb-body{padding:10px;}
+  .tb-card .tb-name{font-size:13px;line-height:1.4;min-height:36px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .tb-card .tb-price{color:var(--red);font-weight:900;font-size:20px;margin-top:6px;}
+  .tb-card .tb-price small{font-size:12px;}
+  .tb-card .tb-sold{font-size:11px;opacity:.5;margin-top:2px;}
+  .tb-card .tb-bar{height:6px;background:#FFE0D0;border-radius:999px;overflow:hidden;margin-top:8px;}
+  .tb-card .tb-bar i{display:block;height:100%;background:linear-gradient(90deg,#FF8A3D,#E63946);border-radius:999px;}
+  .tb-card .tb-left{font-size:10px;color:var(--red);margin-top:4px;display:flex;justify-content:space-between;}
+  .tb-card .tb-buy{background:linear-gradient(135deg,#FF6B35,#FF5000);color:#fff;
+    padding:8px;border-radius:999px;font-size:13px;margin-top:9px;width:100%;}
+  .tb-card .tb-buy:disabled{background:#ccc;}
+  .tb-empty{grid-column:1/-1;text-align:center;padding:40px 20px;background:#fff;border-radius:14px;color:#888;}
+  .tb-toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:90;
+    background:rgba(0,0,0,.8);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.25s;}
+  .tb-toast.show{opacity:1;}
+  /* 顶部品牌条精简（淘宝模式下） */
+  body.tb-home header{background:linear-gradient(135deg,#FF6B35,#FF5000);padding:8px 12px;}
+  body.tb-home .brand h1{color:#fff;font-size:16px;}
+  body.tb-home .brand p{color:#fff;opacity:.8;}
+  body.tb-home .brand .logo{font-size:26px;}
+  body.tb-home .head-right{gap:6px;}
+  body.tb-home .navbtn{background:rgba(255,255,255,.2);color:#fff;}
+  body.tb-home .navbtn.on{background:#fff;color:var(--red);}
+  body.tb-home .merchant-btn{background:#fff;color:var(--red);padding:8px 12px;border-radius:999px;font-size:13px;font-weight:800;}
+  @media(max-width:600px){
+    .tb-grid{gap:8px;}
+    .tb-card .tb-img{height:130px;font-size:60px;}
+    .tb-king .ki{width:42px;height:42px;font-size:22px;}
+  }
 </style>
 </head>
 <body>
@@ -418,12 +494,8 @@
     <div><h1>校园零食铺</h1><p>全校零食一站买 · 限量套餐手慢无</p></div>
   </div>
   <div class="head-right">
-    <button class="navbtn on" onclick="go('home')">🏪 店铺</button>
-    <button class="navbtn" id="navCart" onclick="go('cart')">🛒 购物车 <span id="cartNum">0</span></button>
-    <button class="navbtn" onclick="go('orders')">📋 订单</button>
-    <button class="joinbtn" onclick="go('join')">＋ 商家入驻</button>
-    <button class="adminbtn" onclick="go('admin')">⚙ 商家后台</button>
-    <button class="masterbtn" onclick="go('master')">🔐 平台总后台</button>
+    <button class="navbtn" id="navCart" onclick="go('cart')">🛒 <span id="cartNum">0</span></button>
+    <button class="merchant-btn" onclick="openMerchantMode()">🏪 商家模式</button>
     <div class="userbar" id="userbar"></div>
   </div>
 </header>
@@ -455,22 +527,56 @@
 </div>
 
 <div class="wrap">
-  <div class="banner">
-    <span class="tag">全校零食</span>
-    <span>辣条、小卖部、奶茶、煎饼… 全校摊位都在这 → 挑好一起结账，还能「到学校付款」🏫</span>
-  </div>
+  <!-- ===== 淘宝风格首页 ===== -->
+  <section class="view on" id="v-home" style="padding:0">
+    <div class="tb-top">
+      <div class="tb-cats" id="tbCats">
+        <button class="on" data-cat="feed" onclick="tbCat('feed')">推荐</button>
+        <button data-cat="flash" onclick="tbCat('flash')">限时抢购</button>
+        <button data-cat="shops" onclick="tbCat('shops')">店铺</button>
+        <button data-cat="chat" onclick="tbCat('chat')">聊天</button>
+        <button data-cat="feed2" onclick="tbCat('feed2')">动态</button>
+      </div>
+      <div class="tb-search">
+        <span class="cam">⌕</span>
+        <input id="tbSearch" placeholder="搜索零食 / 店铺" oninput="tbSearchDo()" autocomplete="off">
+        <button class="sbtn" onclick="tbSearchDo()">搜索</button>
+      </div>
+    </div>
 
-  <!-- 抢购区（首页） -->
-  <section class="flash-wrap" id="flashHome">
-    <div class="flash-title"><h2>⚡ 限量抢购 · 手慢无</h2><span class="light" id="liveCount">🔥 128 人正在抢</span></div>
-    <div class="ticker" id="grabTicker">🔥 抢购进行中…</div>
-    <div class="bundle-grid" id="bundleGrid"></div>
-  </section>
+    <div id="tbFeed">
+      <div class="tb-king">
+        <button onclick="tbCat('flash')"><span class="ki">⚡</span>限时抢购</button>
+        <button onclick="tbCat('shops')"><span class="ki">🏪</span>全校店铺</button>
+        <button onclick="go('chat')"><span class="ki">💬</span>聊天群</button>
+        <button onclick="go('feed')"><span class="ki">🌈</span>动态广场</button>
+        <button onclick="go('orders')"><span class="ki">📋</span>我的订单</button>
+        <button onclick="go('notifications')"><span class="ki">🔔</span>系统消息</button>
+        <button onclick="go('friends')"><span class="ki">👥</span>好友关注</button>
+        <button onclick="go('cart')"><span class="ki">🛒</span>购物车</button>
+        <button onclick="go('profile')"><span class="ki">👤</span>我的</button>
+        <button onclick="openMerchantMode()"><span class="ki">🏷️</span>商家模式</button>
+      </div>
+      <div class="tb-notice">
+        <span class="horn">📢</span>
+        <span>全校零食限时抢，<b>手慢无</b>！挑好一起结账，支持到校付款 🏫</span>
+      </div>
+      <div class="tb-sect"><h2>🔥 限时抢购 · 手慢无</h2><span class="sub" id="tbLive">抢购中</span></div>
+      <div class="tb-grid" id="tbGrid"></div>
+    </div>
 
-  <!-- 店铺广场 -->
-  <section class="view on" id="v-home">
-    <h2>🏪 全校零食摊</h2>
-    <div class="shop-grid" id="shopGrid"></div>
+    <div id="tbShopView" style="display:none;padding:14px">
+      <div class="tb-sect"><h2>🏪 全校零食摊</h2><span class="sub">点店铺进店挑商品</span></div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+
+    <div id="tbFlashView" style="display:none;padding:14px">
+      <div class="flash-wrap" id="flashHome">
+        <div class="flash-title"><h2>⚡ 限量套餐 · 手慢无</h2><span class="light" id="liveCount">🔥 抢购中</span></div>
+        <div class="ticker" id="grabTicker">🔥 抢购进行中…</div>
+        <div class="bundle-grid" id="bundleGrid"></div>
+      </div>
+    </div>
   </section>
 
   <!-- 店铺详情 -->
@@ -595,7 +701,7 @@
 
 <!-- 底部 Tab 栏 -->
 <div class="tabbar">
-  <button id="tab-home" class="on" onclick="go('home')"><span class="ti">🏪</span>店铺</button>
+  <button id="tab-home" class="on" onclick="go('home')"><span class="ti">🏠</span>首页</button>
   <button id="tab-chat" onclick="go('chat')"><span class="ti">💬</span>聊天</button>
   <button id="tab-feed" onclick="go('feed')"><span class="ti">🌈</span>动态</button>
   <button id="tab-profile" onclick="go('profile')"><span class="ti">👤</span>我的</button>
@@ -736,17 +842,15 @@ function go(v){
   if(!me && ['join','admin','master','cart','orders','chat','feed','profile','notifications','friends'].includes(v)){ showAuth(); return; }
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
   document.getElementById('v-'+v).classList.add('on');
-  document.getElementById('flashHome').style.display = v==='home'?'':'none';
-  document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('on'));
-  const map={home:0,cart:1,orders:2};
-  if(map[v]!==undefined) document.querySelectorAll('.navbtn')[map[v]].classList.add('on');
+  // 淘宝风格：仅首页橙色主题
+  document.body.classList.toggle('tb-home', v==='home');
   // 底部 Tab 高亮
   document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('on'));
   const tabMap={home:'home',chat:'chat',feed:'feed',profile:'profile',
     notifications:'profile',friends:'profile',orders:'profile',cart:'home'};
   const tab=document.getElementById('tab-'+(tabMap[v]||v));
   if(tab) tab.classList.add('on');
-  if(v==='home'){ renderShops(); renderBundles(); }
+  if(v==='home'){ tbCat('feed'); }
   if(v==='cart') renderCart();
   if(v==='orders') renderOrders();
   if(v==='join') initJoin();
@@ -818,6 +922,96 @@ setInterval(()=>{
   el.textContent='🔥 '+FAKE_NAMES[Math.floor(Math.random()*FAKE_NAMES.length)]+' 刚刚抢到了「'+b.name+'」';
   if(lc) lc.textContent='🔥 '+(80+Math.floor(Math.random()*120))+' 人正在抢';
 },4000);
+
+/* ============ 淘宝风格首页 ============ */
+let tbCatNow='feed', tbKeyword='';
+function tbHash(s){ let h=0; for(let i=0;i<String(s).length;i++) h=(h*31+String(s).charCodeAt(i))>>>0; return h; }
+// 把全部店铺的商品扁平化为「限时抢购」卡片
+function allProducts(keyword){
+  const kw=(keyword||'').trim().toLowerCase();
+  const out=[];
+  for(const s of state.shops){
+    if(kw && !(s.name.toLowerCase().includes(kw)||(s.owner||'').toLowerCase().includes(kw))) {
+      // 店铺名不匹配时，仍检查商品名
+    }
+    for(const p of s.products){
+      const hit=!kw || s.name.toLowerCase().includes(kw) || p.name.toLowerCase().includes(kw) || (s.owner||'').toLowerCase().includes(kw);
+      if(hit) out.push({sid:s.id,sname:s.name,p});
+    }
+  }
+  return out;
+}
+function renderTbGrid(){
+  const grid=document.getElementById('tbGrid'); if(!grid) return;
+  const list=allProducts(tbKeyword);
+  const eod=new Date(); eod.setHours(23,59,59,999); const end=eod.getTime();
+  if(!list.length){
+    grid.innerHTML=`<div class="tb-empty">${tbKeyword?'没搜到「'+esc(tbKeyword)+'」相关的零食，换个词试试～':'还没有商品上架，让商家入驻后上架商品吧 🏪'}</div>`;
+    return;
+  }
+  grid.innerHTML=list.map(({sid,sname,p})=>{
+    const h=tbHash(sid+p.id);
+    const realStock=(p.stock!=null)?p.stock:null;
+    const total=(realStock!=null)?Math.max(realStock+ (h%40)+1,20):(60+h%340);
+    const sold=realStock!=null?Math.max(0,total-realStock):(Math.floor(total*(0.45+(h%50)/100)));
+    const left=Math.max(0,total-sold);
+    const pct=Math.min(96,Math.max(8,Math.round(sold/total*100)));
+    const soldOut=realStock!=null&&realStock<=0;
+    const vip=isMember(sid)&&getShop(sid)?.member?.on;
+    const price=vip?mPrice(sid,p.price):p.price;
+    return `<div class="tb-card">
+      <div class="tb-img" onclick="openShop('${sid}')">
+        <span class="tb-corner">⚡ 限时抢</span>
+        <span class="tb-shop-tag">${esc(sname)}</span>
+        ${p.emoji}
+      </div>
+      <div class="tb-body">
+        <div class="tb-name" onclick="openShop('${sid}')">${esc(p.name)}</div>
+        <div class="tb-price"><small>¥</small>${Number(price).toFixed(2)}${vip?' <span style="font-size:10px;color:#7B2FF7">会员价</span>':''}</div>
+        <div class="tb-sold">已售 ${sold} 件</div>
+        <div class="tb-bar"><i style="width:${pct}%"></i></div>
+        <div class="tb-left"><span>仅剩 ${left} 件</span><span data-end="${end}"></span></div>
+        <button class="tb-buy" onclick="add('${sid}','${p.id}')" ${soldOut?'disabled':''}>${soldOut?'已抢光':'⚡ 立即抢购'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  tick();
+}
+function tbCat(cat){
+  if(cat==='chat'){ go('chat'); return; }
+  if(cat==='feed2'){ go('feed'); return; }
+  tbCatNow=cat;
+  document.querySelectorAll('#tbCats button').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
+  document.getElementById('tbFeed').style.display=cat==='feed'?'':'none';
+  document.getElementById('tbShopView').style.display=cat==='shops'?'':'none';
+  document.getElementById('tbFlashView').style.display=cat==='flash'?'':'none';
+  if(cat==='feed') renderTbGrid();
+  if(cat==='shops') renderShops();
+  if(cat==='flash') renderBundles();
+  document.body.classList.toggle('tb-home',true);
+  window.scrollTo(0,0);
+}
+function tbSearchDo(){
+  tbKeyword=document.getElementById('tbSearch').value||'';
+  tbCat('feed');
+  if(tbKeyword.trim()) toast('搜索：'+tbKeyword.trim());
+}
+// 商家模式：把入驻/后台/总后台收进一个入口
+function openMerchantMode(){
+  if(!me){ showAuth(); return; }
+  openModal(`
+    <div style="text-align:center">
+      <div style="font-size:40px">🏪</div>
+      <h3 style="margin:6px 0">商家模式</h3>
+      <div class="sub" style="opacity:.6;font-size:12px;margin-bottom:18px">入驻开店、管理商品、平台总后台都在这里</div>
+      <div style="display:flex;flex-direction:column;gap:10px;text-align:left">
+        <button class="submit" onclick="closeModal();go('join')">＋ 商家入驻 · 开一家新店</button>
+        <button class="submit" style="background:linear-gradient(135deg,#34C7B4,#2A9D8F)" onclick="closeModal();go('admin')">⚙ 我的商家后台 · 管理商品/套餐/收款码</button>
+        ${me.isAdmin?'<button class="submit" style="background:linear-gradient(135deg,#9B59FF,#7B2FF7)" onclick="closeModal();go(\'master\')">🔐 平台总后台</button>':''}
+      </div>
+      <div class="back-link" onclick="closeModal()">取消</div>
+    </div>`);
+}
 
 /* ============ 店铺广场/详情 ============ */
 function renderShops(){
@@ -1881,6 +2075,7 @@ async function initApp(){
     TOKEN=''; me=null; localStorage.removeItem('snack_token'); showAuth();
   }
   renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+  document.body.classList.add('tb-home'); tbCat('feed'); // 淘宝风格首页
   refreshUnread(); // 刷新未读消息红点
   startNotifWatch(); // 启动新消息横幅轮询
 }
@@ -1903,6 +2098,7 @@ async function initApp(){
         document.getElementById('inviteMask').classList.remove('show');
         await bootstrap(); hideAuth();
         renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+        document.body.classList.add('tb-home'); tbCat('feed'); // 淘宝风格首页
         refreshUnread();
         startNotifWatch(); // 设备免登后也启动新消息横幅
         return;
