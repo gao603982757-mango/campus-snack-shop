@@ -681,6 +681,7 @@
       <div class="frow"><label>摊主昵称</label><input id="f-owner" placeholder="例：小卖部张阿姨"></div>
       <div class="frow"><label>摊位位置 *</label><input id="f-loc" placeholder="例：教学楼一楼门口 / 食堂二楼"></div>
       <div class="frow"><label>联系方式（微信/QQ）</label><input id="f-contact" placeholder="选填，方便同学找你"></div>
+      <div class="frow"><label>店铺管理密码 *</label><input id="f-adminpass" type="password" placeholder="至少4位，进后台/删店/删订单时验证" autocomplete="off"><div class="hint" style="margin-top:4px">仅你自己知道，用于保护本店后台与删除操作</div></div>
       <div class="frow"><label>店铺图标</label><div class="emoji-pick" id="emojiPick"></div></div>
       <div class="frow">
         <label>上架商品（至少 1 个）</label>
@@ -1254,11 +1255,13 @@ function openShop(id){
   go('shop'); tick();
 }
 async function delShop(){
-  if(!curShop||!(await ask('确定删除「'+curShop.name+'」吗？',{title:'删除店铺',ok:'删除'}))) return;
+  if(!curShop||!(await ask('确定删除「'+curShop.name+'」吗？删除后不可恢复。',{title:'删除店铺',ok:'下一步'}))) return;
+  const pass=await askPass(curShop.id,'删除店铺 · 管理密码','删除「'+curShop.name+'」需验证本店管理密码');
+  if(pass==null) return;
   try{
-    await api('/api/shops/'+curShop.id,{method:'DELETE'});
+    await api('/api/shops/'+curShop.id,{method:'DELETE',body:{adminPass:pass}});
     await bootstrap(); toast('已删除店铺'); go('home');
-  }catch(e){}
+  }catch(e){ toast('删除失败：'+(e.message||e)); }
 }
 
 /* ============ 会员 ============ */
@@ -1394,6 +1397,8 @@ async function submitJoin(){
   const loc=document.getElementById('f-loc').value.trim();
   if(!name){ toast('请填写店铺名称'); return; }
   if(!loc){ toast('请填写摊位位置'); return; }
+  const adminPass=document.getElementById('f-adminpass').value.trim();
+  if(adminPass.length<4){ toast('请设置至少 4 位店铺管理密码'); return; }
   const products=[];
   for(const l of document.querySelectorAll('#prodLines .prod-line')){
     const n=l.querySelector('input').value.trim();
@@ -1404,8 +1409,8 @@ async function submitJoin(){
   if(btn){ btn.disabled=true; btn.textContent='⏳ 提交中…'; }
   try{
     await api('/api/shops',{method:'POST',body:{name,owner:document.getElementById('f-owner').value.trim()||me.nickname,
-      location:loc,contact:document.getElementById('f-contact').value.trim(),emoji:joinEmoji,products}});
-    ['f-name','f-owner','f-loc','f-contact'].forEach(x=>document.getElementById(x).value='');
+      location:loc,contact:document.getElementById('f-contact').value.trim(),emoji:joinEmoji,products,adminPass}});
+    ['f-name','f-owner','f-loc','f-contact','f-adminpass'].forEach(x=>document.getElementById(x).value='');
     addLine();
     await bootstrap();
     toast('✅ 入驻成功！你已是这家店的店主'); go('home');
@@ -1427,25 +1432,14 @@ function renderAdminEntry(){
       <button onclick="enterShop('${s.id}')">⚙ 管理本店</button></div>`).join('')
     :'<div class="empty" style="grid-column:1/-1">你还没有店铺，去「＋ 商家入驻」开一家吧～</div>';
 }
-let adminUnlocked=false; // 本次会话是否已通过管理码校验
-function enterShop(sid){
+const shopUnlocked={}; // 每家店分别解锁：{sid:true}，高辣条与别的店互不通用
+async function enterShop(sid){
   const sh=getShop(sid); if(!sh||!isOwner(sh)){ toast('只能管理自己的店铺'); return; }
-  if(adminUnlocked){ state.adminShop=sid; renderAdmin(); return; }
-  // 管理码校验：码不显示在界面上
-  openModal(`<h3>🔐 商家后台验证</h3>
-    <div class="sub">请输入管理码以进入后台</div>
-    <div class="frow"><label>管理码</label><input id="adminCodeInput" type="password" placeholder="请输入管理码" autocomplete="off"></div>
-    <div id="adminCodeErr" style="color:var(--red);font-size:12px;min-height:16px"></div>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="bbtn" style="flex:1" onclick="verifyAdminCode('${sid}')">验证进入</button>
-      <button class="bbtn2" style="flex:1" onclick="closeModal()">取消</button>
-    </div>`);
-  setTimeout(()=>document.getElementById('adminCodeInput')?.focus(),50);
-}
-function verifyAdminCode(sid){
-  const v=(document.getElementById('adminCodeInput')?.value||'').trim();
-  if(v!=='0514'){ document.getElementById('adminCodeErr').textContent='管理码不正确'; return; }
-  adminUnlocked=true; closeModal();
+  if(!shopUnlocked[sid]){
+    const pass=await askPass(sid,'商家后台验证','请输入「'+sh.name+'」的管理密码');
+    if(pass==null) return; // 取消
+    shopUnlocked[sid]=true;
+  }
   state.adminShop=sid; renderAdmin();
 }
 function renderAdmin(){
@@ -1686,9 +1680,11 @@ function renderOrders(){
 }
 async function delOrder(id,btn){
   if(!(await ask('确定删除这条订单？删除后不可恢复。',{title:'删除订单',ok:'删除'}))) return;
-  // 店主/管理员删除时，询问原因（会作为系统消息发给买家）
   const order=state.orders.find(o=>o.id===id);
   const isBuyer=order&&order.buyerId&&order.buyerId===me?.id;
+  // 店主/管理员删单一律要管理密码（即使自己也是买家）；纯买家删自己的单才豁免
+  const isManager=!!(me?.isAdmin)||state.shops.some(s=>isOwner(s));
+  const needPass=isManager && !!order;
   let reason='';
   if(!isBuyer){
     reason=await new Promise(resolve=>{
@@ -1713,9 +1709,18 @@ async function delOrder(id,btn){
     });
     if(reason===null) return;
   }
+  // 店主/管理员删单：验证对应店铺管理密码；纯买家删自己的单不需要
+  let adminPass='';
+  if(needPass){
+    const sid=(order.shopIds||[])[0]||'';
+    const sh=getShop(sid);
+    const pass=await askPass(sid,'删除订单 · 管理密码','删除订单需验证「'+(sh?.name||'该店')+'」的管理密码');
+    if(pass==null) return;
+    adminPass=pass;
+  }
   const old=btn.textContent; btn.disabled=true; btn.textContent='⏳ 删除中…';
   try{
-    await api('/api/orders/'+id,{method:'DELETE',body:reason?{reason}:{}});
+    await api('/api/orders/'+id,{method:'DELETE',body:{...(reason?{reason}:{}),...(adminPass?{adminPass}:{})}});
     state.orders=state.orders.filter(o=>o.id!==id);
     renderOrders();
     const ap=document.getElementById('adminPanel');
@@ -2055,9 +2060,12 @@ async function renderMaster(){
     </div>`;
 }
 async function masterDelShop(id){
-  if(!(await ask('删除该商家及其商品、套餐？',{title:'删除商家',ok:'删除'}))) return;
-  try{ await api('/api/shops/'+id,{method:'DELETE'}); await bootstrap(); renderMaster(); toast('已删除商家'); }
-  catch(e){}
+  if(!(await ask('删除该商家及其商品、套餐？',{title:'删除商家',ok:'下一步'}))) return;
+  const sh=getShop(id);
+  const pass=await askPass(id,'删除商家 · 管理密码','删除「'+(sh?.name||'该商家')+'」需验证本店管理密码');
+  if(pass==null) return;
+  try{ await api('/api/shops/'+id,{method:'DELETE',body:{adminPass:pass}}); await bootstrap(); renderMaster(); toast('已删除商家'); }
+  catch(e){ toast('删除失败：'+(e.message||e)); }
 }
 async function masterDelBundle(id){
   try{ await api('/api/bundles/'+id,{method:'DELETE'}); delete state.cart['b__'+id];
@@ -2252,6 +2260,37 @@ function ask(msg, opts={}){
     const done=v=>{ closeModal(); resolve(v); };
     document.getElementById('askNo').onclick=()=>done(false);
     document.getElementById('askYes').onclick=()=>done(true);
+  });
+}
+/* 管理密码输入弹窗：返回通过的密码，取消返回 null。sid 为空时只校验不指定店铺 */
+function askPass(sid,title,sub){
+  return new Promise(resolve=>{
+    openModal(`<div class="askbox">
+      <div class="ask-icon">🔐</div>
+      <h3>${esc(title||'管理密码验证')}</h3>
+      <div class="ask-msg">${esc(sub||'请输入本店管理密码')}</div>
+      <input id="askPassInput" type="password" placeholder="管理密码" autocomplete="off"
+        style="width:100%;margin:12px 0 6px;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px">
+      <div id="askPassErr" style="color:var(--red);font-size:12px;min-height:16px;text-align:left"></div>
+      <div class="ask-btns">
+        <button class="ask-no" id="askPassNo">取消</button>
+        <button class="ask-yes" id="askPassOk">确定</button>
+      </div>
+    </div>`);
+    setTimeout(()=>document.getElementById('askPassInput')?.focus(),50);
+    const finish=v=>{ closeModal(); resolve(v); };
+    const submit=async()=>{
+      const v=(document.getElementById('askPassInput')?.value||'').trim();
+      if(!v){ document.getElementById('askPassErr').textContent='请输入管理密码'; return; }
+      try{
+        const d=await api('/api/shops/'+sid+'/verify',{method:'POST',body:{adminPass:v}});
+        if(!d.ok){ document.getElementById('askPassErr').textContent=d.err||'管理密码不正确'; return; }
+        finish(v); // 返回通过的密码，供删除接口二次校验
+      }catch(e){ document.getElementById('askPassErr').textContent='验证失败，请重试'; }
+    };
+    document.getElementById('askPassNo').onclick=()=>finish(null);
+    document.getElementById('askPassOk').onclick=submit;
+    document.getElementById('askPassInput').onkeydown=e=>{ if(e.key==='Enter') submit(); };
   });
 }
 function toast(msg){
