@@ -578,7 +578,7 @@
         <button onclick="go('profile')"><span class="ki">👤</span>我的</button>
         <button onclick="openMerchantMode()"><span class="ki">🏷️</span>商家模式</button>
       </div>
-      <div class="tb-notice" onclick="go('flash')">
+      <div class="tb-notice" onclick="tbCat('flash')">
         <span class="horn">📢</span>
         <span class="d12">双12</span>
         <span class="np"><span class="blk"></span><span class="nbar"><i></i></span><em>已抢购10%</em></span>
@@ -726,7 +726,7 @@
   <span class="horn">📢</span>
   <span class="d12">双12</span>
   <span class="np"><span class="blk"></span><span class="nbar"><i></i></span><em>已抢购10%</em></span>
-  <span class="get" onclick="go('flash')"><small>¥1</small> 立即领取</span>
+  <span class="get" onclick="closeTbNotice();tbCat('flash')"><small>¥1</small> 立即领取</span>
   <span class="x" onclick="closeTbNotice()">×</span>
 </div>
 
@@ -1014,7 +1014,6 @@ function tbCat(cat){
   if(cat==='chat'){ go('chat'); return; }
   if(cat==='feed2'){ go('feed'); return; }
   tbCatNow=cat;
-  document.querySelectorAll('#tbCats button').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
   document.getElementById('tbFeed').style.display=cat==='feed'?'':'none';
   document.getElementById('tbShopView').style.display=cat==='shops'?'':'none';
   document.getElementById('tbFlashView').style.display=cat==='flash'?'':'none';
