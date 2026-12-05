@@ -438,14 +438,8 @@
     border-radius:8px;padding:8px 8px;margin-bottom:12px;font-size:13px;color:#fff;}
   .tb-notice .horn{font-size:22px;line-height:1;flex:none;}
   .tb-notice .d12{font-weight:900;font-size:17px;letter-spacing:1px;flex:none;}
-  .tb-notice .np{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;
-    padding:3px 8px;color:#FF2E4D;font-size:11px;min-width:0;overflow:hidden;}
-  .tb-notice .np .blk{width:38px;height:11px;background:#111;border-radius:2px;flex:none;}
-  .tb-notice .np .nbar{width:46px;height:6px;background:#FFD6DB;border-radius:999px;overflow:hidden;flex:none;}
-  .tb-notice .np .nbar i{display:block;height:100%;width:10%;background:linear-gradient(90deg,#FF8A3D,#E63946);}
-  .tb-notice .np em{font-style:normal;white-space:nowrap;}
   .tb-notice .get{background:#fff;color:#FF2E4D;padding:6px 10px;border-radius:6px;font-size:13px;
-    font-weight:900;margin-left:0;flex:none;line-height:1;}
+    font-weight:900;margin-left:auto;flex:none;line-height:1;}
   .tb-notice .get small{font-size:16px;font-weight:900;}
   .tb-sect{display:none;}
   .tb-sect h2{font-size:18px;margin:0;color:var(--red);font-weight:900;}
@@ -468,14 +462,13 @@
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .tb-card .tb-price{color:var(--red);font-weight:900;font-size:20px;margin-top:6px;}
   .tb-card .tb-price small{font-size:12px;}
-  .tb-card .tb-sold{font-size:11px;opacity:.5;margin-top:2px;}
-  .tb-card .tb-bar{height:6px;background:#FFE0D0;border-radius:999px;overflow:hidden;margin-top:8px;}
-  .tb-card .tb-bar i{display:block;height:100%;background:linear-gradient(90deg,#FF8A3D,#E63946);border-radius:999px;}
-  .tb-card .tb-left{font-size:10px;color:var(--red);margin-top:4px;display:flex;justify-content:space-between;}
+  .tb-card .tb-stock{font-size:11px;color:var(--red);margin-top:4px;}
   .tb-card .tb-buy{background:linear-gradient(135deg,#FF6B35,#FF5000);color:#fff;
     padding:8px;border-radius:999px;font-size:13px;margin-top:9px;width:100%;}
   .tb-card .tb-buy:disabled{background:#ccc;}
   .tb-empty{grid-column:1/-1;text-align:center;padding:40px 20px;background:#fff;border-radius:14px;color:#888;}
+  .tb-back{background:#fff;border:none;color:#FF5000;font-size:15px;font-weight:700;padding:8px 12px;
+    border-radius:10px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);}
   .tb-toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:90;
     background:rgba(0,0,0,.8);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;
     opacity:0;pointer-events:none;transition:.25s;}
@@ -486,9 +479,6 @@
   .tb-fixed-notice.hidden{display:none;}
   .tb-fixed-notice .horn{font-size:22px;line-height:1;flex:none;}
   .tb-fixed-notice .d12{font-weight:900;font-size:17px;letter-spacing:1px;flex:none;}
-  .tb-fixed-notice .np{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;
-    padding:3px 8px;color:#FF2E4D;font-size:11px;min-width:0;overflow:hidden;}
-  .tb-fixed-notice .np .blk{width:38px;height:11px;background:#111;border-radius:2px;flex:none;}
   .tb-fixed-notice .get{background:#fff;color:#FF2E4D;padding:6px 10px;border-radius:6px;font-size:13px;
     font-weight:900;flex:none;line-height:1;}
   .tb-fixed-notice .get small{font-size:16px;font-weight:900;}
@@ -617,18 +607,19 @@
       <div class="tb-notice" onclick="claimCoupon()">
         <span class="horn">📢</span>
         <span class="d12">双12</span>
-        <span class="np"><span class="blk"></span><span class="nbar"><i></i></span><em>已抢购10%</em></span>
         <span class="get" data-coupon="1" onclick="event.stopPropagation();claimCoupon()"><small>¥1</small> 立即领取</span>
       </div>
       <div class="tb-grid" id="tbGrid"></div>
     </div>
 
     <div id="tbShopView" style="display:none;padding:14px">
+      <button class="tb-back" onclick="tbCat('feed')">‹ 返回首页</button>
       <div class="tb-sect"><h2>🏪 全校零食摊</h2><span class="sub">点店铺进店挑商品</span></div>
       <div class="shop-grid" id="shopGrid"></div>
     </div>
 
     <div id="tbFlashView" style="display:none;padding:14px">
+      <button class="tb-back" onclick="tbCat('feed')">‹ 返回首页</button>
       <div class="flash-wrap" id="flashHome">
         <div class="flash-title"><h2>⚡ 限量套餐 · 手慢无</h2><span class="light" id="liveCount">🔥 抢购中</span></div>
         <div class="ticker" id="grabTicker">🔥 抢购进行中…</div>
@@ -780,7 +771,6 @@
 <div class="tb-fixed-notice" id="tbFixedNotice">
   <span class="horn">📢</span>
   <span class="d12">双12</span>
-  <span class="np"><span class="blk"></span><span class="nbar"><i></i></span><em>已抢购10%</em></span>
   <span class="get" data-coupon="1" onclick="claimCoupon()"><small>¥1</small> 立即领取</span>
   <span class="x" onclick="closeTbNotice()">×</span>
 </div>
@@ -1036,18 +1026,13 @@ function allProducts(keyword){
 function renderTbGrid(){
   const grid=document.getElementById('tbGrid'); if(!grid) return;
   const list=allProducts(tbKeyword);
-  const eod=new Date(); eod.setHours(23,59,59,999); const end=eod.getTime();
   if(!list.length){
     grid.innerHTML=`<div class="tb-empty">${tbKeyword?'没搜到「'+esc(tbKeyword)+'」相关的零食，换个词试试～':'还没有商品上架，让商家入驻后上架商品吧 🏪'}</div>`;
     return;
   }
   grid.innerHTML=list.map(({sid,sname,p})=>{
-    const h=tbHash(sid+p.id);
+    // 只显示商家真实设置的限购；没有限购就不编造任何库存/销量
     const realStock=(p.stock!=null)?p.stock:null;
-    const total=(realStock!=null)?Math.max(realStock+ (h%40)+1,20):(60+h%340);
-    const sold=realStock!=null?Math.max(0,total-realStock):(Math.floor(total*(0.45+(h%50)/100)));
-    const left=Math.max(0,total-sold);
-    const pct=Math.min(96,Math.max(8,Math.round(sold/total*100)));
     const soldOut=realStock!=null&&realStock<=0;
     const vip=isMember(sid)&&getShop(sid)?.member?.on;
     const price=vip?mPrice(sid,p.price):p.price;
@@ -1060,9 +1045,7 @@ function renderTbGrid(){
       <div class="tb-body">
         <div class="tb-name" onclick="openShop('${sid}')">${esc(p.name)}</div>
         <div class="tb-price"><small>¥</small>${Number(price).toFixed(2)}${vip?' <span style="font-size:10px;color:#7B2FF7">会员价</span>':''}</div>
-        <div class="tb-sold">已售 ${sold} 件</div>
-        <div class="tb-bar"><i style="width:${pct}%"></i></div>
-        <div class="tb-left"><span>仅剩 ${left} 件</span><span data-end="${end}"></span></div>
+        ${realStock!=null?`<div class="tb-stock">${soldOut?'已抢光':'仅剩 '+realStock+' 份'}</div>`:''}
         <button class="tb-buy" onclick="add('${sid}','${p.id}')" ${soldOut?'disabled':''}>${soldOut?'已抢光':'⚡ 立即抢购'}</button>
       </div>
     </div>`;
