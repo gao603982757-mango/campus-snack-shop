@@ -9,6 +9,7 @@
     --yellow:#FFD93D; --yellow-deep:#F4C430; --yellow-soft:#FFF6CC;
     --ink:#2E2400; --red:#E63946; --green:#2A9D8F; --card:#FFFFFF; --hot:#FF5722;
     --purple:#7B2FF7; --shadow:0 8px 24px rgba(90,70,0,.12);
+    --solid:#2E2400; /* 深底黄字按钮的底色，深色模式下保持深色 */
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
@@ -28,7 +29,7 @@
   .head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .navbtn{background:rgba(255,255,255,.6);padding:8px 12px;border-radius:11px;font-size:13px;
     box-shadow:0 2px 6px rgba(90,70,0,.06);}
-  .navbtn.on{background:var(--ink);color:var(--yellow);box-shadow:inset 0 -3px 0 var(--yellow);}
+  .navbtn.on{background:var(--solid);color:var(--yellow);box-shadow:inset 0 -3px 0 var(--yellow);}
   .joinbtn{background:linear-gradient(135deg,#FF5A67,#E63946);color:#fff;padding:9px 14px;border-radius:11px;font-size:14px;box-shadow:0 3px 10px rgba(230,57,70,.3);}
   .adminbtn{background:linear-gradient(135deg,#34C7B4,#2A9D8F);color:#fff;padding:9px 14px;border-radius:11px;font-size:14px;box-shadow:0 3px 10px rgba(42,157,143,.3);}
   .masterbtn{background:linear-gradient(135deg,#9B59FF,#7B2FF7);color:#fff;padding:9px 14px;border-radius:11px;font-size:14px;box-shadow:0 3px 10px rgba(123,47,247,.3);}
@@ -142,7 +143,7 @@
   .pname{font-size:16px;font-weight:800;}
   .pbot{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .price{color:var(--red);font-weight:900;font-size:19px;}
-  .add{background:var(--ink);color:var(--yellow);padding:8px 13px;font-size:13px;}
+  .add{background:var(--solid);color:var(--yellow);padding:8px 13px;font-size:13px;}
   .lim{background:var(--hot);color:#fff;font-size:10px;padding:2px 7px;border-radius:999px;}
   .danger{background:#fff;color:var(--red);border:2px solid var(--red);padding:10px 16px;font-size:13px;margin-top:18px;}
 
@@ -154,7 +155,7 @@
   .qty{display:flex;align-items:center;gap:7px;}
   .qty button{width:28px;height:28px;background:var(--yellow-soft);font-size:16px;line-height:1;}
   .qty span{min-width:18px;text-align:center;font-weight:800;}
-  .total-bar{background:var(--ink);color:var(--yellow);border-radius:16px;padding:16px 20px;
+  .total-bar{background:var(--solid);color:var(--yellow);border-radius:16px;padding:16px 20px;
     margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
   .total-bar .t{font-size:21px;font-weight:900;}
   .checkout{background:var(--red);color:#fff;padding:13px 22px;font-size:16px;}
@@ -272,7 +273,7 @@
   .code-in{width:100%;padding:14px;font-size:24px;letter-spacing:12px;text-align:center;
     border:2px solid #eee;border-radius:12px;font-family:inherit;}
   .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
-    background:var(--ink);color:var(--yellow);padding:12px 22px;border-radius:999px;
+    background:var(--solid);color:var(--yellow);padding:12px 22px;border-radius:999px;
     font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .notif-banner{position:fixed;top:14px;left:50%;width:min(92vw,420px);
@@ -303,7 +304,7 @@
   .userbar button{border:none;font-family:inherit;font-weight:800;cursor:pointer;
     padding:6px 11px;border-radius:999px;font-size:12px;}
   .logoutbtn{background:rgba(0,0,0,.08);color:var(--ink);}
-  .guestbtn{background:var(--ink);color:var(--yellow);}
+  .guestbtn{background:var(--solid);color:var(--yellow);}
   .auth-tabs{display:flex;gap:8px;margin-bottom:16px;}
   .auth-tabs button{flex:1;padding:11px;border:2px solid rgba(0,0,0,.08);background:#fff;
     border-radius:11px;font-family:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;}
@@ -369,7 +370,7 @@
     max-width:92%;text-align:center;font-size:12px;padding:8px 12px;}
   .chat-input{display:flex;gap:8px;margin-top:10px;}
   .chat-input input{flex:1;padding:12px;border:2px solid var(--yellow-soft);border-radius:12px;font-size:14px;font-family:inherit;}
-  .chat-input button{background:var(--ink);color:var(--yellow);padding:0 18px;border-radius:12px;font-weight:800;}
+  .chat-input button{background:var(--solid);color:var(--yellow);padding:0 18px;border-radius:12px;font-weight:800;}
 
   /* ===== 动态广场 ===== */
   .post-compose{background:#fff;border:2px solid var(--yellow-soft);border-radius:14px;
@@ -541,7 +542,181 @@
     .tb-king .ki{width:42px;height:42px;font-size:22px;}
     .tb-grid .tb-card:nth-child(even){margin-top:12px;}
   }
+
+  /* ===== 深色模式 ===== */
+  [data-theme="dark"]{
+    --yellow:#FFD93D; --yellow-deep:#F5A623; --yellow-soft:#3A3218;
+    --ink:#F3F5F9; --red:#FF6B6B; --green:#34D399; --card:#20252F;
+    --hot:#FF8A5B; --purple:#A78BFA; --shadow:0 8px 24px rgba(0,0,0,.38);
+    --solid:#11151C; --surface:#262C38; --line:#3A4250;
+    color-scheme:dark;
+  }
+  [data-theme="dark"] body{
+    background:linear-gradient(135deg,#0E1117 0%,#151A23 50%,#1B2030 100%);
+    color:var(--ink);
+  }
+  [data-theme="dark"] body::before{
+    background-image:radial-gradient(circle at 15% 20%,rgba(255,255,255,.05) 0%,transparent 25%),
+                     radial-gradient(circle at 85% 60%,rgba(255,255,255,.035) 0%,transparent 22%);
+  }
+  [data-theme="dark"] header{
+    background:linear-gradient(135deg,#1B2029,#272E3B);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  [data-theme="dark"] .navbtn,
+  [data-theme="dark"] .theme-toggle,
+  [data-theme="dark"] .userbar{
+    background:rgba(255,255,255,.08);color:var(--ink);
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .theme-toggle{margin-left:auto;flex:none;padding:7px 11px;border-radius:999px;font-size:17px;line-height:1;
+    background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);}
+  [data-theme="dark"] .banner{border:1px solid rgba(255,217,61,.18);}
+
+  /* 卡片、表单、后台等通用浅底改深底 */
+  [data-theme="dark"] .bundle,
+  [data-theme="dark"] .stat,
+  [data-theme="dark"] .master-row,
+  [data-theme="dark"] .admin-shop,
+  [data-theme="dark"] .bundle-admin,
+  [data-theme="dark"] .pick-products label,
+  [data-theme="dark"] .qr-set,
+  [data-theme="dark"] .modal,
+  [data-theme="dark"] .pay-opt,
+  [data-theme="dark"] .pay-group,
+  [data-theme="dark"] .pg-opt,
+  [data-theme="dark"] .fake-shell,
+  [data-theme="dark"] .auth-tabs button,
+  [data-theme="dark"] .chat-item,
+  [data-theme="dark"] .chat-msg.them,
+  [data-theme="dark"] .post-compose,
+  [data-theme="dark"] .post,
+  [data-theme="dark"] .profile-card,
+  [data-theme="dark"] .notif,
+  [data-theme="dark"] .review,
+  [data-theme="dark"] .mt-shop,
+  [data-theme="dark"] .mt-empty,
+  [data-theme="dark"] .tb-card,
+  [data-theme="dark"] .tb-empty,
+  [data-theme="dark"] .tb-back,
+  [data-theme="dark"] .tb-king,
+  [data-theme="dark"] .tb-search,
+  [data-theme="dark"] .notif-banner{
+    background:var(--card);color:var(--ink);
+    border-color:var(--line);
+  }
+  [data-theme="dark"] .shop-card,
+  [data-theme="dark"] .shop-head,
+  [data-theme="dark"] .product,
+  [data-theme="dark"] .cart-row,
+  [data-theme="dark"] .form,
+  [data-theme="dark"] .panel,
+  [data-theme="dark"] .order{
+    background:var(--card);color:var(--ink);border-color:var(--line);
+  }
+  [data-theme="dark"] .frow input,
+  [data-theme="dark"] .frow select,
+  [data-theme="dark"] .arow input,
+  [data-theme="dark"] .code-in,
+  [data-theme="dark"] .chat-input input,
+  [data-theme="dark"] .emoji-pick button,
+  [data-theme="dark"] .prod-line button,
+  [data-theme="dark"] .arow button,
+  [data-theme="dark"] .ask-no,
+  [data-theme="dark"] .bbtn2,
+  [data-theme="dark"] .btn-out,
+  [data-theme="dark"] .notif .nact button,
+  [data-theme="dark"] .pick-products input[type=number]{
+    background:var(--surface);color:var(--ink);border-color:var(--line);
+  }
+  [data-theme="dark"] .frow input:focus,
+  [data-theme="dark"] .frow select:focus{border-color:var(--yellow-deep);}
+  [data-theme="dark"] .post-compose textarea{background:transparent;color:var(--ink);}
+  [data-theme="dark"] .order-del,
+  [data-theme="dark"] .back,
+  [data-theme="dark"] .danger{
+    background:transparent;color:var(--ink);border-color:var(--red);
+  }
+  [data-theme="dark"] .order-del:hover{background:rgba(255,107,107,.12);}
+  [data-theme="dark"] .bar,
+  [data-theme="dark"] .tb-card .tb-bar{background:#3A2B2B;}
+  [data-theme="dark"] .grab:disabled,
+  [data-theme="dark"] .tb-card .tb-buy:disabled{background:#4A5160;color:#D5DAE3;}
+  [data-theme="dark"] .badge.paid{background:rgba(52,211,153,.15);color:#6EE7B7;}
+  [data-theme="dark"] .badge.school{background:rgba(245,166,35,.16);color:#FCD34D;}
+  [data-theme="dark"] .pay-opt.sel,
+  [data-theme="dark"] .pg-opt.sel{background:rgba(52,211,153,.12);border-color:var(--green);}
+  [data-theme="dark"] .cashier-head,
+  [data-theme="dark"] .paypage .pp-head{border-bottom-color:var(--line);}
+  [data-theme="dark"] .radio{border-color:var(--line);}
+  [data-theme="dark"] .chat-msgs{background:#171C25;border-color:var(--line);}
+  [data-theme="dark"] .chat-msg.mine{background:#FF8A3D;color:#2A1600;}
+  [data-theme="dark"] .chat-msg.sys{background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.4);color:#FCD34D;}
+  [data-theme="dark"] .notif.unread{background:rgba(255,107,107,.1);}
+  [data-theme="dark"] .schoolonly-row,
+  [data-theme="dark"] .member-set,
+  [data-theme="dark"] .admin-hint{
+    background:rgba(245,166,35,.08);border-color:rgba(245,166,35,.35);color:var(--ink);
+  }
+  [data-theme="dark"] .pimg,
+  [data-theme="dark"] .shop-emoji,
+  [data-theme="dark"] .tb-king .ki,
+  [data-theme="dark"] .tb-card .tb-img,
+  [data-theme="dark"] .mt-logo,
+  [data-theme="dark"] .mt-good .gp{
+    background:linear-gradient(135deg,#3A3320,#4A3C1C);color:#FFD98A;
+  }
+  [data-theme="dark"] .tb-king button:nth-child(2) .ki{background:linear-gradient(135deg,#4A2226,#6B2B32);}
+  [data-theme="dark"] .tb-king button:nth-child(3) .ki,
+  [data-theme="dark"] .tb-king button:nth-child(7) .ki,
+  [data-theme="dark"] .tb-king button:nth-child(9) .ki{background:linear-gradient(135deg,#1D3548,#214E6B);}
+  [data-theme="dark"] .tb-king button:nth-child(4) .ki{background:linear-gradient(135deg,#1C3B30,#245A44);}
+  [data-theme="dark"] .tb-king button:nth-child(5) .ki{background:linear-gradient(135deg,#35284A,#4B3470);}
+  [data-theme="dark"] .tb-card:nth-child(3n) .tb-img{background:linear-gradient(135deg,#482527,#633137);}
+  [data-theme="dark"] .tb-card:nth-child(3n+2) .tb-img,
+  [data-theme="dark"] .mt-good:nth-child(2n) .gp{background:linear-gradient(135deg,#20384A,#2C536D);}
+  [data-theme="dark"] .mt-good:nth-child(3n) .gp{background:linear-gradient(135deg,#3A2C46,#523B63);}
+  [data-theme="dark"] .tb-sold,
+  [data-theme="dark"] .mt-meta,
+  [data-theme="dark"] .tb-empty,
+  [data-theme="dark"] .mt-empty{color:#AAB2C0;}
+
+  /* 底部 Tab */
+  [data-theme="dark"] .tabbar{background:#171C25;border-top-color:#FF5000;}
+  [data-theme="dark"] .tabbar button{color:#9AA4B5;}
+  [data-theme="dark"] .tabbar button.on{color:#fff;}
+
+  /* 淘宝首页 / 搜索页 */
+  [data-theme="dark"] body.tb-home{background:#0E1117;}
+  [data-theme="dark"] body.tb-home header{
+    background:linear-gradient(135deg,#2A1813,#3D1F16);
+    border-bottom-color:#FF5000;
+  }
+  [data-theme="dark"] body.tb-home .brand h1,
+  [data-theme="dark"] body.tb-home .brand p{color:#fff;}
+  [data-theme="dark"] .tb-search input,
+  [data-theme="dark"] .mt-searchbox input,
+  [data-theme="dark"] .mt-back,
+  [data-theme="dark"] .mt-tabs button,
+  [data-theme="dark"] .mt-tabs button.on{color:var(--ink);}
+  [data-theme="dark"] .mt-top{background:#1B202A;border-bottom-color:var(--line);}
+  [data-theme="dark"] .mt-searchbox{background:#2A303C;}
+  [data-theme="dark"] .mt-map{color:#C7CEDA;}
+  [data-theme="dark"] .mt-name .tag{background:rgba(245,166,35,.14);border-color:rgba(245,166,35,.4);color:#FCD34D;}
+  [data-theme="dark"] .mt-goods{border-top-color:var(--line);}
+  [data-theme="dark"] .tb-search{border-color:#FF5000;}
+  [data-theme="dark"] .notif-banner{border-left-color:var(--red);}
+  [data-theme="dark"] #v-search{background:#0E1117;}
 </style>
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('snack_theme');
+    if(t!=='light'&&t!=='dark') t='dark';
+    document.documentElement.setAttribute('data-theme',t);
+  }catch(e){ document.documentElement.setAttribute('data-theme','dark'); }
+})();
+</script>
 </head>
 <body>
 <header>
@@ -549,6 +724,7 @@
     <div class="logo">🍭</div>
     <div><h1>校园零食铺</h1><p>全校零食一站买 · 限量套餐手慢无</p></div>
   </div>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="切换深色 / 浅色模式" aria-label="切换深色 / 浅色模式">🌙</button>
   <div class="head-right">
     <button class="navbtn" id="navCart" onclick="go('cart')">🛒 <span id="cartNum">0</span></button>
     <button class="merchant-btn" onclick="openMerchantMode()">🏪 商家模式</button>
@@ -2239,7 +2415,7 @@ async function finishPay(){
       <div class="fake-shell" style="text-align:left;margin-top:14px">
         ${payGroups.map(g=>`<div style="margin-bottom:6px">${esc(g.shopName)}：${money(g.total)} · ${g.chosen==='school'?'到校付款':(PAY_INFO[g.chosen]?PAY_INFO[g.chosen].name:'在线支付')}</div>`).join('')}
       </div>
-      <button class="pay-now" style="background:var(--ink);color:var(--yellow)" onclick="closeModal()">好的</button>
+      <button class="pay-now" style="background:var(--solid);color:var(--yellow)" onclick="closeModal()">好的</button>
     </div>`);
 }
 function closeModal(){ document.getElementById('mask').classList.remove('show'); }
@@ -2297,6 +2473,23 @@ function toast(msg){
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),1500);
 }
+function applyTheme(){
+  const root=document.documentElement;
+  const t=root.getAttribute('data-theme')==='light'?'light':'dark';
+  root.setAttribute('data-theme',t);
+  const btn=document.getElementById('themeToggle');
+  if(btn){
+    btn.textContent=t==='dark'?'☀️':'🌙';
+    btn.title=t==='dark'?'切换到浅色模式':'切换到深色模式';
+  }
+  try{ localStorage.setItem('snack_theme',t); }catch(e){}
+}
+function toggleTheme(){
+  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  applyTheme();
+}
+applyTheme();
 document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='mask') closeModal(); });
 document.getElementById('checkoutBtn').addEventListener('click',openCheckout);
 renderAuthFields();
