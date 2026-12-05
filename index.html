@@ -711,10 +711,12 @@
 <script>
 (function(){
   try{
-    var t=localStorage.getItem('snack_theme');
-    if(t!=='light'&&t!=='dark') t='dark';
+    // 使用新键，避免之前"默认深色"写入的旧值残留；默认浅色，只由用户手动切换决定
+    var t=localStorage.getItem('snack_theme_v2');
+    if(t!=='light'&&t!=='dark') t='light';
     document.documentElement.setAttribute('data-theme',t);
-  }catch(e){ document.documentElement.setAttribute('data-theme','dark'); }
+    localStorage.removeItem('snack_theme');
+  }catch(e){ document.documentElement.setAttribute('data-theme','light'); }
 })();
 </script>
 </head>
@@ -2475,14 +2477,14 @@ function toast(msg){
 }
 function applyTheme(){
   const root=document.documentElement;
-  const t=root.getAttribute('data-theme')==='light'?'light':'dark';
+  const t=root.getAttribute('data-theme')==='dark'?'dark':'light';
   root.setAttribute('data-theme',t);
   const btn=document.getElementById('themeToggle');
   if(btn){
     btn.textContent=t==='dark'?'☀️':'🌙';
     btn.title=t==='dark'?'切换到浅色模式':'切换到深色模式';
   }
-  try{ localStorage.setItem('snack_theme',t); }catch(e){}
+  try{ localStorage.setItem('snack_theme_v2',t); localStorage.removeItem('snack_theme'); }catch(e){}
 }
 function toggleTheme(){
   const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
