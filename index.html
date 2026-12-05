@@ -2050,7 +2050,7 @@ async function delReview(cid,targetType,targetId){
 // 我的
 async function renderProfile(){
   const head=document.getElementById('profileHead'); if(!head) return;
-  head.innerHTML=`<div style="text-align:center;padding:12px;background:#fff;border:2px solid var(--yellow-soft);border-radius:14px">
+  head.innerHTML=`<div style="text-align:center;padding:12px;background:var(--card);color:var(--ink);border:2px solid var(--yellow-soft);border-radius:14px">
     <div style="font-size:44px">😀</div><b style="font-size:17px">${esc(me?.nickname||'同学')}</b>
     <div style="font-size:12px;opacity:.6">@${esc(me?.username||'')}</div></div>`;
   refreshUnread();
