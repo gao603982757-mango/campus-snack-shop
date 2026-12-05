@@ -505,6 +505,53 @@
   body.tb-home .brand .logo::after{content:"";position:absolute;right:-9px;bottom:-7px;width:14px;height:3px;
     background:#fff;border-radius:3px;transform:rotate(45deg);}
   body.tb-home .head-right{display:none;}
+  /* ===== 美团风格搜索店铺结果页 ===== */
+  #v-search{padding:0;background:#f5f5f5;min-height:100vh;}
+  .mt-top{position:sticky;top:0;z-index:30;background:#fff;padding:10px 12px 0;border-bottom:1px solid #eee;}
+  .mt-head{display:flex;align-items:center;gap:10px;}
+  .mt-back{font-size:30px;background:none;padding:0 2px;color:#333;line-height:1;flex:none;}
+  .mt-searchbox{flex:1;display:flex;align-items:center;gap:6px;background:#f5f5f5;border-radius:20px;padding:9px 14px;}
+  .mt-searchbox input{flex:1;border:none;outline:none;background:transparent;font-size:14px;min-width:0;color:#333;}
+  .mt-map{font-size:11px;text-align:center;color:#555;flex:none;line-height:1.2;}
+  .mt-map .mi{font-size:20px;display:block;}
+  .mt-tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin-top:10px;}
+  .mt-tabs::-webkit-scrollbar{display:none;}
+  .mt-tabs button{background:none;border:none;font-size:15px;color:#555;padding:9px 0 11px;white-space:nowrap;position:relative;flex:none;}
+  .mt-tabs button.on{color:#111;font-weight:800;}
+  .mt-tabs button.on::after{content:"";position:absolute;left:50%;bottom:5px;transform:translateX(-50%);
+    width:20px;height:3px;background:#FFC300;border-radius:2px;}
+  .mt-filters{display:flex;align-items:center;gap:8px;padding:11px 12px 4px;overflow-x:auto;scrollbar-width:none;}
+  .mt-filters::-webkit-scrollbar{display:none;}
+  .mt-filters button{background:#fff;border:1px solid #e8e8e8;border-radius:16px;padding:6px 12px;font-size:12px;color:#555;white-space:nowrap;flex:none;}
+  .mt-filters button.on{border-color:#FFC300;color:#111;background:#FFFBEA;font-weight:700;}
+  .mt-shops{padding:6px 12px 24px;}
+  .mt-shop{background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:12px;}
+  .mt-shop-head{display:flex;gap:10px;align-items:flex-start;}
+  .mt-logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#FFF3C4,#FFE07A);
+    display:flex;align-items:center;justify-content:center;font-size:32px;flex:none;}
+  .mt-info{flex:1;min-width:0;}
+  .mt-name{font-size:16px;font-weight:800;line-height:1.3;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .mt-name .tag{background:#FFFBEA;color:#D98F00;border:1px solid #FFE082;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:600;flex:none;}
+  .mt-stats{font-size:11px;color:#888;margin-top:6px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
+  .mt-stats .star{color:#FF9500;font-weight:800;}
+  .mt-dist{margin-left:auto;color:#666;white-space:nowrap;}
+  .mt-rank{display:inline-block;background:linear-gradient(90deg,#FFF4E0,#FFE9C4);color:#B26A00;
+    font-size:11px;padding:3px 8px;border-radius:4px;margin-top:9px;}
+  .mt-tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;}
+  .mt-tags span{font-size:10px;color:#888;background:#f7f7f7;padding:2px 7px;border-radius:3px;}
+  .mt-goods{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-top:11px;border-top:1px solid #f2f2f2;}
+  .mt-goods::-webkit-scrollbar{display:none;}
+  .mt-good{flex:none;width:106px;cursor:pointer;}
+  .mt-good .gp{height:76px;border-radius:8px;background:linear-gradient(135deg,#FFF3C4,#FFE07A);
+    display:flex;align-items:center;justify-content:center;font-size:38px;}
+  .mt-good:nth-child(2n) .gp{background:linear-gradient(135deg,#FFE0E0,#FFB8B8);}
+  .mt-good:nth-child(3n) .gp{background:linear-gradient(135deg,#DDF3FF,#A8D8FF);}
+  .mt-good .gn{font-size:11px;line-height:1.3;margin-top:5px;height:28px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .mt-good .gpr{color:#E63946;font-weight:900;font-size:14px;}
+  .mt-good .gpr small{font-size:10px;}
+  .mt-good .gpr del{color:#aaa;font-weight:400;font-size:10px;margin-left:4px;}
+  .mt-empty{text-align:center;color:#999;padding:60px 20px;background:#fff;border-radius:12px;}
   @media(max-width:600px){
     .tb-grid{gap:8px;}
     .tb-card .tb-img{height:130px;font-size:60px;}
@@ -599,6 +646,32 @@
         <div class="bundle-grid" id="bundleGrid"></div>
       </div>
     </div>
+  </section>
+
+  <!-- ===== 美团风格搜索店铺结果页 ===== -->
+  <section class="view" id="v-search">
+    <div class="mt-top">
+      <div class="mt-head">
+        <button class="mt-back" onclick="searchBack()">‹</button>
+        <div class="mt-searchbox">
+          <input id="mtSearch" placeholder="搜索店铺 / 零食" autocomplete="off" oninput="tbKeyword=this.value;renderMtShops()">
+        </div>
+        <div class="mt-map"><span class="mi">📍</span>地图</div>
+      </div>
+      <div class="mt-tabs" id="mtTabs">
+        <button class="on" data-cat="all" onclick="mtTab('all')">全部</button>
+        <button data-cat="takeout" onclick="mtTab('takeout')">外卖</button>
+        <button data-cat="group" onclick="mtTab('group')">团购</button>
+        <button data-cat="place" onclick="mtTab('place')">地点</button>
+      </div>
+    </div>
+    <div class="mt-filters" id="mtFilters">
+      <button class="on" data-sort="smart" onclick="mtSort('smart')">综合排序 ▾</button>
+      <button data-sort="sales" onclick="mtSort('sales')">销量优先</button>
+      <button data-sort="rating" onclick="mtSort('rating')">评分最高</button>
+      <button data-sort="distance" onclick="mtSort('distance')">距离最近</button>
+    </div>
+    <div class="mt-shops" id="mtShops"></div>
   </section>
 
   <!-- 店铺详情 -->
@@ -886,6 +959,7 @@ function go(v){
   const tab=document.getElementById('tab-'+(tabMap[v]||v));
   if(tab) tab.classList.add('on');
   if(v==='home'){ tbCat('feed'); }
+  if(v==='search') renderMtShops();
   if(v==='cart') renderCart();
   if(v==='orders') renderOrders();
   if(v==='join') initJoin();
@@ -1025,10 +1099,84 @@ function tbCat(cat){
   document.body.classList.toggle('tb-home',true);
   window.scrollTo(0,0);
 }
+/* ============ 美团风格搜索店铺结果页 ============ */
+let mtCat='all', mtSortBy='smart', mtFromHome=false;
 function tbSearchDo(){
-  tbKeyword=document.getElementById('tbSearch').value||'';
-  tbCat('feed');
-  if(tbKeyword.trim()) toast('搜索：'+tbKeyword.trim());
+  // 首页搜索框：把关键词带到美团风格结果页
+  const v=(document.getElementById('tbSearch')?.value||'').trim();
+  tbKeyword=v;
+  if(!v){ toast('输入店铺名或零食名再搜索'); return; }
+  mtFromHome=true;
+  const mi=document.getElementById('mtSearch'); if(mi) mi.value=v;
+  go('search');
+}
+function searchBack(){
+  if(mtFromHome){ go('home'); const t=document.getElementById('tbSearch'); if(t) t.value=tbKeyword; }
+  else go('home');
+}
+function mtTab(c){
+  mtCat=c;
+  document.querySelectorAll('#mtTabs button').forEach(b=>b.classList.toggle('on',b.dataset.cat===c));
+  renderMtShops();
+}
+function mtSort(s){
+  mtSortBy=s;
+  document.querySelectorAll('#mtFilters button').forEach(b=>b.classList.toggle('on',b.dataset.sort===s));
+  renderMtShops();
+}
+// 稳定伪评分/月售/距离/评价，来自店铺 id 哈希，刷新不变（演示数据）
+function mtStat(sid,k,min,max){ return min+(tbHash(sid+k)%(max-min+1)); }
+function renderMtShops(){
+  const box=document.getElementById('mtShops'); if(!box) return;
+  const input=document.getElementById('mtSearch');
+  const kw=((input&&input.value)||tbKeyword||'').trim().toLowerCase();
+  let shops=state.shops.filter(s=>{
+    if(!kw) return true;
+    return s.name.toLowerCase().includes(kw)||(s.owner||'').toLowerCase().includes(kw)
+      ||s.products.some(p=>p.name.toLowerCase().includes(kw));
+  });
+  if(mtCat==='takeout') shops=shops.filter(s=>s.products.some(p=>(p.stock==null||p.stock>0)));
+  if(mtCat==='group') shops=shops.filter(s=>state.bundles.some(b=>b.shopId===s.id&&b.endAt>Date.now()));
+  if(mtCat==='place') shops=[...shops].sort((a,b)=>String(a.location).localeCompare(String(b.location)));
+  if(mtSortBy==='sales') shops=[...shops].sort((a,b)=>mtStat(b.id,'s',200,3000)-mtStat(a.id,'s',200,3000));
+  if(mtSortBy==='rating') shops=[...shops].sort((a,b)=>mtStat(b.id,'r',40,49)-mtStat(a.id,'r',40,49));
+  if(mtSortBy==='distance') shops=[...shops].sort((a,b)=>mtStat(a.id,'d',2,35)-mtStat(b.id,'d',2,35));
+  if(!shops.length){
+    box.innerHTML='<div class="mt-empty">'+(kw?'没搜到「'+esc(kw)+'」相关的店铺，换个词试试～':'还没有店铺入驻 🏪')+'</div>';
+    return;
+  }
+  box.innerHTML=shops.map(s=>{
+    const rating=(mtStat(s.id,'r',40,49)/10).toFixed(1);
+    const sales=mtStat(s.id,'s',200,3000);
+    const reviews=mtStat(s.id,'c',50,880);
+    const dist=(mtStat(s.id,'d',2,35)/10).toFixed(1);
+    const rank=mtStat(s.id,'k',1,9);
+    const per=Math.max(5,Math.round(s.products.reduce((a,p)=>a+p.price,0)/Math.max(1,s.products.length)));
+    const type=state.bundles.some(b=>b.shopId===s.id&&b.endAt>Date.now())?'团购':'外卖';
+    const goods=s.products.slice(0,4).map(p=>{
+      const off=mtStat(s.id+p.id,'o',55,90);
+      const orig=(p.price/(off/100)).toFixed(0);
+      return `<div class="mt-good" onclick="openShop('${s.id}')">
+        <div class="gp">${p.emoji}</div>
+        <div class="gn">${esc(p.name)}</div>
+        <div class="gpr"><small>¥</small>${Number(p.price).toFixed(2)} <del>¥${orig}</del></div>
+      </div>`;
+    }).join('');
+    const tags=s.products.slice(0,3).map(p=>esc(p.name)).join(' · ');
+    return `<div class="mt-shop">
+      <div class="mt-shop-head" onclick="openShop('${s.id}')">
+        <div class="mt-logo">${s.emoji}</div>
+        <div class="mt-info">
+          <div class="mt-name">${esc(s.name)}<span class="tag">${type}</span></div>
+          <div class="mt-stats"><span class="star">⭐ ${rating}</span><span>月售${sales}</span>
+            <span>${reviews}条评价</span><span>人均¥${per}</span><span class="mt-dist">${dist}km</span></div>
+        </div>
+      </div>
+      <div class="mt-rank">🏆 ${esc(s.location||'全校')}人气榜第${rank}名</div>
+      <div class="mt-tags"><span>${tags||'暂无商品'}</span><span>到店自取</span></div>
+      ${goods?'<div class="mt-goods">'+goods+'</div>':''}
+    </div>`;
+  }).join('');
 }
 function closeTbNotice(){ document.getElementById('tbFixedNotice')?.classList.add('hidden'); }
 // 领取 ¥1 优惠券：仅限高辣条主店，满 10 元可用，每人限领 1 张
@@ -1314,8 +1462,25 @@ function renderAdminEntry(){
       <button onclick="enterShop('${s.id}')">⚙ 管理本店</button></div>`).join('')
     :'<div class="empty" style="grid-column:1/-1">你还没有店铺，去「＋ 商家入驻」开一家吧～</div>';
 }
+let adminUnlocked=false; // 本次会话是否已通过管理码校验
 function enterShop(sid){
   const sh=getShop(sid); if(!sh||!isOwner(sh)){ toast('只能管理自己的店铺'); return; }
+  if(adminUnlocked){ state.adminShop=sid; renderAdmin(); return; }
+  // 管理码校验：码不显示在界面上
+  openModal(`<h3>🔐 商家后台验证</h3>
+    <div class="sub">请输入管理码以进入后台</div>
+    <div class="frow"><label>管理码</label><input id="adminCodeInput" type="password" placeholder="请输入管理码" autocomplete="off"></div>
+    <div id="adminCodeErr" style="color:var(--red);font-size:12px;min-height:16px"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="bbtn" style="flex:1" onclick="verifyAdminCode('${sid}')">验证进入</button>
+      <button class="bbtn2" style="flex:1" onclick="closeModal()">取消</button>
+    </div>`);
+  setTimeout(()=>document.getElementById('adminCodeInput')?.focus(),50);
+}
+function verifyAdminCode(sid){
+  const v=(document.getElementById('adminCodeInput')?.value||'').trim();
+  if(v!=='0514'){ document.getElementById('adminCodeErr').textContent='管理码不正确'; return; }
+  adminUnlocked=true; closeModal();
   state.adminShop=sid; renderAdmin();
 }
 function renderAdmin(){
