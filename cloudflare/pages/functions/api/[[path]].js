@@ -261,7 +261,18 @@ async function handleApi(request, env, path) {
     for (const r of qrRows) { (qrMap[r.shop_id] = qrMap[r.shop_id] || []).push(r.type); }
     for (const s of shops) s.qrTypes = qrMap[s.id] || [];
     return json({ ok: true, user: userOut(u), shops, bundles, orders,
-      members: jload(u.member_of, {}), cart: jload(u.cart, {}), serverTime: Date.now()/1000 });
+      members: jload(u.member_of, {}), cart: jload(u.cart, {}),
+      coupons: jload(u.coupons, {}), serverTime: Date.now()/1000 });
+  }
+
+  // 优惠券：¥1 券（仅限高辣条主店 s_c37b424a84d8，满 10 元可用，每人限领 1 张）
+  if (path === '/api/coupons/claim' && method === 'POST') {
+    const SPAN = 's_c37b424a84d8';
+    const cp = jload(u.coupons, {});
+    if (cp[SPAN] && cp[SPAN].claimed && !cp[SPAN].used) return json({ ok: true, already: true, coupon: cp[SPAN] });
+    cp[SPAN] = { claimed: true, used: false, at: Date.now()/1000 };
+    await dbRun(env, 'UPDATE users SET coupons=? WHERE id=?', [JSON.stringify(cp), u.id]);
+    return json({ ok: true, coupon: cp[SPAN] });
   }
 
   // 店铺
@@ -443,10 +454,24 @@ async function handleApi(request, env, path) {
 
   // 订单
   if (path === '/api/orders' && method === 'POST') {
+    const SPAN = 's_c37b424a84d8';
+    const cp = jload(u.coupons, {});
+    let couponUsed = false;
+    const shopIds0 = Array.isArray(b.shopIds) ? b.shopIds : [];
+    // 高辣条单笔订单满 10 元且持有未使用的券 → 自动核销减 1 元
+    // 满减门槛按原价 rawTotal 判定（前端传的是抵扣后金额）
+    const gate = parseFloat(b.rawTotal) || parseFloat(b.total) || 0;
+    if (shopIds0.length === 1 && shopIds0[0] === SPAN && cp[SPAN] && cp[SPAN].claimed && !cp[SPAN].used
+        && gate >= 10) {
+      couponUsed = true;
+      cp[SPAN].used = true; cp[SPAN].usedAt = Date.now()/1000;
+      await dbRun(env, 'UPDATE users SET coupons=? WHERE id=?', [JSON.stringify(cp), u.id]);
+    }
     const data = { items: String(b.items || ''), total: parseFloat(b.total) || 0,
-      shopIds: Array.isArray(b.shopIds) ? b.shopIds : [],
+      shopIds: shopIds0,
       time: b.time || new Date().toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '/'),
-      type: String(b.type || 'paid') };
+      type: String(b.type || 'paid'),
+      couponUsed };
     const oid = uid('o_');
     await dbRun(env, 'INSERT INTO orders(id,buyer_id,data,created) VALUES(?,?,?,?)',
       [oid, u.id, JSON.stringify(data), Date.now()/1000]);
