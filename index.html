@@ -462,6 +462,10 @@
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .tb-card .tb-price{color:var(--red);font-weight:900;font-size:20px;margin-top:6px;}
   .tb-card .tb-price small{font-size:12px;}
+  .tb-card .tb-sold{font-size:11px;color:#999;margin-top:7px;}
+  .tb-card .tb-bar{height:6px;border-radius:6px;background:#FFE3D8;overflow:hidden;margin-top:5px;}
+  .tb-card .tb-bar i{display:block;height:100%;border-radius:6px;
+    background:linear-gradient(90deg,#FF9A6B,#FF5000);transition:width .3s;}
   .tb-card .tb-stock{font-size:11px;color:var(--red);margin-top:4px;}
   .tb-card .tb-buy{background:linear-gradient(135deg,#FF6B35,#FF5000);color:#fff;
     padding:8px;border-radius:999px;font-size:13px;margin-top:9px;width:100%;}
@@ -1023,6 +1027,18 @@ function allProducts(keyword){
   }
   return out;
 }
+/* 商品真实销量：从订单明细统计（订单 items 形如「青豆霸王丝×2，霸王丝×1」），不编造 */
+function productSold(sid,pname){
+  let n=0;
+  for(const o of state.orders){
+    if(!(o.shopIds||[]).includes(sid)) continue;
+    for(const seg of String(o.items||'').split(/[,，]/)){
+      const m=seg.trim().match(/^(.*?)×(\d+)$/);
+      if(m && m[1].trim()===pname) n+=parseInt(m[2],10)||0;
+    }
+  }
+  return n;
+}
 function renderTbGrid(){
   const grid=document.getElementById('tbGrid'); if(!grid) return;
   const list=allProducts(tbKeyword);
@@ -1031,11 +1047,15 @@ function renderTbGrid(){
     return;
   }
   grid.innerHTML=list.map(({sid,sname,p})=>{
-    // 只显示商家真实设置的限购；没有限购就不编造任何库存/销量
+    // 库存与销量都取自真实数据：库存=商家设置，已售=订单明细统计；没有就不编造
     const realStock=(p.stock!=null)?p.stock:null;
     const soldOut=realStock!=null&&realStock<=0;
+    const sold=productSold(sid,p.name);
     const vip=isMember(sid)&&getShop(sid)?.member?.on;
     const price=vip?mPrice(sid,p.price):p.price;
+    // 进度条随库存显示，百分比=已售/(已售+剩余)，均为真实数据；无人购买时为空条
+    const showBar=realStock!=null;
+    const pct=showBar&&sold>0?Math.round(sold/(sold+realStock)*100):0;
     return `<div class="tb-card">
       <div class="tb-img" onclick="openShop('${sid}')">
         <span class="tb-corner">⚡ 限时抢</span>
@@ -1045,6 +1065,8 @@ function renderTbGrid(){
       <div class="tb-body">
         <div class="tb-name" onclick="openShop('${sid}')">${esc(p.name)}</div>
         <div class="tb-price"><small>¥</small>${Number(price).toFixed(2)}${vip?' <span style="font-size:10px;color:#7B2FF7">会员价</span>':''}</div>
+        ${showBar?`<div class="tb-sold">已售 ${sold} 件</div>
+        <div class="tb-bar"><i style="width:${pct}%"></i></div>`:''}
         ${realStock!=null?`<div class="tb-stock">${soldOut?'已抢光':'仅剩 '+realStock+' 份'}</div>`:''}
         <button class="tb-buy" onclick="add('${sid}','${p.id}')" ${soldOut?'disabled':''}>${soldOut?'已抢光':'⚡ 立即抢购'}</button>
       </div>
