@@ -578,11 +578,11 @@
         <button onclick="go('profile')"><span class="ki">👤</span>我的</button>
         <button onclick="openMerchantMode()"><span class="ki">🏷️</span>商家模式</button>
       </div>
-      <div class="tb-notice" onclick="tbCat('flash')">
+      <div class="tb-notice" onclick="claimCoupon()">
         <span class="horn">📢</span>
         <span class="d12">双12</span>
         <span class="np"><span class="blk"></span><span class="nbar"><i></i></span><em>已抢购10%</em></span>
-        <span class="get"><small>¥1</small> 立即领取</span>
+        <span class="get" data-coupon="1" onclick="event.stopPropagation();claimCoupon()"><small>¥1</small> 立即领取</span>
       </div>
       <div class="tb-grid" id="tbGrid"></div>
     </div>
@@ -726,7 +726,7 @@
   <span class="horn">📢</span>
   <span class="d12">双12</span>
   <span class="np"><span class="blk"></span><span class="nbar"><i></i></span><em>已抢购10%</em></span>
-  <span class="get" onclick="closeTbNotice();tbCat('flash')"><small>¥1</small> 立即领取</span>
+  <span class="get" data-coupon="1" onclick="claimCoupon()"><small>¥1</small> 立即领取</span>
   <span class="x" onclick="closeTbNotice()">×</span>
 </div>
 
@@ -756,7 +756,9 @@ const FAKE_NAMES=['小明','阿花','班长','同桌','学委','小胖','大壮'
 const API_BASE='';
 let TOKEN = localStorage.getItem('snack_token') || '';
 let me = null;           // 当前用户 {id,username,nickname,isAdmin}
-let state = {shops:[], bundles:[], orders:[], members:{}, cart:{}, codes:{}, adminShop:null};
+let state = {shops:[], bundles:[], orders:[], members:{}, cart:{}, codes:{}, adminShop:null, coupons:{}};
+const COUPON_SHOP='s_c37b424a84d8'; // 高辣条主店：¥1 券仅限此店、满 10 元可用
+function myCoupon(){ const c=state.coupons&&state.coupons[COUPON_SHOP]; return c&&c.claimed&&!c.used?c:null; }
 
 async function api(path, opts={}){
   try{
@@ -839,7 +841,7 @@ async function doReg(){
 async function logout(){
   try{ await api('/api/logout',{method:'POST'}); }catch(e){}
   TOKEN=''; me=null; localStorage.removeItem('snack_token');
-  state={shops:[],bundles:[],orders:[],members:{},cart:{},codes:{},adminShop:null};
+  state={shops:[],bundles:[],orders:[],members:{},cart:{},codes:{},adminShop:null,coupons:{}};
   showAuth();
 }
 function renderUserbar(){
@@ -852,9 +854,10 @@ async function bootstrap(){
   const d=await api('/api/bootstrap');
   me=d.user;
   state.shops=d.shops; state.bundles=d.bundles; state.orders=d.orders;
-  state.members=d.members||{}; state.codes={};
+  state.members=d.members||{}; state.codes={}; state.coupons=d.coupons||{};
   d.shops.forEach(s=>{ state.codes[s.id]='****'; }); // 管理码由店主自设，云端不暴露明文
   renderUserbar(); renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+  updateCouponBtns();
 }
 const money = n => '¥' + Number(n).toFixed(2);
 const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1029,6 +1032,26 @@ function tbSearchDo(){
   if(tbKeyword.trim()) toast('搜索：'+tbKeyword.trim());
 }
 function closeTbNotice(){ document.getElementById('tbFixedNotice')?.classList.add('hidden'); }
+// 领取 ¥1 优惠券：仅限高辣条主店，满 10 元可用，每人限领 1 张
+async function claimCoupon(){
+  if(!me){ showAuth(); return; }
+  const c=myCoupon();
+  if(c){ toast('你已领取，满 10 元在高辣条自动减 ¥1'); return; }
+  try{
+    const r=await api('/api/coupons/claim',{method:'POST',body:{}});
+    state.coupons[COUPON_SHOP]=r.coupon||{claimed:true,used:false};
+    toast('🎉 领取成功！高辣条满 10 元自动减 ¥1');
+    updateCouponBtns();
+  }catch(e){ toast('领取失败，请重试'); }
+}
+function updateCouponBtns(){
+  const c=myCoupon();
+  document.querySelectorAll('.get').forEach(el=>{
+    if(el.dataset.coupon!=='1') return;
+    el.innerHTML=c?'<small>✓</small> 已领取':(el.querySelector('small')?'<small>¥1</small> 立即领取':'');
+    el.style.cursor=c?'default':'pointer';
+  });
+}
 // 商家模式：把入驻/后台/总后台收进一个入口
 function openMerchantMode(){
   if(!me){ showAuth(); return; }
@@ -1995,6 +2018,11 @@ function openCheckout(){
   list.forEach(e=>{ (map[e.shopId]=map[e.shopId]||{shopId:e.shopId,shopName:e.shopName||'店铺',items:[],total:0}).items.push(e); });
   payGroups=Object.values(map).map(g=>{
     g.total=g.items.reduce((a,e)=>a+e.price*e.q,0);
+    g.rawTotal=g.total; g.couponOff=0;
+    // ¥1 券：仅限高辣条主店、该店小计满 10 元、已领取未使用 → 自动抵扣
+    if(g.shopId===COUPON_SHOP && g.total>=10 && myCoupon()){
+      g.couponOff=1; g.total=+(g.total-1).toFixed(2);
+    }
     const sh=getShop(g.shopId);
     // 开启「仅到校付款」的店：无视收款码，只给到校付款
     g.schoolOnly=!!(sh&&sh.schoolOnly);
@@ -2016,6 +2044,8 @@ function renderCashier(){
         <div class="pay-group">
           <div class="pg-top"><b>🏪 ${esc(g.shopName)}</b><span style="color:var(--red);font-weight:800">${money(g.total)}</span></div>
           <div class="pg-items">${esc(g.items.map(e=>e.name+'×'+e.q).join('，'))}</div>
+          ${g.couponOff?`<div style="font-size:11px;color:#FF5000;margin:4px 0">🎟️ 已用 ¥1 券（满10减1）· 原价 ${money(g.rawTotal)}</div>`:''}
+          ${g.shopId===COUPON_SHOP && !g.couponOff && g.rawTotal<10 && myCoupon()?`<div style="font-size:11px;color:#999;margin:4px 0">🎟️ 有 ¥1 券，再买 ${money(10-g.rawTotal)} 满 10 元即可用</div>`:''}
           <div class="pg-opts">
             ${g.qrTypes.includes('wx')?`<button class="pg-opt ${g.chosen==='wx'?'sel':''}" onclick="pickPay(${i},'wx')">💬 微信支付</button>`:''}
             ${g.qrTypes.includes('ali')?`<button class="pg-opt ${g.chosen==='ali'?'sel':''}" onclick="pickPay(${i},'ali')">💙 支付宝</button>`:''}
@@ -2057,8 +2087,10 @@ async function paidDone(){
 }
 function submitOrder(g,type){
   const time=new Date().toLocaleString('zh-CN',{hour12:false});
-  state.orders.push({items:g.items.map(e=>e.name+'×'+e.q).join('，'),total:g.total,shopIds:[g.shopId],time,type,buyerId:me.id});
-  api('/api/orders',{method:'POST',body:{items:g.items.map(e=>e.name+'×'+e.q).join('，'),total:g.total,shopIds:[g.shopId],time,type}}).catch(()=>{});
+  const items=g.items.map(e=>e.name+'×'+e.q).join('，');
+  state.orders.push({items,total:g.total,shopIds:[g.shopId],time,type,buyerId:me.id,couponUsed:!!g.couponOff});
+  api('/api/orders',{method:'POST',body:{items,total:g.total,rawTotal:g.rawTotal||g.total,shopIds:[g.shopId],time,type}}).catch(()=>{});
+  if(g.couponOff){ delete state.coupons[COUPON_SHOP]; } // 本地同步核销
 }
 async function finishPay(){
   try{ await api('/api/cart/clear',{method:'POST'}); }catch(e){}
