@@ -338,7 +338,17 @@ async function handleApi(request, env, path) {
   if (m && method === 'GET') {
     const row = await dbFirst(env, 'SELECT data FROM shop_qrcodes WHERE shop_id=? AND type=?', [m[1], m[2]]);
     if (!row) return json({ ok: false, err: '这家店还没上传收款码' }, 404);
-    return json({ ok: true, data: row.data });
+    // 直接返回图片二进制，供 <img src> 使用；?json=1 时返回 JSON（兼容旧调用）
+    const raw = String(row.data || '');
+    if (new URL(request.url).searchParams.get('json') === '1') return json({ ok: true, data: raw });
+    const mm = raw.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.*)$/s);
+    if (!mm) return json({ ok: false, err: '收款码格式异常' }, 500);
+    const bin = atob(mm[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Response(bytes, { status: 200, headers: {
+      'Content-Type': mm[1], 'Cache-Control': 'public, max-age=3600'
+    } });
   }
   // 删除收款码（店主/管理员）
   m = path.match(/^\/api\/qr\/([^/]+)\/(wx|ali)$/);
