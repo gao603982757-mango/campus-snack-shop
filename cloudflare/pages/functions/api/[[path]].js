@@ -225,7 +225,7 @@ async function handleApi(request, env, path) {
     if (username.length < 2 || username.length > 20) return json({ ok: false, err: '账号需 2-20 个字符' });
     if (password.length < 4) return json({ ok: false, err: '密码至少 4 位' });
     if (await dbFirst(env, 'SELECT id FROM users WHERE username=?', [username])) return json({ ok: false, err: '这个账号已被注册' });
-    const isAdmin = b.adminKey && String(b.adminKey) === '8888' ? 1 : 0;
+    const isAdmin = b.adminKey && String(b.adminKey) === '0514' ? 1 : 0;
     const userId = uid('u_');
     await dbRun(env, `INSERT INTO users(id,username,pass_hash,nickname,is_admin,member_of,cart,created)
       VALUES(?,?,?,?,?,?,?,?)`, [userId, username, await phash(password), nickname, isAdmin, '{}', '{}', Date.now()/1000]);
