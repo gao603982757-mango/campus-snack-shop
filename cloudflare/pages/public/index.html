@@ -1464,7 +1464,7 @@ async function delQr(sid,type){
 }
 async function previewQr(sid,type,name){
   try{
-    const d=await api('/api/qr/'+sid+'/'+type);
+    const d=await api('/api/qr/'+sid+'/'+type+'?json=1');
     openModal(`<div style="text-align:center;padding:10px">
       <h3>${esc(name)}收款码</h3>
       <img src="${d.data}" style="max-width:100%;max-height:60vh;border-radius:12px">
