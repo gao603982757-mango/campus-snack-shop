@@ -100,6 +100,29 @@
   .member-badge{display:inline-block;background:linear-gradient(135deg,#FFD700,#FFA500);color:#6b4a00;
     font-size:10px;padding:2px 7px;border-radius:999px;margin-left:5px;}
   .mini-btn{position:relative;z-index:2;background:var(--green);color:#fff;font-size:11px;padding:6px 10px;border-radius:8px;}
+  .order-del{background:#fff;color:var(--red);border:1px solid var(--red);font-size:11px;
+    padding:5px 9px;border-radius:8px;white-space:nowrap;}
+  .order-del:hover{background:#fff0f0;}
+  .order-del:disabled{opacity:.6;cursor:default;}
+  .qr-set{background:#fff;border-radius:14px;padding:14px;box-shadow:0 3px 0 rgba(0,0,0,.05);}
+  .qr-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--yellow-soft);flex-wrap:wrap;}
+  .qr-label{font-weight:800;font-size:14px;min-width:90px;}
+  .qr-actions{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap;}
+  .qr-thumb{width:46px;height:46px;object-fit:contain;border:1px solid #eee;border-radius:8px;background:#fff;cursor:zoom-in;}
+  .qr-none{font-size:12px;opacity:.5;}
+  .qr-upload{cursor:pointer;display:inline-block;}
+  .schoolonly-row{display:flex;align-items:flex-start;gap:10px;background:#fff8e6;border:1px solid var(--yellow-soft);
+    border-radius:10px;padding:10px 12px;margin-bottom:12px;cursor:pointer;}
+  .schoolonly-row span{display:flex;flex-direction:column;line-height:1.5;}
+  .schoolonly-row b{font-size:13px;}
+  .schoolonly-row small{font-size:11px;opacity:.6;}
+  .ask-icon{font-size:44px;margin-bottom:6px;}
+  .ask-msg{font-size:14px;line-height:1.6;opacity:.8;margin:10px 0 20px;}
+  .ask-btns{display:flex;gap:10px;}
+  .ask-btns button{flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:800;}
+  .ask-no{background:#f2f2f2;color:var(--ink);}
+  .ask-yes{background:var(--green);color:#fff;}
+  .ask-yes.danger{background:var(--red);color:#fff;}
 
   /* 店铺详情 */
   .back{background:rgba(255,255,255,.6);padding:8px 14px;border-radius:10px;font-size:13px;margin-bottom:14px;}
@@ -229,16 +252,17 @@
   .pay-opt .txt small{font-size:11px;opacity:.55;}
   .radio{width:20px;height:20px;border:2px solid #ccc;border-radius:50%;flex:none;}
   .pay-opt.sel .radio{border:6px solid var(--green);}
+  .pay-group{background:#fff;border:2px solid var(--yellow-soft);border-radius:14px;padding:12px 14px;margin:12px 0;}
+  .pg-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;}
+  .pg-items{font-size:11px;opacity:.6;margin:6px 0 10px;}
+  .pg-opts{display:flex;gap:8px;flex-wrap:wrap;}
+  .pg-opt{background:#fafafa;border:2px solid #eee;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;}
+  .pg-opt.sel{border-color:var(--green);background:#f0fbf7;color:var(--green);}
+  .pg-hint{font-size:11px;opacity:.55;margin-top:8px;}
   .pay-now{width:100%;background:var(--green);color:#fff;padding:15px;font-size:17px;border-radius:12px;}
   .paypage .pp-head{padding:14px 0;border-bottom:1px solid #f0f0f0;font-weight:800;font-size:16px;}
   .paypage .pp-amt{font-size:40px;font-weight:900;margin:18px 0 6px;}
   .paypage .pp-to{font-size:13px;opacity:.6;margin-bottom:18px;}
-  .pwdbots{display:flex;gap:8px;justify-content:center;margin:16px 0;}
-  .pwdbots i{width:38px;height:38px;border:1px solid #ddd;border-radius:8px;display:flex;
-    align-items:center;justify-content:center;font-style:normal;font-size:20px;background:#fafafa;}
-  .pwdbots i.on{background:#fff;border-color:var(--green);}
-  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
-  .keypad button{background:#fff;border:1px solid #eee;padding:12px;font-size:18px;border-radius:10px;}
   .back-link{font-size:12px;opacity:.6;margin-top:10px;cursor:pointer;}
   .checking{padding:24px 0;}
   .spinner{width:46px;height:46px;border:5px solid var(--yellow-soft);border-top-color:var(--green);
@@ -251,7 +275,26 @@
     background:var(--ink);color:var(--yellow);padding:12px 22px;border-radius:999px;
     font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .notif-banner{position:fixed;top:14px;left:50%;width:min(92vw,420px);
+    transform:translate(-50%,-170%);opacity:0;pointer-events:none;
+    background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.2);
+    display:flex;align-items:center;gap:10px;padding:12px 14px;z-index:200;
+    border-left:4px solid var(--red);
+    transition:transform .42s cubic-bezier(.2,.85,.25,1),opacity .3s;}
+  .notif-banner.show{transform:translate(-50%,0);opacity:1;pointer-events:auto;}
+  .notif-banner .bi{font-size:26px;flex:none;}
+  .notif-banner .bb{flex:1;min-width:0;}
+  .notif-banner .bb b{display:block;font-size:14px;}
+  .notif-banner .bb p{margin:2px 0 0;font-size:12px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .notif-banner .bx{font-size:11px;opacity:.45;align-self:flex-start;flex:none;}
   .disclaimer{font-size:11px;opacity:.55;margin-top:12px;}
+  .qrpay{text-align:center;}
+  .qrpay .qr-head{font-size:16px;font-weight:800;padding:12px 0 4px;}
+  .qrpay .qr-amt{font-size:38px;font-weight:900;margin:6px 0;}
+  .qrpay .qr-to{font-size:12px;opacity:.65;margin-bottom:12px;}
+  .qrpay .qr-img{width:100%;max-width:300px;border-radius:12px;border:1px solid #eee;
+    cursor:zoom-in;display:block;margin:0 auto;}
+  .qrpay .qr-tip{font-size:12px;opacity:.7;margin:10px 0;line-height:1.6;}
   /* 账号系统 */
   .userbar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);
     padding:6px 6px 6px 12px;border-radius:999px;font-size:13px;font-weight:800;
@@ -278,7 +321,196 @@
   .invite-err{color:var(--red);font-size:12px;text-align:center;min-height:16px;margin-top:8px;}
   .admin-hint{margin-top:14px;background:#fff5e6;border:1px dashed #f0b429;border-radius:10px;
     padding:9px 12px;font-size:11px;line-height:1.6;opacity:.85;}
+  /* 桌面端：单列内容居中，标题与内容对齐 */
+  @media(min-width:900px){
+    .wrap{max-width:1080px;}
+    .view > h2{max-width:760px;margin-left:auto;margin-right:auto;}
+    .form,.panel,.order,.empty{max-width:760px;margin-left:auto;margin-right:auto;}
+    .view > h2 + .form, .view > h2 + .panel,
+    .view > .form:first-child, .view > .panel:first-child{margin-top:0;}
+    #v-orders > h2, #v-admin > h2, #v-master > h2{max-width:760px;margin-left:auto;margin-right:auto;}
+    #orderList{max-width:760px;margin-left:auto;margin-right:auto;}
+  }
   @media(max-width:600px){.brand h1{font-size:18px;}.wrap{padding:14px;}}
+
+  /* ===== 底部 Tab 栏 ===== */
+  .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;
+    background:rgba(255,255,255,.96);border-top:2px solid var(--yellow-deep);
+    box-shadow:0 -4px 20px rgba(0,0,0,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+  .tabbar button{flex:1;background:none;border:none;display:flex;flex-direction:column;
+    align-items:center;gap:2px;padding:6px 2px;font-size:11px;font-weight:800;color:#888;cursor:pointer;}
+  .tabbar button.on{color:var(--ink);}
+  .tabbar button .ti{font-size:22px;line-height:1;}
+  .tabbar button.on .ti{transform:translateY(-2px);}
+  .tabbar .dot{position:absolute;top:4px;right:calc(50% - 18px);background:var(--red);
+    color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;
+    display:flex;align-items:center;justify-content:center;padding:0 4px;}
+  body{padding-bottom:70px;}
+
+  /* ===== 聊天 ===== */
+  .chat-list{display:flex;flex-direction:column;gap:10px;}
+  .chat-item{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--yellow-soft);
+    border-radius:14px;padding:14px;cursor:pointer;}
+  .chat-item:hover{border-color:var(--yellow-deep);}
+  .chat-ava{width:46px;height:46px;border-radius:12px;background:var(--yellow-soft);
+    display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;}
+  .chat-item .ct{flex:1;min-width:0;}
+  .chat-item .ct b{display:block;font-size:15px;}
+  .chat-item .ct small{display:block;font-size:12px;opacity:.6;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;margin-top:3px;}
+  .chat-room{display:flex;flex-direction:column;height:60vh;min-height:380px;}
+  .chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;
+    background:#FFFCF0;border-radius:14px;border:1px solid var(--yellow-soft);}
+  .chat-msg{max-width:80%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;word-break:break-word;}
+  .chat-msg .who{font-size:11px;opacity:.6;margin-bottom:2px;}
+  .chat-msg.them{background:#fff;align-self:flex-start;border-bottom-left-radius:4px;}
+  .chat-msg.mine{background:var(--yellow);align-self:flex-end;border-bottom-right-radius:4px;}
+  .chat-msg.sys{background:#fff3e0;border:1px dashed #f0b429;color:#8a5a00;align-self:center;
+    max-width:92%;text-align:center;font-size:12px;padding:8px 12px;}
+  .chat-input{display:flex;gap:8px;margin-top:10px;}
+  .chat-input input{flex:1;padding:12px;border:2px solid var(--yellow-soft);border-radius:12px;font-size:14px;font-family:inherit;}
+  .chat-input button{background:var(--ink);color:var(--yellow);padding:0 18px;border-radius:12px;font-weight:800;}
+
+  /* ===== 动态广场 ===== */
+  .post-compose{background:#fff;border:2px solid var(--yellow-soft);border-radius:14px;
+    padding:12px;margin-bottom:16px;}
+  .post-compose textarea{width:100%;min-height:70px;border:none;resize:vertical;
+    font-size:14px;font-family:inherit;outline:none;}
+  .post-compose .pc-bar{text-align:right;margin-top:8px;}
+  .post-compose button{background:var(--green);color:#fff;padding:9px 18px;border-radius:10px;font-weight:800;}
+  .post{background:#fff;border:2px solid var(--yellow-soft);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .post .ph{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .post .pav{width:36px;height:36px;border-radius:10px;background:var(--yellow-soft);
+    display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .post .ph b{font-size:14px;}
+  .post .ph small{display:block;font-size:11px;opacity:.55;}
+  .post .ptext{font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
+  .post .pf{display:flex;gap:16px;margin-top:10px;font-size:12px;}
+  .post .pf button{background:none;border:none;cursor:pointer;font-size:12px;opacity:.7;}
+  .post .pf button.liked{color:var(--red);opacity:1;font-weight:800;}
+
+  /* ===== 我的 / 消息 ===== */
+  .profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .profile-card{background:#fff;border:2px solid var(--yellow-soft);border-radius:14px;
+    padding:18px;text-align:center;cursor:pointer;}
+  .profile-card:hover{border-color:var(--yellow-deep);}
+  .profile-card .pi{font-size:32px;}
+  .profile-card b{display:block;margin-top:6px;font-size:14px;}
+  .notif{background:#fff;border:2px solid var(--yellow-soft);border-radius:14px;
+    padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+  .notif.unread{border-color:var(--red);background:#FFF8F8;}
+  .notif .ni{font-size:24px;}
+  .notif .nb{flex:1;}
+  .notif .nb b{font-size:14px;}
+  .notif .nb p{font-size:13px;margin:4px 0;line-height:1.5;}
+  .notif .nb small{font-size:11px;opacity:.55;}
+  .notif .nact{display:flex;flex-direction:column;gap:6px;}
+  .notif .nact button{font-size:11px;padding:4px 8px;border-radius:8px;background:#f2f2f2;}
+  .review{display:flex;gap:10px;background:#fff;border:1px solid var(--yellow-soft);
+    border-radius:12px;padding:12px;margin-bottom:10px;}
+  .review .stars{color:#F5A623;font-size:13px;}
+
+  /* ===== 淘宝风格首页 ===== */
+  body.tb-home{background:#f5f5f5;}
+  .tb-top{padding:10px 12px 4px;}
+  .tb-search{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #FF5000;border-radius:10px;
+    padding:5px 6px 5px 12px;margin:0;}
+  .tb-search .cam{width:20px;height:20px;flex:none;display:block;}
+  .tb-search input{flex:1;border:none;outline:none;font-size:14px;background:transparent;min-width:0;color:#333;}
+  .tb-search .sbtn{background:linear-gradient(135deg,#FF6B35,#FF5000);color:#fff;
+    padding:8px 20px;border-radius:8px;font-size:14px;font-weight:800;flex:none;}
+  .tb-king{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;background:#fff;
+    border-radius:16px;padding:14px 6px;margin-bottom:10px;}
+  .tb-king button{background:none;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--ink);}
+  .tb-king .ki{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:24px;background:linear-gradient(135deg,#FFF0B8,#FFD15C);}
+  .tb-king button:nth-child(2) .ki{background:linear-gradient(135deg,#FFB0B0,#FF5A5A);}
+  .tb-king button:nth-child(3) .ki{background:linear-gradient(135deg,#B8E0FF,#3E97FF);}
+  .tb-king button:nth-child(4) .ki{background:linear-gradient(135deg,#C8F0D8,#4FC98A);}
+  .tb-king button:nth-child(5) .ki{background:linear-gradient(135deg,#E0C8FF,#A86BFF);}
+  .tb-king button:nth-child(6) .ki{background:linear-gradient(135deg,#FFF0B8,#FFD15C);}
+  .tb-king button:nth-child(7) .ki{background:linear-gradient(135deg,#B8E0FF,#3E97FF);}
+  .tb-king button:nth-child(8) .ki{background:linear-gradient(135deg,#FFF0B8,#FFD15C);}
+  .tb-king button:nth-child(9) .ki{background:linear-gradient(135deg,#B8E0FF,#3E97FF);}
+  .tb-king button:nth-child(10) .ki{background:linear-gradient(135deg,#FFF0B8,#FFD15C);}
+  /* 双12 红色横幅 */
+  .tb-notice{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#FF2E4D,#FF1F3D);
+    border-radius:8px;padding:8px 8px;margin-bottom:12px;font-size:13px;color:#fff;}
+  .tb-notice .horn{font-size:22px;line-height:1;flex:none;}
+  .tb-notice .d12{font-weight:900;font-size:17px;letter-spacing:1px;flex:none;}
+  .tb-notice .np{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;
+    padding:3px 8px;color:#FF2E4D;font-size:11px;min-width:0;overflow:hidden;}
+  .tb-notice .np .blk{width:38px;height:11px;background:#111;border-radius:2px;flex:none;}
+  .tb-notice .np .nbar{width:46px;height:6px;background:#FFD6DB;border-radius:999px;overflow:hidden;flex:none;}
+  .tb-notice .np .nbar i{display:block;height:100%;width:10%;background:linear-gradient(90deg,#FF8A3D,#E63946);}
+  .tb-notice .np em{font-style:normal;white-space:nowrap;}
+  .tb-notice .get{background:#fff;color:#FF2E4D;padding:6px 10px;border-radius:6px;font-size:13px;
+    font-weight:900;margin-left:0;flex:none;line-height:1;}
+  .tb-notice .get small{font-size:16px;font-weight:900;}
+  .tb-sect{display:none;}
+  .tb-sect h2{font-size:18px;margin:0;color:var(--red);font-weight:900;}
+  .tb-sect .sub{font-size:11px;opacity:.55;}
+  /* 双列商品瀑布流（限时抢购） */
+  .tb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-items:start;}
+  .tb-grid .tb-card:nth-child(even){margin-top:16px;}
+  .tb-card{background:#fff;border-radius:14px;overflow:hidden;position:relative;
+    box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;}
+  .tb-card .tb-img{height:150px;display:flex;align-items:center;justify-content:center;
+    font-size:72px;background:linear-gradient(135deg,#FFF3C4,#FFE07A);position:relative;}
+  .tb-card:nth-child(3n) .tb-img{background:linear-gradient(135deg,#FFE0E0,#FFB8B8);}
+  .tb-card:nth-child(3n+2) .tb-img{background:linear-gradient(135deg,#DDF3FF,#A8D8FF);}
+  .tb-card .tb-corner{position:absolute;top:8px;left:8px;background:linear-gradient(135deg,#FF5A67,#E63946);
+    color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;}
+  .tb-card .tb-shop-tag{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.45);color:#fff;
+    font-size:10px;padding:2px 7px;border-radius:6px;}
+  .tb-card .tb-body{padding:10px;}
+  .tb-card .tb-name{font-size:13px;line-height:1.4;min-height:36px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .tb-card .tb-price{color:var(--red);font-weight:900;font-size:20px;margin-top:6px;}
+  .tb-card .tb-price small{font-size:12px;}
+  .tb-card .tb-sold{font-size:11px;opacity:.5;margin-top:2px;}
+  .tb-card .tb-bar{height:6px;background:#FFE0D0;border-radius:999px;overflow:hidden;margin-top:8px;}
+  .tb-card .tb-bar i{display:block;height:100%;background:linear-gradient(90deg,#FF8A3D,#E63946);border-radius:999px;}
+  .tb-card .tb-left{font-size:10px;color:var(--red);margin-top:4px;display:flex;justify-content:space-between;}
+  .tb-card .tb-buy{background:linear-gradient(135deg,#FF6B35,#FF5000);color:#fff;
+    padding:8px;border-radius:999px;font-size:13px;margin-top:9px;width:100%;}
+  .tb-card .tb-buy:disabled{background:#ccc;}
+  .tb-empty{grid-column:1/-1;text-align:center;padding:40px 20px;background:#fff;border-radius:14px;color:#888;}
+  .tb-toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:90;
+    background:rgba(0,0,0,.8);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.25s;}
+  .tb-toast.show{opacity:1;}
+  /* 底部悬浮双12横幅 */
+  .tb-fixed-notice{position:fixed;left:0;right:0;bottom:60px;z-index:39;display:flex;align-items:center;gap:6px;
+    background:linear-gradient(90deg,#FF2E4D,#FF1F3D);padding:8px 10px;color:#fff;}
+  .tb-fixed-notice.hidden{display:none;}
+  .tb-fixed-notice .horn{font-size:22px;line-height:1;flex:none;}
+  .tb-fixed-notice .d12{font-weight:900;font-size:17px;letter-spacing:1px;flex:none;}
+  .tb-fixed-notice .np{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;
+    padding:3px 8px;color:#FF2E4D;font-size:11px;min-width:0;overflow:hidden;}
+  .tb-fixed-notice .np .blk{width:38px;height:11px;background:#111;border-radius:2px;flex:none;}
+  .tb-fixed-notice .get{background:#fff;color:#FF2E4D;padding:6px 10px;border-radius:6px;font-size:13px;
+    font-weight:900;flex:none;line-height:1;}
+  .tb-fixed-notice .get small{font-size:16px;font-weight:900;}
+  .tb-fixed-notice .x{font-size:18px;opacity:.85;padding:0 2px;flex:none;cursor:pointer;}
+  /* 顶部品牌条：设计稿靶心放大镜 logo */
+  body.tb-home header{background:linear-gradient(135deg,#FF6B35,#FF5000);padding:10px 12px;
+    border-bottom:3px solid #FF3C00;}
+  body.tb-home .brand h1{color:#fff;font-size:19px;}
+  body.tb-home .brand p{color:#fff;opacity:.85;font-size:11px;}
+  body.tb-home .brand .logo{position:relative;width:38px;height:38px;border-radius:50%;
+    border:3px solid #fff;font-size:0;flex:none;}
+  body.tb-home .brand .logo::before{content:"";position:absolute;left:6px;top:6px;width:20px;height:20px;
+    border-radius:50%;border:3px solid #fff;}
+  body.tb-home .brand .logo::after{content:"";position:absolute;right:-9px;bottom:-7px;width:14px;height:3px;
+    background:#fff;border-radius:3px;transform:rotate(45deg);}
+  body.tb-home .head-right{display:none;}
+  @media(max-width:600px){
+    .tb-grid{gap:8px;}
+    .tb-card .tb-img{height:130px;font-size:60px;}
+    .tb-king .ki{width:42px;height:42px;font-size:22px;}
+    .tb-grid .tb-card:nth-child(even){margin-top:12px;}
+  }
 </style>
 </head>
 <body>
@@ -288,12 +520,8 @@
     <div><h1>校园零食铺</h1><p>全校零食一站买 · 限量套餐手慢无</p></div>
   </div>
   <div class="head-right">
-    <button class="navbtn on" onclick="go('home')">🏪 店铺</button>
-    <button class="navbtn" id="navCart" onclick="go('cart')">🛒 购物车 <span id="cartNum">0</span></button>
-    <button class="navbtn" onclick="go('orders')">📋 订单</button>
-    <button class="joinbtn" onclick="go('join')">＋ 商家入驻</button>
-    <button class="adminbtn" onclick="go('admin')">⚙ 商家后台</button>
-    <button class="masterbtn" onclick="go('master')">🔐 平台总后台</button>
+    <button class="navbtn" id="navCart" onclick="go('cart')">🛒 <span id="cartNum">0</span></button>
+    <button class="merchant-btn" onclick="openMerchantMode()">🏪 商家模式</button>
     <div class="userbar" id="userbar"></div>
   </div>
 </header>
@@ -325,22 +553,52 @@
 </div>
 
 <div class="wrap">
-  <div class="banner">
-    <span class="tag">全校零食</span>
-    <span>辣条、小卖部、奶茶、煎饼… 全校摊位都在这 → 挑好一起结账，还能「到学校付款」🏫</span>
-  </div>
+  <!-- ===== 淘宝风格首页 ===== -->
+  <section class="view on" id="v-home" style="padding:0">
+    <div class="tb-top">
+      <div class="tb-search">
+        <svg class="cam" viewBox="0 0 24 24" fill="none" stroke="#FF5000" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>
+        </svg>
+        <input id="tbSearch" placeholder="搜索零食 / 店铺" oninput="tbSearchDo()" autocomplete="off">
+        <button class="sbtn" onclick="tbSearchDo()">搜索</button>
+      </div>
+    </div>
 
-  <!-- 抢购区（首页） -->
-  <section class="flash-wrap" id="flashHome">
-    <div class="flash-title"><h2>⚡ 限量抢购 · 手慢无</h2><span class="light" id="liveCount">🔥 128 人正在抢</span></div>
-    <div class="ticker" id="grabTicker">🔥 抢购进行中…</div>
-    <div class="bundle-grid" id="bundleGrid"></div>
-  </section>
+    <div id="tbFeed">
+      <div class="tb-king">
+        <button onclick="tbCat('flash')"><span class="ki">⚡</span>限时抢购</button>
+        <button onclick="tbCat('shops')"><span class="ki">🏪</span>全校店铺</button>
+        <button onclick="go('chat')"><span class="ki">💬</span>聊天群</button>
+        <button onclick="go('feed')"><span class="ki">🌈</span>动态广场</button>
+        <button onclick="go('orders')"><span class="ki">📋</span>我的订单</button>
+        <button onclick="go('notifications')"><span class="ki">🔔</span>系统消息</button>
+        <button onclick="go('friends')"><span class="ki">👥</span>好友关注</button>
+        <button onclick="go('cart')"><span class="ki">🛒</span>购物车</button>
+        <button onclick="go('profile')"><span class="ki">👤</span>我的</button>
+        <button onclick="openMerchantMode()"><span class="ki">🏷️</span>商家模式</button>
+      </div>
+      <div class="tb-notice" onclick="tbCat('flash')">
+        <span class="horn">📢</span>
+        <span class="d12">双12</span>
+        <span class="np"><span class="blk"></span><span class="nbar"><i></i></span><em>已抢购10%</em></span>
+        <span class="get"><small>¥1</small> 立即领取</span>
+      </div>
+      <div class="tb-grid" id="tbGrid"></div>
+    </div>
 
-  <!-- 店铺广场 -->
-  <section class="view on" id="v-home">
-    <h2>🏪 全校零食摊</h2>
-    <div class="shop-grid" id="shopGrid"></div>
+    <div id="tbShopView" style="display:none;padding:14px">
+      <div class="tb-sect"><h2>🏪 全校零食摊</h2><span class="sub">点店铺进店挑商品</span></div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </div>
+
+    <div id="tbFlashView" style="display:none;padding:14px">
+      <div class="flash-wrap" id="flashHome">
+        <div class="flash-title"><h2>⚡ 限量套餐 · 手慢无</h2><span class="light" id="liveCount">🔥 抢购中</span></div>
+        <div class="ticker" id="grabTicker">🔥 抢购进行中…</div>
+        <div class="bundle-grid" id="bundleGrid"></div>
+      </div>
+    </div>
   </section>
 
   <!-- 店铺详情 -->
@@ -379,7 +637,7 @@
         <button class="addline" onclick="addLine()">＋ 添加商品</button>
       </div>
       <button class="submit" onclick="submitJoin()">✅ 提交入驻</button>
-      <div class="disclaimer">入驻信息仅保存在本机浏览器，演示用途。</div>
+      <div class="disclaimer">入驻信息已保存到云端数据库，换设备登录也能看到。</div>
     </div>
   </section>
 
@@ -409,10 +667,84 @@
     </div>
     <div id="masterPanel" style="display:none"></div>
   </section>
+
+  <!-- 聊天 -->
+  <section class="view" id="v-chat">
+    <h2>💬 聊天群</h2>
+    <div id="chatList" class="chat-list"></div>
+  </section>
+
+  <!-- 动态广场 -->
+  <section class="view" id="v-feed">
+    <h2>🌈 动态广场</h2>
+    <div class="post-compose">
+      <textarea id="postText" placeholder="分享点什么吧～ 好吃的辣条、拼单、吐槽都可以"></textarea>
+      <div class="pc-bar"><button onclick="publishPost()">发布动态</button></div>
+    </div>
+    <div id="postList"></div>
+  </section>
+
+  <!-- 我的 -->
+  <section class="view" id="v-profile">
+    <h2>👤 我的</h2>
+    <div id="profileHead"></div>
+    <div class="profile-grid" style="margin-top:16px">
+      <div class="profile-card" onclick="go('orders')"><div class="pi">📋</div><b>我的订单</b></div>
+      <div class="profile-card" onclick="go('notifications')"><div class="pi">🔔</div><b>系统消息</b></div>
+      <div class="profile-card" onclick="go('friends')"><div class="pi">👥</div><b>好友与关注</b></div>
+      <div class="profile-card" onclick="go('feed')"><div class="pi">🌈</div><b>我的动态</b></div>
+    </div>
+  </section>
+
+  <!-- 系统消息 -->
+  <section class="view" id="v-notifications">
+    <button class="back" onclick="go('profile')">← 返回我的</button>
+    <h2>🔔 系统消息</h2>
+    <div style="text-align:right;margin-bottom:12px">
+      <button class="mini-btn" onclick="markAllRead()">全部已读</button></div>
+    <div id="notifList"></div>
+  </section>
+
+  <!-- 好友与关注 -->
+  <section class="view" id="v-friends">
+    <button class="back" onclick="go('profile')">← 返回我的</button>
+    <h2>👥 好友与关注</h2>
+    <div class="form" style="margin-bottom:16px">
+      <div class="frow"><label>加好友（输入对方账号）</label>
+        <input id="friendName" placeholder="例：xiaoming"></div>
+      <button class="submit" onclick="addFriend()">＋ 添加好友</button>
+    </div>
+    <h3>我的好友</h3>
+    <div id="friendList"></div>
+    <h3 style="margin-top:20px">关注的店铺</h3>
+    <div id="followList"></div>
+  </section>
+</div>
+
+<!-- 底部悬浮双12横幅 -->
+<div class="tb-fixed-notice" id="tbFixedNotice">
+  <span class="horn">📢</span>
+  <span class="d12">双12</span>
+  <span class="np"><span class="blk"></span><span class="nbar"><i></i></span><em>已抢购10%</em></span>
+  <span class="get" onclick="closeTbNotice();tbCat('flash')"><small>¥1</small> 立即领取</span>
+  <span class="x" onclick="closeTbNotice()">×</span>
+</div>
+
+<!-- 底部 Tab 栏 -->
+<div class="tabbar">
+  <button id="tab-home" class="on" onclick="go('home')"><span class="ti">🏠</span>首页</button>
+  <button id="tab-chat" onclick="go('chat')"><span class="ti">💬</span>聊天</button>
+  <button id="tab-feed" onclick="go('feed')"><span class="ti">🌈</span>动态</button>
+  <button id="tab-profile" onclick="go('profile')"><span class="ti">👤</span>我的</button>
 </div>
 
 <div class="modal-mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
+<div class="notif-banner" id="notifBanner" onclick="bannerClick()">
+  <div class="bi" id="nbIcon">🔔</div>
+  <div class="bb"><b id="nbTitle"></b><p id="nbText"></p></div>
+  <div class="bx" id="nbTime"></div>
+</div>
 
 <script>
 /* ============ 默认数据 ============ */
@@ -538,19 +870,30 @@ const origPrice = b => b.items.reduce((s,it)=>{
 /* ============ 视图 ============ */
 let curShop=null;
 function go(v){
-  if(!me && ['join','admin','master','cart','orders'].includes(v)){ showAuth(); return; }
+  if(!me && ['join','admin','master','cart','orders','chat','feed','profile','notifications','friends'].includes(v)){ showAuth(); return; }
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
   document.getElementById('v-'+v).classList.add('on');
-  document.getElementById('flashHome').style.display = v==='home'?'':'none';
-  document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('on'));
-  const map={home:0,cart:1,orders:2};
-  if(map[v]!==undefined) document.querySelectorAll('.navbtn')[map[v]].classList.add('on');
-  if(v==='home'){ renderShops(); renderBundles(); }
+  // 淘宝风格：仅首页橙色主题 + 悬浮横幅
+  document.body.classList.toggle('tb-home', v==='home');
+  const fn=document.getElementById('tbFixedNotice');
+  if(fn) fn.classList.toggle('hidden', v!=='home');
+  // 底部 Tab 高亮
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('on'));
+  const tabMap={home:'home',chat:'chat',feed:'feed',profile:'profile',
+    notifications:'chat',friends:'chat',orders:'profile',cart:'home'};
+  const tab=document.getElementById('tab-'+(tabMap[v]||v));
+  if(tab) tab.classList.add('on');
+  if(v==='home'){ tbCat('feed'); }
   if(v==='cart') renderCart();
   if(v==='orders') renderOrders();
   if(v==='join') initJoin();
   if(v==='admin') renderAdminEntry();
   if(v==='master') renderMasterEntry();
+  if(v==='chat') renderChatList();
+  if(v==='feed') renderFeed();
+  if(v==='profile') renderProfile();
+  if(v==='notifications') renderNotifications();
+  if(v==='friends') renderFriends();
   window.scrollTo(0,0);
 }
 const isOwner = s => me && (s.ownerId===me.id || me.isAdmin);
@@ -613,6 +956,96 @@ setInterval(()=>{
   if(lc) lc.textContent='🔥 '+(80+Math.floor(Math.random()*120))+' 人正在抢';
 },4000);
 
+/* ============ 淘宝风格首页 ============ */
+let tbCatNow='feed', tbKeyword='';
+function tbHash(s){ let h=0; for(let i=0;i<String(s).length;i++) h=(h*31+String(s).charCodeAt(i))>>>0; return h; }
+// 把全部店铺的商品扁平化为「限时抢购」卡片
+function allProducts(keyword){
+  const kw=(keyword||'').trim().toLowerCase();
+  const out=[];
+  for(const s of state.shops){
+    if(kw && !(s.name.toLowerCase().includes(kw)||(s.owner||'').toLowerCase().includes(kw))) {
+      // 店铺名不匹配时，仍检查商品名
+    }
+    for(const p of s.products){
+      const hit=!kw || s.name.toLowerCase().includes(kw) || p.name.toLowerCase().includes(kw) || (s.owner||'').toLowerCase().includes(kw);
+      if(hit) out.push({sid:s.id,sname:s.name,p});
+    }
+  }
+  return out;
+}
+function renderTbGrid(){
+  const grid=document.getElementById('tbGrid'); if(!grid) return;
+  const list=allProducts(tbKeyword);
+  const eod=new Date(); eod.setHours(23,59,59,999); const end=eod.getTime();
+  if(!list.length){
+    grid.innerHTML=`<div class="tb-empty">${tbKeyword?'没搜到「'+esc(tbKeyword)+'」相关的零食，换个词试试～':'还没有商品上架，让商家入驻后上架商品吧 🏪'}</div>`;
+    return;
+  }
+  grid.innerHTML=list.map(({sid,sname,p})=>{
+    const h=tbHash(sid+p.id);
+    const realStock=(p.stock!=null)?p.stock:null;
+    const total=(realStock!=null)?Math.max(realStock+ (h%40)+1,20):(60+h%340);
+    const sold=realStock!=null?Math.max(0,total-realStock):(Math.floor(total*(0.45+(h%50)/100)));
+    const left=Math.max(0,total-sold);
+    const pct=Math.min(96,Math.max(8,Math.round(sold/total*100)));
+    const soldOut=realStock!=null&&realStock<=0;
+    const vip=isMember(sid)&&getShop(sid)?.member?.on;
+    const price=vip?mPrice(sid,p.price):p.price;
+    return `<div class="tb-card">
+      <div class="tb-img" onclick="openShop('${sid}')">
+        <span class="tb-corner">⚡ 限时抢</span>
+        <span class="tb-shop-tag">${esc(sname)}</span>
+        ${p.emoji}
+      </div>
+      <div class="tb-body">
+        <div class="tb-name" onclick="openShop('${sid}')">${esc(p.name)}</div>
+        <div class="tb-price"><small>¥</small>${Number(price).toFixed(2)}${vip?' <span style="font-size:10px;color:#7B2FF7">会员价</span>':''}</div>
+        <div class="tb-sold">已售 ${sold} 件</div>
+        <div class="tb-bar"><i style="width:${pct}%"></i></div>
+        <div class="tb-left"><span>仅剩 ${left} 件</span><span data-end="${end}"></span></div>
+        <button class="tb-buy" onclick="add('${sid}','${p.id}')" ${soldOut?'disabled':''}>${soldOut?'已抢光':'⚡ 立即抢购'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  tick();
+}
+function tbCat(cat){
+  if(cat==='chat'){ go('chat'); return; }
+  if(cat==='feed2'){ go('feed'); return; }
+  tbCatNow=cat;
+  document.getElementById('tbFeed').style.display=cat==='feed'?'':'none';
+  document.getElementById('tbShopView').style.display=cat==='shops'?'':'none';
+  document.getElementById('tbFlashView').style.display=cat==='flash'?'':'none';
+  if(cat==='feed') renderTbGrid();
+  if(cat==='shops') renderShops();
+  if(cat==='flash') renderBundles();
+  document.body.classList.toggle('tb-home',true);
+  window.scrollTo(0,0);
+}
+function tbSearchDo(){
+  tbKeyword=document.getElementById('tbSearch').value||'';
+  tbCat('feed');
+  if(tbKeyword.trim()) toast('搜索：'+tbKeyword.trim());
+}
+function closeTbNotice(){ document.getElementById('tbFixedNotice')?.classList.add('hidden'); }
+// 商家模式：把入驻/后台/总后台收进一个入口
+function openMerchantMode(){
+  if(!me){ showAuth(); return; }
+  openModal(`
+    <div style="text-align:center">
+      <div style="font-size:40px">🏪</div>
+      <h3 style="margin:6px 0">商家模式</h3>
+      <div class="sub" style="opacity:.6;font-size:12px;margin-bottom:18px">入驻开店、管理商品、平台总后台都在这里</div>
+      <div style="display:flex;flex-direction:column;gap:10px;text-align:left">
+        <button class="submit" onclick="closeModal();go('join')">＋ 商家入驻 · 开一家新店</button>
+        <button class="submit" style="background:linear-gradient(135deg,#34C7B4,#2A9D8F)" onclick="closeModal();go('admin')">⚙ 我的商家后台 · 管理商品/套餐/收款码</button>
+        ${me.isAdmin?'<button class="submit" style="background:linear-gradient(135deg,#9B59FF,#7B2FF7)" onclick="closeModal();go(\'master\')">🔐 平台总后台</button>':''}
+      </div>
+      <div class="back-link" onclick="closeModal()">取消</div>
+    </div>`);
+}
+
 /* ============ 店铺广场/详情 ============ */
 function renderShops(){
   if(!state.shops.length){
@@ -639,6 +1072,17 @@ function openShop(id){
     <div class="shop-emoji">${curShop.emoji}</div>
     <div><h2>${esc(curShop.name)}${isOwner(curShop)?'<span class="mine-tag">我的店</span>':''}</h2>
       <div class="info">👤 ${esc(curShop.owner||'匿名')}<br>📍 ${esc(curShop.location)}${curShop.contact?'<br>💬 '+esc(curShop.contact):''}</div></div>`;
+  // 社交操作栏：进群聊天 / 关注 / 评价（先删旧的，避免重复打开时堆叠多份）
+  const old=document.getElementById('shopSocialBar'); if(old) old.remove();
+  const acts=document.createElement('div');
+  acts.id='shopSocialBar';
+  acts.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:10px 0';
+  document.getElementById('shopHead').after(acts);
+  acts.innerHTML=`
+    <button class="mini-btn" onclick="openChat('${curShop.id}')">💬 进群聊天</button>
+    <button class="mini-btn" id="followBtn" onclick="toggleFollow('${curShop.id}')">☆ 关注店铺</button>
+    <button class="mini-btn" onclick="openReviews('shop','${curShop.id}')">⭐ 看评价</button>`;
+  refreshFollowBtn(curShop.id);
   renderMemberCard();
   const bs=state.bundles.filter(b=>b.shopId===id&&b.endAt>Date.now());
   document.getElementById('shopBundles').innerHTML = bs.length ? `
@@ -667,13 +1111,15 @@ function openShop(id){
       <div class="pname">${esc(p.name)} ${lim?`<span class="lim">${soldOut?'已抢光':'仅剩'+p.stock}</span>`:''}${vip?'<span class="member-badge">会员价</span>':''}</div>
       <div class="pbot">${priceHtml}
         <button class="add" onclick="add('${curShop.id}','${p.id}')" ${soldOut?'disabled':''}>＋ 加购</button></div>
+      <div style="text-align:right;margin-top:4px">
+        <button class="mini-btn" style="font-size:10px;padding:3px 8px" onclick="openReviews('product','${p.id}')">⭐ 评价</button></div>
     </div>`;
   }).join('');
   document.getElementById('delShopBtn').style.display=isOwner(curShop)?'':'none';
   go('shop'); tick();
 }
 async function delShop(){
-  if(!curShop||!confirm('确定删除「'+curShop.name+'」吗？')) return;
+  if(!curShop||!(await ask('确定删除「'+curShop.name+'」吗？',{title:'删除店铺',ok:'删除'}))) return;
   try{
     await api('/api/shops/'+curShop.id,{method:'DELETE'});
     await bootstrap(); toast('已删除店铺'); go('home');
@@ -807,24 +1253,32 @@ function addLine(name='',price=''){
   document.getElementById('prodLines').appendChild(div);
 }
 async function submitJoin(){
-  if(!me){ showAuth(); return; }
+  const btn=document.querySelector('#v-join button.submit');
+  if(!me){ toast('请先登录'); showAuth(); return; }
   const name=document.getElementById('f-name').value.trim();
   const loc=document.getElementById('f-loc').value.trim();
-  if(!name){ alert('请填写店铺名称'); return; }
-  if(!loc){ alert('请填写摊位位置'); return; }
+  if(!name){ toast('请填写店铺名称'); return; }
+  if(!loc){ toast('请填写摊位位置'); return; }
   const products=[];
   for(const l of document.querySelectorAll('#prodLines .prod-line')){
     const n=l.querySelector('input').value.trim();
     const p=parseFloat(l.querySelector('.pprice').value);
     if(n&&!isNaN(p)&&p>=0) products.push({name:n,price:p});
   }
-  if(!products.length){ alert('请至少填写一个商品'); return; }
+  if(!products.length){ toast('请至少填写一个商品（名称+价格）'); return; }
+  if(btn){ btn.disabled=true; btn.textContent='⏳ 提交中…'; }
   try{
     await api('/api/shops',{method:'POST',body:{name,owner:document.getElementById('f-owner').value.trim()||me.nickname,
       location:loc,contact:document.getElementById('f-contact').value.trim(),emoji:joinEmoji,products}});
     ['f-name','f-owner','f-loc','f-contact'].forEach(x=>document.getElementById(x).value='');
-    await bootstrap(); toast('入驻成功！现在你是这家店的店主'); go('home');
-  }catch(e){}
+    addLine();
+    await bootstrap();
+    toast('✅ 入驻成功！你已是这家店的店主'); go('home');
+  }catch(e){
+    toast('入驻失败：'+(e.message||'请稍后重试'));
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent='✅ 提交入驻'; }
+  }
 }
 
 /* ============ 商家后台 ============ */
@@ -901,8 +1355,31 @@ function renderAdmin(){
       <h3>⑥ 本店订单</h3>
       ${myOrders.length?myOrders.slice().reverse().map(o=>`<div class="order">
         <div>${esc(o.items)}<br><small>${esc(o.time)} · ${money(o.total)}</small></div>
-        <span class="badge ${o.type==='school'?'school':'paid'}">${o.type==='school'?'到校付款':'已支付'}</span></div>`).join('')
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${o.type==='school'?'school':'paid'}">${o.type==='school'?'到校付款':'已支付'}</span>
+          <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
+        </div></div>`).join('')
         :'<div class="hint">暂无订单</div>'}
+      <h3>⑦ 收款码（上传后顾客才能用微信/支付宝付款）</h3>
+      <div class="qr-set">
+        <label class="schoolonly-row">
+          <input type="checkbox" id="a-schoolonly" ${sh.schoolOnly?'checked':''} style="width:auto" onchange="toggleSchoolOnly(this.checked)">
+          <span><b>仅允许到校付款</b><small>开启后，顾客在本店只能选「到校付款」，不显示微信/支付宝（已有收款码也会隐藏）</small></span>
+        </label>
+        <div class="hint" style="margin-bottom:10px">上传自己的收款码图片。没上传的支付方式，顾客结账时不会出现该选项。</div>
+        ${[['wx','微信支付','💬'],['ali','支付宝','💙']].map(([t,nm,ic])=>`
+          <div class="qr-row">
+            <div class="qr-label">${ic} ${nm}</div>
+            <div class="qr-actions" id="qrRow-${t}">
+              ${(sh.qrTypes||[]).includes(t)
+                ? `<img class="qr-thumb" src="/api/qr/${sh.id}/${t}" onclick="window.open(this.src,'_blank')" title="点击放大">
+                   <button class="mini-btn" onclick="previewQr('${sh.id}','${t}','${nm}')">查看</button>
+                   <button class="mini-btn" onclick="delQr('${sh.id}','${t}')">删除</button>`
+                : `<span class="qr-none">未上传</span>
+                   <label class="mini-btn qr-upload">上传<input type="file" accept="image/*" onchange="uploadQr('${sh.id}','${t}',this)" hidden></label>`}
+            </div>
+          </div>`).join('')}
+      </div>
       <div class="savebar">
         <button class="btn-save" onclick="saveAdmin()">💾 保存修改</button>
         <button class="btn-out" onclick="exitAdmin()">退出后台</button>
@@ -913,6 +1390,63 @@ let adminEmoji='🌶️';
 function pickAdminEmoji(btn,e){
   document.querySelectorAll('#a-emoji button').forEach(b=>b.classList.remove('sel'));
   btn.classList.add('sel'); adminEmoji=e;
+}
+// 收款码：选图 → 压缩 → 上传云端
+function compressImage(file,maxSide=900,quality=0.82){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('读取图片失败'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('图片格式不对'));
+      img.onload=()=>{
+        let {width:w,height:h}=img;
+        const scale=Math.min(1,maxSide/Math.max(w,h));
+        w=Math.round(w*scale); h=Math.round(h*scale);
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL('image/jpeg',quality));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function toggleSchoolOnly(on){
+  const sh=getShop(state.adminShop); if(!sh) return;
+  try{
+    await api('/api/shops/'+sh.id,{method:'PUT',body:{schoolOnly:on}});
+    sh.schoolOnly=on;
+    toast(on?'已设为仅到校付款':'已恢复在线支付'); renderAdmin();
+  }catch(e){ toast('设置失败：'+(e.message||e)); }
+}
+async function uploadQr(sid,type,input){
+  const file=input.files&&input.files[0]; if(!file) return;
+  const old=input.parentElement.textContent;
+  input.parentElement.textContent='⏳ 处理中…';
+  try{
+    const data=await compressImage(file);
+    await api('/api/qr',{method:'POST',body:{shopId:sid,type,data}});
+    const sh=getShop(sid); if(sh){ sh.qrTypes=sh.qrTypes||[]; if(!sh.qrTypes.includes(type)) sh.qrTypes.push(type); }
+    toast('收款码已上传到云端'); renderAdmin();
+  }catch(e){ toast('上传失败：'+(e.message||e)); input.parentElement.textContent=old; }
+}
+async function delQr(sid,type){
+  if(!(await ask('删除这张收款码？删除后顾客将无法用该方式付款。',{title:'删除收款码',ok:'删除'}))) return;
+  try{
+    await api('/api/qr/'+sid+'/'+type,{method:'DELETE'});
+    const sh=getShop(sid); if(sh&&sh.qrTypes) sh.qrTypes=sh.qrTypes.filter(t=>t!==type);
+    toast('已删除'); renderAdmin();
+  }catch(e){ toast('删除失败：'+(e.message||e)); }
+}
+async function previewQr(sid,type,name){
+  try{
+    const d=await api('/api/qr/'+sid+'/'+type);
+    openModal(`<div style="text-align:center;padding:10px">
+      <h3>${esc(name)}收款码</h3>
+      <img src="${d.data}" style="max-width:100%;max-height:60vh;border-radius:12px">
+      <div class="back-link" onclick="closeModal()">关闭</div></div>`);
+  }catch(e){ toast('查看失败：'+(e.message||e)); }
 }
 async function addProduct(){
   const sh=getShop(state.adminShop);
@@ -959,12 +1493,12 @@ async function createBundle(sid){
   const price=parseFloat(document.getElementById('b-price').value);
   const total=parseInt(document.getElementById('b-total').value);
   const mins=parseInt(document.getElementById('b-mins').value)||30;
-  if(!name||isNaN(price)||!total||total<1){ alert('请填套餐名称、价格、份数'); return; }
+  if(!name||isNaN(price)||!total||total<1){ toast('请填套餐名称、价格、份数'); return; }
   const items=[];
   document.querySelectorAll('[data-bpid]').forEach(inp=>{
     const q=parseInt(inp.value)||0; if(q>0) items.push({pid:inp.dataset.bpid,qty:q});
   });
-  if(!items.length){ alert('请至少选择一个商品并填数量'); return; }
+  if(!items.length){ toast('请至少选择一个商品并填数量'); return; }
   const sh=getShop(sid);
   const desc=items.map(it=>{
     const p=sh.products.find(x=>x.id===it.pid); return p?p.name+'×'+it.qty:'';
@@ -979,7 +1513,7 @@ async function resetBundle(id){
   catch(e){}
 }
 async function delBundle(id){
-  if(!confirm('删除这个抢购套餐？')) return;
+  if(!(await ask('删除这个抢购套餐？',{title:'删除套餐',ok:'删除'}))) return;
   try{ await api('/api/bundles/'+id,{method:'DELETE'}); delete state.cart['b__'+id]; await bootstrap(); toast('已删除'); enterShop(state.adminShop); }
   catch(e){}
 }
@@ -992,8 +1526,319 @@ function renderOrders(){
   if(!mine.length){ box.innerHTML='<div class="empty">还没有订单哦～</div>'; return; }
   box.innerHTML=mine.slice().reverse().map(o=>`
     <div class="order"><div><b>${esc(o.items)}</b><br><small>${esc(o.time)} · ${money(o.total)}</small></div>
-      <span class="badge ${o.type==='school'?'school':'paid'}">
-        ${o.type==='school'?'🏫 到学校付款':'✅ 已支付'}</span></div>`).join('');
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge ${o.type==='school'?'school':'paid'}">
+          ${o.type==='school'?'🏫 到学校付款':'✅ 已支付'}</span>
+        <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
+      </div></div>`).join('');
+}
+async function delOrder(id,btn){
+  if(!(await ask('确定删除这条订单？删除后不可恢复。',{title:'删除订单',ok:'删除'}))) return;
+  // 店主/管理员删除时，询问原因（会作为系统消息发给买家）
+  const order=state.orders.find(o=>o.id===id);
+  const isBuyer=order&&order.buyerId&&order.buyerId===me?.id;
+  let reason='';
+  if(!isBuyer){
+    reason=await new Promise(resolve=>{
+      openModal(`<div style="text-align:left">
+        <h3 style="text-align:center">删除原因</h3>
+        <div class="sub" style="text-align:center">原因会作为系统消息发给买家</div>
+        <div class="frow"><label>选择原因</label>
+          <select id="delReason" style="width:auto;padding:10px">
+            <option value="没有付款">没有付款</option>
+            <option value="重复下单">重复下单</option>
+            <option value="商品缺货">商品缺货</option>
+            <option value="信息有误">信息有误</option>
+            <option value="其他">其他</option>
+          </select></div>
+        <button class="submit" id="delReasonOk">确定删除</button>
+        <div class="back-link" id="delReasonCancel">取消</div>
+      </div>`);
+      document.getElementById('delReasonOk').onclick=()=>{
+        const v=document.getElementById('delReason').value; closeModal(); resolve(v);
+      };
+      document.getElementById('delReasonCancel').onclick=()=>{ closeModal(); resolve(null); };
+    });
+    if(reason===null) return;
+  }
+  const old=btn.textContent; btn.disabled=true; btn.textContent='⏳ 删除中…';
+  try{
+    await api('/api/orders/'+id,{method:'DELETE',body:reason?{reason}:{}});
+    state.orders=state.orders.filter(o=>o.id!==id);
+    renderOrders();
+    const ap=document.getElementById('adminPanel');
+    if(ap && ap.style.display!=='none' && state.adminShop) renderAdmin();
+    const mp=document.getElementById('masterPanel');
+    if(mp && mp.style.display!=='none' && me?.isAdmin) renderMaster();
+    toast('订单已删除');
+  }catch(e){ toast('删除失败：'+(e.message||e)); btn.disabled=false; btn.textContent=old; }
+}
+
+/* ============ 社交：聊天 / 动态 / 好友 / 消息 ============ */
+let chatTimer=null, chatShopId=null;
+function timeAgo(t){
+  const s=Math.floor(Date.now()/1000-t);
+  if(s<60) return '刚刚'; if(s<3600) return Math.floor(s/60)+'分钟前';
+  if(s<86400) return Math.floor(s/3600)+'小时前';
+  return new Date(t*1000).toLocaleDateString('zh-CN');
+}
+async function renderChatList(){
+  const box=document.getElementById('chatList'); if(!box) return;
+  if(!state.shops.length){ box.innerHTML='<div class="empty">还没有店铺，去首页看看～</div>'; return; }
+  box.innerHTML=state.shops.map(s=>`
+    <div class="chat-item" onclick="openChat('${s.id}')">
+      <div class="chat-ava">${s.emoji||'🍬'}</div>
+      <div class="ct"><b>${esc(s.name)}</b><small>进群和摊主、同学聊天 →</small></div>
+      <span style="opacity:.4">›</span></div>`).join('');
+}
+async function openChat(sid){
+  const sh=getShop(sid); if(!sh) return;
+  chatShopId=sid;
+  openModal(`<div class="chat-room">
+    <div style="text-align:center;padding-bottom:10px;border-bottom:1px solid #f0f0f0">
+      <b style="font-size:16px">${sh.emoji||'🍬'} ${esc(sh.name)} · 聊天群</b></div>
+    <div class="chat-msgs" id="chatMsgs"><div class="hint">加载中…</div></div>
+    <div class="chat-input">
+      <input id="chatText" placeholder="说点什么…" maxlength="500" onkeydown="if(event.key==='Enter')sendChat()">
+      <button onclick="sendChat()">发送</button>
+    </div>
+    <div class="back-link" onclick="closeChat()">关闭聊天</div>
+  </div>`);
+  await loadChat();
+  chatTimer=setInterval(loadChat,3000);
+}
+function closeChat(){
+  if(chatTimer){ clearInterval(chatTimer); chatTimer=null; }
+  closeModal(); chatShopId=null;
+}
+async function loadChat(){
+  if(!chatShopId) return;
+  try{
+    const d=await api('/api/messages/'+chatShopId);
+    const box=document.getElementById('chatMsgs'); if(!box) return;
+    box.innerHTML=d.messages.length ? d.messages.map(m=>{
+      if(m.userId==='system') return `<div class="chat-msg sys">${esc(m.text)}<div class="who">${timeAgo(m.created)}</div></div>`;
+      return `<div class="chat-msg ${m.userId===me?.id?'mine':'them'}">
+        <div class="who">${esc(m.nickname)} · ${timeAgo(m.created)}</div>${esc(m.text)}</div>`;
+    }).join('')
+      : '<div class="hint">还没有消息，来说第一句吧～</div>';
+    box.scrollTop=box.scrollHeight;
+  }catch(e){}
+}
+async function sendChat(){
+  const inp=document.getElementById('chatText'); if(!inp) return;
+  const text=inp.value.trim(); if(!text){ toast('说点什么吧'); return; }
+  try{
+    await api('/api/messages',{method:'POST',body:{shopId:chatShopId,text}});
+    inp.value=''; await loadChat();
+  }catch(e){}
+}
+document.getElementById('mask').addEventListener('click',e=>{
+  if(e.target.id==='mask' && chatTimer){ clearInterval(chatTimer); chatTimer=null; chatShopId=null; }
+});
+
+// 动态广场
+async function renderFeed(){
+  try{
+    const d=await api('/api/posts');
+    const box=document.getElementById('postList'); if(!box) return;
+    box.innerHTML=d.posts.length ? d.posts.map(p=>`
+      <div class="post">
+        <div class="ph"><div class="pav">😀</div>
+          <div><b>${esc(p.nickname)}</b><small>${timeAgo(p.created)}</small></div>
+          ${(p.userId===me?.id||me?.isAdmin)?`<button class="mini-btn" style="margin-left:auto" onclick="delPost('${p.id}')">删除</button>`:''}
+        </div>
+        <div class="ptext">${esc(p.text)}</div>
+        <div class="pf"><button class="${p.likes.includes(me?.id)?'liked':''}"
+          onclick="likePost('${p.id}')">❤️ ${p.likes.length} 赞</button>
+          <button onclick="openReviews('post','${p.id}')">💬 评价</button>
+        </div>
+      </div>`).join('') : '<div class="empty">还没有动态，来发第一条吧～</div>';
+  }catch(e){}
+}
+async function publishPost(){
+  const inp=document.getElementById('postText'); const text=inp.value.trim();
+  if(!text){ toast('写点内容再发布'); return; }
+  try{ await api('/api/posts',{method:'POST',body:{text}}); inp.value=''; await renderFeed(); toast('已发布'); }
+  catch(e){}
+}
+async function likePost(id){
+  try{ await api('/api/posts/like',{method:'POST',body:{id}}); await renderFeed(); }catch(e){}
+}
+async function delPost(id){
+  if(!(await ask('确定删除这条动态？',{title:'删除动态',ok:'删除'}))) return;
+  try{ await api('/api/posts/'+id,{method:'DELETE'}); await renderFeed(); toast('已删除'); }catch(e){}
+}
+
+// 评价
+async function openReviews(targetType,targetId){
+  openModal(`<div style="text-align:left">
+    <h3 style="text-align:center">💬 评价</h3>
+    <div id="reviewList" style="max-height:40vh;overflow:auto;margin:12px 0"></div>
+    <div class="frow"><label>评分</label><select id="rvRating" style="width:auto;padding:8px">
+      <option value="5">⭐⭐⭐⭐⭐ 5分</option><option value="4">⭐⭐⭐⭐ 4分</option>
+      <option value="3">⭐⭐⭐ 3分</option><option value="2">⭐⭐ 2分</option><option value="1">⭐ 1分</option></select></div>
+    <div class="frow"><label>内容</label><textarea id="rvText" placeholder="说说你的看法…" style="width:100%;min-height:60px;padding:10px"></textarea></div>
+    <button class="submit" onclick="submitReview('${targetType}','${targetId}')">发布评价</button>
+    <div class="back-link" onclick="closeModal()">关闭</div>
+  </div>`);
+  await loadReviews(targetType,targetId);
+}
+async function loadReviews(targetType,targetId){
+  try{
+    const d=await api('/api/comments/'+targetType+'/'+targetId);
+    const box=document.getElementById('reviewList'); if(!box) return;
+    box.innerHTML=d.comments.length ? d.comments.map(c=>`
+      <div class="review"><div style="flex:1">
+        <b style="font-size:13px">${esc(c.nickname)}</b> <span class="stars">${'★'.repeat(c.rating)}${'☆'.repeat(5-c.rating)}</span>
+        <div style="font-size:13px;margin-top:3px">${esc(c.text)}</div>
+        <small style="opacity:.5">${timeAgo(c.created)}</small></div>
+        ${(c.userId===me?.id||me?.isAdmin)?`<button class="mini-btn" onclick="delReview('${c.id}','${targetType}','${targetId}')">×</button>`:''}
+      </div>`).join('') : '<div class="hint">还没有评价</div>';
+  }catch(e){}
+}
+async function submitReview(targetType,targetId){
+  const text=document.getElementById('rvText').value.trim();
+  const rating=parseInt(document.getElementById('rvRating').value);
+  if(!text){ toast('写点评价内容'); return; }
+  try{
+    await api('/api/comments/'+targetType+'/'+targetId,{method:'POST',body:{text,rating}});
+    document.getElementById('rvText').value='';
+    await loadReviews(targetType,targetId); toast('评价已发布');
+  }catch(e){}
+}
+async function delReview(cid,targetType,targetId){
+  if(!(await ask('删除这条评价？',{title:'删除评价',ok:'删除'}))) return;
+  try{ await api('/api/comments/del/'+cid,{method:'DELETE'}); await loadReviews(targetType,targetId); }catch(e){}
+}
+
+// 我的
+async function renderProfile(){
+  const head=document.getElementById('profileHead'); if(!head) return;
+  head.innerHTML=`<div style="text-align:center;padding:12px;background:#fff;border:2px solid var(--yellow-soft);border-radius:14px">
+    <div style="font-size:44px">😀</div><b style="font-size:17px">${esc(me?.nickname||'同学')}</b>
+    <div style="font-size:12px;opacity:.6">@${esc(me?.username||'')}</div></div>`;
+  refreshUnread();
+}
+async function refreshUnread(list){
+  try{
+    if(!list) list=(await api('/api/notifications')).notifications||[];
+    const n=list.filter(x=>!x.isRead).length;
+    const btn=document.getElementById('tab-chat');
+    let dot=btn.querySelector('.dot');
+    if(n>0){ if(!dot){ dot=document.createElement('span'); dot.className='dot'; btn.appendChild(dot); } dot.textContent=n>99?'99+':n; }
+    else if(dot) dot.remove();
+  }catch(e){}
+}
+
+// 系统消息
+async function renderNotifications(){
+  try{
+    const d=await api('/api/notifications');
+    const box=document.getElementById('notifList'); if(!box) return;
+    box.innerHTML=d.notifications.length ? d.notifications.map(n=>`
+      <div class="notif ${n.isRead?'':'unread'}">
+        <div class="ni">${n.type==='order'?'📋':n.type==='friend'?'👥':'🔔'}</div>
+        <div class="nb"><b>${esc(n.title)}</b><p>${esc(n.text)}</p><small>${timeAgo(n.created)}</small></div>
+        <div class="nact">
+          ${n.isRead?'':`<button onclick="markRead('${n.id}')">已读</button>`}
+          <button onclick="delNotif('${n.id}')">删除</button>
+        </div>
+      </div>`).join('') : '<div class="empty">暂时没有消息～</div>';
+  }catch(e){}
+}
+async function markRead(id){
+  try{ await api('/api/notifications/read',{method:'POST',body:{id}}); await renderNotifications(); refreshUnread(); }catch(e){}
+}
+async function markAllRead(){
+  try{ await api('/api/notifications/read',{method:'POST',body:{}}); await renderNotifications(); refreshUnread(); toast('已全部标为已读'); }catch(e){}
+}
+async function delNotif(id){
+  try{ await api('/api/notifications/del/'+id,{method:'DELETE'}); await renderNotifications(); refreshUnread(); }catch(e){}
+}
+
+/* ===== 顶部微信式通知横幅：轮询检测新通知，只弹新来的 ===== */
+let seenNotifIds=null, notifPollTimer=null, bannerHideTimer=null;
+function showBanner(n){
+  const b=document.getElementById('notifBanner'); if(!b) return;
+  document.getElementById('nbIcon').textContent = n.type==='order'?'📋':n.type==='friend'?'👥':'🔔';
+  document.getElementById('nbTitle').textContent = n.title||'新消息';
+  document.getElementById('nbText').textContent = n.text||'';
+  document.getElementById('nbTime').textContent = timeAgo(n.created);
+  b.classList.add('show');
+  clearTimeout(bannerHideTimer);
+  bannerHideTimer=setTimeout(hideBanner, 5000);
+}
+function hideBanner(){ const b=document.getElementById('notifBanner'); if(b) b.classList.remove('show'); }
+function bannerClick(){ hideBanner(); go('notifications'); }
+async function pollNotifs(){
+  if(!me || !TOKEN) return;
+  try{
+    const d=await api('/api/notifications');
+    const list=d.notifications||[];
+    if(seenNotifIds===null){
+      seenNotifIds=new Set(list.map(x=>x.id)); // 首次记录现有通知，不弹历史
+    }else{
+      const fresh=list.filter(x=>!seenNotifIds.has(x.id) && !x.isRead);
+      if(fresh.length){
+        seenNotifIds.add(fresh[0].id);
+        showBanner(fresh[0]); // 按 created DESC，fresh[0] 最新
+      }
+      list.forEach(x=>seenNotifIds.add(x.id));
+    }
+  }catch(e){}
+}
+function startNotifWatch(){
+  if(notifPollTimer) clearInterval(notifPollTimer);
+  notifPollTimer=setInterval(pollNotifs, 6000); // 每 6 秒查一次新消息
+  pollNotifs();
+}
+
+// 好友与关注
+async function renderFriends(){
+  try{
+    const [fd,fw]=await Promise.all([api('/api/friends'),api('/api/follows/shops')]);
+    const fl=document.getElementById('friendList');
+    if(fl) fl.innerHTML=fd.friends.length ? fd.friends.map(f=>`
+      <div class="chat-item" style="padding:10px;margin-bottom:8px">
+        <div class="chat-ava" style="width:36px;height:36px;font-size:18px">👤</div>
+        <div class="ct"><b>${esc(f.nickname)}</b><small>@${esc(f.username)}</small></div>
+        <button class="mini-btn" onclick="removeFriend('${f.id}')">删除</button>
+      </div>`).join('') : '<div class="hint">还没有好友</div>';
+    const fol=document.getElementById('followList');
+    if(fol) fol.innerHTML=state.shops.filter(s=>fw.shopIds.includes(s.id)).map(s=>`
+      <div class="chat-item" style="padding:10px;margin-bottom:8px">
+        <div class="chat-ava" style="width:36px;height:36px;font-size:18px">${s.emoji||'🍬'}</div>
+        <div class="ct"><b>${esc(s.name)}</b><small>已关注</small></div>
+        <button class="mini-btn" onclick="toggleFollow('${s.id}')">取消关注</button>
+      </div>`).join('') || '<div class="hint">还没关注店铺，去店铺详情关注吧</div>';
+  }catch(e){}
+}
+async function addFriend(){
+  const inp=document.getElementById('friendName'); const username=inp.value.trim();
+  if(!username){ toast('请输入对方账号'); return; }
+  try{ await api('/api/friends/add',{method:'POST',body:{username}}); inp.value=''; await renderFriends(); toast('添加成功'); }
+  catch(e){}
+}
+async function removeFriend(id){
+  if(!(await ask('确定删除这个好友？',{title:'删除好友',ok:'删除'}))) return;
+  try{ await api('/api/friends/remove',{method:'POST',body:{id}}); await renderFriends(); }catch(e){}
+}
+async function refreshFollowBtn(sid){
+  try{
+    const d=await api('/api/follows/shops');
+    const btn=document.getElementById('followBtn');
+    if(btn) btn.textContent=d.shopIds.includes(sid)?'★ 已关注':'☆ 关注店铺';
+  }catch(e){}
+}
+async function toggleFollow(sid){
+  try{
+    const d=await api('/api/follows/toggle',{method:'POST',body:{shopId:sid}});
+    await refreshFollowBtn(sid);
+    toast(d.followed?'已关注店铺':'已取消关注');
+    const v=document.getElementById('v-friends');
+    if(v && v.classList.contains('on')) await renderFriends();
+  }catch(e){}
 }
 
 /* ============ 平台总后台 ============ */
@@ -1058,7 +1903,7 @@ async function renderMaster(){
     </div>`;
 }
 async function masterDelShop(id){
-  if(!confirm('删除该商家及其商品、套餐？')) return;
+  if(!(await ask('删除该商家及其商品、套餐？',{title:'删除商家',ok:'删除'}))) return;
   try{ await api('/api/shops/'+id,{method:'DELETE'}); await bootstrap(); renderMaster(); toast('已删除商家'); }
   catch(e){}
 }
@@ -1109,12 +1954,12 @@ async function masterSaveBundle(){
   const price=parseFloat(document.getElementById('mb-price').value);
   const total=parseInt(document.getElementById('mb-total').value);
   const mins=parseInt(document.getElementById('mb-mins').value)||30;
-  if(!name||isNaN(price)||!total||total<1){ alert('请填套餐名称、价格、份数'); return; }
+  if(!name||isNaN(price)||!total||total<1){ toast('请填套餐名称、价格、份数'); return; }
   const items=[];
   document.querySelectorAll('[data-mbp]').forEach(inp=>{
     const q=parseInt(inp.value)||0; if(q>0) items.push({pid:inp.dataset.mbp,qty:q});
   });
-  if(!items.length){ alert('请至少选一个商品并填数量'); return; }
+  if(!items.length){ toast('请至少选一个商品并填数量'); return; }
   const desc=items.map(it=>{
     const p=sh.products.find(x=>x.id===it.pid); return p?p.name+'×'+it.qty:'';
   }).filter(Boolean).join(' + ');
@@ -1124,8 +1969,8 @@ async function masterSaveBundle(){
   }catch(e){}
 }
 async function masterReset(){
-  if(!confirm('确定清空全部商家、商品、套餐、订单？此操作不可恢复！')) return;
-  if(!confirm('再次确认：真的要重置整个平台吗？')) return;
+  if(!(await ask('确定清空全部商家、商品、套餐、订单？此操作不可恢复！',{title:'重置平台',ok:'继续'}))) return;
+  if(!(await ask('再次确认：真的要重置整个平台吗？',{title:'最后确认',ok:'确定重置'}))) return;
   try{
     await api('/api/admin/reset',{method:'DELETE'});
     await api('/api/cart/clear',{method:'POST'});
@@ -1134,105 +1979,120 @@ async function masterReset(){
 }
 
 /* ============ 仿真收银台 ============ */
-let chosen='wx', currentTotal=0, currentDesc='', currentShopIds=[];
+const PAY_INFO={
+  wx:{name:'微信支付',color:'#07C160',icon:'💬'},
+  ali:{name:'支付宝',color:'#1677FF',icon:'💙'}
+};
+let payGroups=[], payIdx=0;   // 按店铺拆开的付款队列
 function openModal(html){
   document.getElementById('modal').innerHTML=html;
   document.getElementById('mask').classList.add('show');
 }
+// 按店铺分组购物车，每家店独立选支付方式
 function openCheckout(){
   const list=cartEntries(); if(!list.length) return;
-  currentTotal=cartTotal();
-  currentDesc=list.map(e=>e.name+'×'+e.q).join('，');
-  currentShopIds=[...new Set(list.map(e=>e.shopId))];
-  chosen='wx';
+  const map={};
+  list.forEach(e=>{ (map[e.shopId]=map[e.shopId]||{shopId:e.shopId,shopName:e.shopName||'店铺',items:[],total:0}).items.push(e); });
+  payGroups=Object.values(map).map(g=>{
+    g.total=g.items.reduce((a,e)=>a+e.price*e.q,0);
+    const sh=getShop(g.shopId);
+    // 开启「仅到校付款」的店：无视收款码，只给到校付款
+    g.schoolOnly=!!(sh&&sh.schoolOnly);
+    g.qrTypes=g.schoolOnly?[]:((sh&&sh.qrTypes)||[]);
+    // 默认选中：有微信码选微信，否则有支付宝码选支付宝，否则到校付款
+    g.chosen=g.qrTypes.includes('wx')?'wx':g.qrTypes.includes('ali')?'ali':'school';
+    return g;
+  });
+  renderCashier();
+}
+function renderCashier(){
+  const grand=payGroups.reduce((a,g)=>a+g.total,0);
   openModal(`
     <div class="cashier">
       <div class="cashier-head"><div class="shop">校园零食铺 · 收银台</div>
-        <div class="amt">${money(currentTotal)}</div>
-        <div style="font-size:11px;opacity:.5">${esc(currentDesc)}</div></div>
-      <div class="pay-list">
-        <div class="pay-opt sel" id="p-wx" onclick="pick('wx')"><span class="ico ico-wx">💬</span>
-          <span class="txt"><b>微信支付</b><small>推荐使用微信快捷支付</small></span><span class="radio"></span></div>
-        <div class="pay-opt" id="p-ali" onclick="pick('ali')"><span class="ico ico-ali">💙</span>
-          <span class="txt"><b>支付宝</b><small>使用支付宝账户付款</small></span><span class="radio"></span></div>
-        <div class="pay-opt" id="p-card" onclick="pick('card')"><span class="ico ico-card">💳</span>
-          <span class="txt"><b>银行卡支付</b><small>储蓄卡 / 信用卡</small></span><span class="radio"></span></div>
-        <div class="pay-opt" id="p-school" onclick="pick('school')"><span class="ico ico-school">🏫</span>
-          <span class="txt"><b>到学校付款</b><small>货到付款，送到学校再给钱</small></span><span class="radio"></span></div>
-      </div>
-      <button class="pay-now" onclick="toPay()">${money(currentTotal)} &nbsp;确认支付</button>
-      <div class="disclaimer">演示收银台 · 不会产生真实扣款</div>
+        <div class="amt">${money(grand)}</div>
+        <div style="font-size:11px;opacity:.5">共 ${payGroups.length} 家店 · 按店分别付款</div></div>
+      ${payGroups.map((g,i)=>`
+        <div class="pay-group">
+          <div class="pg-top"><b>🏪 ${esc(g.shopName)}</b><span style="color:var(--red);font-weight:800">${money(g.total)}</span></div>
+          <div class="pg-items">${esc(g.items.map(e=>e.name+'×'+e.q).join('，'))}</div>
+          <div class="pg-opts">
+            ${g.qrTypes.includes('wx')?`<button class="pg-opt ${g.chosen==='wx'?'sel':''}" onclick="pickPay(${i},'wx')">💬 微信支付</button>`:''}
+            ${g.qrTypes.includes('ali')?`<button class="pg-opt ${g.chosen==='ali'?'sel':''}" onclick="pickPay(${i},'ali')">💙 支付宝</button>`:''}
+            <button class="pg-opt ${g.chosen==='school'?'sel':''}" onclick="pickPay(${i},'school')">🏫 到校付款</button>
+          </div>
+          ${g.schoolOnly?'<div class="pg-hint">该店设置为仅到校付款</div>':(!g.qrTypes.length?'<div class="pg-hint">该店未上传收款码，仅可到校付款</div>':'')}
+        </div>`).join('')}
+      <button class="pay-now" onclick="startPay()">${money(grand)} &nbsp;确认下单</button>
+      <div class="disclaimer">微信/支付宝为该店店主自传收款码，扫码付款后请点「我已完成付款」；本店没传码就不会出现该选项。</div>
     </div>`);
 }
-function pick(m){
-  chosen=m;
-  ['wx','ali','card','school'].forEach(k=>{
-    const el=document.getElementById('p-'+k); if(el) el.className='pay-opt'+(m===k?' sel':'');
-  });
-  document.querySelector('.pay-now').textContent=(m==='school'?'立即下单 · ':'确认支付 · ')+money(currentTotal);
-}
-const PAY_INFO={wx:{name:'微信支付',color:'#07C160',icon:'💬'},ali:{name:'支付宝',color:'#1677FF',icon:'💙'},card:{name:'银行卡支付',color:'#F5A623',icon:'💳'}};
-function toPay(){
-  if(chosen==='school'){ commitOrder('school'); showResult(false,currentDesc,currentTotal); return; }
-  const info=PAY_INFO[chosen];
+function pickPay(i,m){ payGroups[i].chosen=m; renderCashier(); }
+// 逐店处理付款
+function startPay(){ payIdx=0; processPayGroup(); }
+function processPayGroup(){
+  // 跳过已处理的到校付款店，找到下一个需要扫码的店；没有则全部完成
+  while(payIdx<payGroups.length && payGroups[payIdx].chosen==='school'){
+    const g=payGroups[payIdx];
+    submitOrder(g,'school'); payIdx++;
+  }
+  if(payIdx>=payGroups.length){ finishPay(); return; }
+  const g=payGroups[payIdx], info=PAY_INFO[g.chosen];
   openModal(`
-    <div class="paypage">
-      <div class="pp-head" style="color:${info.color}">${info.icon} ${info.name} · 确认付款</div>
-      <div class="pp-amt">${money(currentTotal)}</div>
-      <div class="pp-to">收款方：校园零食铺</div>
-      <div class="pwdbots" id="pwdbots">${'<i></i>'.repeat(6)}</div>
-      <div style="font-size:12px;opacity:.6">请输入 6 位支付密码（演示：点数字键即可）</div>
-      <div class="keypad">
-        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="press(${n})">${n}</button>`).join('')}
-        <button onclick="press('c')">清除</button><button onclick="press(0)">0</button>
-        <button onclick="press('x')">⌫</button>
-      </div>
-      <button class="pay-now" style="margin-top:14px;background:${info.color}" onclick="confirmPay()">确认付款 ${money(currentTotal)}</button>
-      <div class="back-link" onclick="openCheckout()">〈 返回选择支付方式</div>
+    <div class="qrpay">
+      <div class="qr-head" style="color:${info.color}">${info.icon} ${info.name} · 扫码付款</div>
+      <div class="qr-amt">${money(g.total)}</div>
+      <div class="qr-to">收款方：${esc(g.shopName)} · 第 ${payIdx+1}/${payGroups.length} 家</div>
+      <img class="qr-img" src="/api/qr/${g.shopId}/${g.chosen}" alt="${info.name}收款码" onclick="window.open(this.src,'_blank')">
+      <div class="qr-tip">请用${info.name}扫一扫上方二维码付款给「${esc(g.shopName)}」<br>点图片可放大查看</div>
+      <button class="pay-now" style="margin-top:12px;background:${info.color}" onclick="paidDone()">我已完成付款${payIdx+1<payGroups.length?'，下一家':''}</button>
+      <div class="back-link" onclick="renderCashier()">〈 返回选择支付方式</div>
+      <div class="disclaimer">自觉付款模式 · 本站不自动校验到账，付完请点上方按钮</div>
     </div>`);
-  pwd='';
 }
-let pwd='';
-function press(k){
-  if(k==='c') pwd=''; else if(k==='x') pwd=pwd.slice(0,-1);
-  else if(pwd.length<6) pwd+=String(k);
-  document.querySelectorAll('#pwdbots i').forEach((b,i)=>{
-    b.className=i<pwd.length?'on':''; b.textContent=i<pwd.length?'•':'';
-  });
+async function paidDone(){
+  const g=payGroups[payIdx];
+  submitOrder(g,'paid');
+  payIdx++; processPayGroup();
 }
-async function commitOrder(type){
+function submitOrder(g,type){
   const time=new Date().toLocaleString('zh-CN',{hour12:false});
-  try{
-    await api('/api/orders',{method:'POST',body:{items:currentDesc,total:currentTotal,shopIds:currentShopIds,time,type}});
-    state.orders.push({items:currentDesc,total:currentTotal,shopIds:currentShopIds,time,type,buyerId:me.id});
-    await api('/api/cart/clear',{method:'POST'});
-    state.cart={}; refreshCartBadge(); renderCart();
-  }catch(e){}
+  state.orders.push({items:g.items.map(e=>e.name+'×'+e.q).join('，'),total:g.total,shopIds:[g.shopId],time,type,buyerId:me.id});
+  api('/api/orders',{method:'POST',body:{items:g.items.map(e=>e.name+'×'+e.q).join('，'),total:g.total,shopIds:[g.shopId],time,type}}).catch(()=>{});
 }
-function confirmPay(){
-  if(pwd.length<6){ toast('请输入 6 位支付密码'); return; }
-  openModal(`<div class="checking"><div class="spinner"></div>
-    <h3 style="font-size:17px">正在查询支付结果…</h3>
-    <div class="sub" style="margin-top:6px">自动核对支付状态，请稍候</div></div>`);
-  setTimeout(()=>{
-    commitOrder('paid'); showResult(true,currentDesc,currentTotal);
-  },1600);
-}
-function showResult(paid,desc,total){
-  const mname=paid?(PAY_INFO[chosen]?PAY_INFO[chosen].name:'在线支付'):'到学校付款';
+async function finishPay(){
+  try{ await api('/api/cart/clear',{method:'POST'}); }catch(e){}
+  state.cart={}; refreshCartBadge(); renderCart();
   openModal(`
-    <div class="success"><div class="tick">${paid?'✅':'🏫'}</div>
-      <h3>${paid?'支付成功！':'下单成功！'}</h3>
-      <div class="sub">${paid?'支付结果已自动确认':'已选择到学校付款，送到后再给钱'}</div>
+    <div class="success"><div class="tick">✅</div>
+      <h3>下单成功！</h3>
+      <div class="sub">共 ${payGroups.length} 笔订单，已按店铺拆开</div>
       <div class="fake-shell" style="text-align:left;margin-top:14px">
-        <div>商品：${esc(desc)}</div>
-        <div style="margin-top:6px">金额：<b style="color:var(--red)">${money(total)}</b></div>
-        <div style="margin-top:6px">${paid?'支付方式：'+mname:'付款方式：到学校付款'}</div>
+        ${payGroups.map(g=>`<div style="margin-bottom:6px">${esc(g.shopName)}：${money(g.total)} · ${g.chosen==='school'?'到校付款':(PAY_INFO[g.chosen]?PAY_INFO[g.chosen].name:'在线支付')}</div>`).join('')}
       </div>
       <button class="pay-now" style="background:var(--ink);color:var(--yellow)" onclick="closeModal()">好的</button>
     </div>`);
 }
 function closeModal(){ document.getElementById('mask').classList.remove('show'); }
+/* 页面内确认框：替代原生 confirm（预览面板会拦截原生弹窗） */
+function ask(msg, opts={}){
+  return new Promise(resolve=>{
+    const title=opts.title||'请确认', okText=opts.ok||'确定', danger=opts.danger!==false;
+    openModal(`
+      <div class="askbox">
+        <div class="ask-icon">${danger?'⚠️':'❓'}</div>
+        <h3>${esc(title)}</h3>
+        <div class="ask-msg">${esc(msg)}</div>
+        <div class="ask-btns">
+          <button class="ask-no" id="askNo">取消</button>
+          <button class="ask-yes ${danger?'danger':''}" id="askYes">${esc(okText)}</button>
+        </div>
+      </div>`);
+    const done=v=>{ closeModal(); resolve(v); };
+    document.getElementById('askNo').onclick=()=>done(false);
+    document.getElementById('askYes').onclick=()=>done(true);
+  });
+}
 function toast(msg){
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),1500);
@@ -1248,8 +2108,37 @@ async function initApp(){
     TOKEN=''; me=null; localStorage.removeItem('snack_token'); showAuth();
   }
   renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+  document.body.classList.add('tb-home'); tbCat('feed'); // 淘宝风格首页
+  refreshUnread(); // 刷新未读消息红点
+  startNotifWatch(); // 启动新消息横幅轮询
 }
 (async function init(){
+  // 设备免登：URL 带 ?dk= 时保存密钥到本机并清除地址栏参数
+  try{
+    const u=new URL(location.href);
+    const dk=u.searchParams.get('dk');
+    if(dk){ localStorage.setItem('snack_device_key',dk); u.searchParams.delete('dk'); history.replaceState({},'',u.pathname+u.hash); }
+  }catch(e){}
+  // 已绑定设备：自动登录，跳过邀请码和密码
+  const dk=localStorage.getItem('snack_device_key');
+  if(dk){
+    try{
+      const r=await fetch('/api/device/login',{method:'POST',credentials:'include',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({key:dk})});
+      const d=await r.json();
+      if(d.ok){
+        TOKEN=d.token; localStorage.setItem('snack_token',TOKEN); me=d.user;
+        document.getElementById('inviteMask').classList.remove('show');
+        await bootstrap(); hideAuth();
+        renderShops(); renderBundles(); refreshCartBadge(); renderCart();
+        document.body.classList.add('tb-home'); tbCat('feed'); // 淘宝风格首页
+        refreshUnread();
+        startNotifWatch(); // 设备免登后也启动新消息横幅
+        return;
+      }
+      localStorage.removeItem('snack_device_key'); // 密钥失效则清理
+    }catch(e){}
+  }
   try{
     const d=await fetch('/api/invite/status',{credentials:'include'}).then(r=>r.json());
     if(d.invited){ document.getElementById('inviteMask').classList.remove('show'); initApp(); }
