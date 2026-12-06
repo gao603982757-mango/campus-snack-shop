@@ -1884,12 +1884,17 @@ function renderAdmin(){
       <h3>⑥ 本店订单</h3>
       ${myOrders.length?myOrders.slice().reverse().map(o=>{
         const st=o.status||'pending';
-        const next={pending:'preparing',preparing:'ready',ready:'completed'}[st];
+        const pickup=o.fulfillment==='pickup';
+        const next={pending:'preparing',preparing:'ready',ready:pickup?null:'completed'}[st];
         return `<div class="order">
           <div>${esc(o.items)}<br><small>${esc(o.time)} · ${money(o.total)} · ${o.type==='school'?'到校付款':'已支付'}</small>
             <div style="margin-top:5px">${statusPill(st)}</div></div>
           <div class="order-act">
             ${next?`<button class="mini-btn" onclick="setOrderStatus('${o.id}','${next}')">改为${ORDER_LABEL[next]}</button>`:''}
+            ${pickup&&st==='ready'?`<form onsubmit="event.preventDefault();redeemPickup(this)" data-order-id="${esc(o.id)}">
+              <input name="pickupCode" aria-label="8 位数字取件码" placeholder="8 位取件码" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required>
+              <button class="mini-btn" type="submit">核销自取</button>
+            </form>`:''}
             ${['pending','preparing','ready'].includes(st)?`<button class="mini-btn" onclick="setOrderStatus('${o.id}','canceled')">取消</button>`:''}
             <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
           </div></div>`;
@@ -2059,6 +2064,21 @@ async function delBundle(id){
 function exitAdmin(){ state.adminShop=null; renderAdminEntry(); }
 
 /* ============ 订单状态 & 优惠券表单 ============ */
+async function redeemPickup(form){
+  const code=form.elements.pickupCode.value.trim();
+  if(!isPickupCode(code)){ toast('请输入 8 位数字取件码'); return; }
+  const button=form.querySelector('button');
+  button.disabled=true;
+  try{
+    await api('/api/orders/'+encodeURIComponent(form.dataset.orderId)+'/pickup',{
+      method:'POST',body:{shopId:state.adminShop,pickupCode:code}
+    });
+    form.reset();
+    toast('核销成功，订单已完成');
+    await bootstrap();
+    if(state.adminShop) renderAdmin();
+  }catch(e){}finally{ button.disabled=false; }
+}
 async function setOrderStatus(id,status){
   const label=ORDER_LABEL[status]||status;
   if(!(await ask('确认把订单改为「'+label+'」？'+(status==='canceled'?'取消后会恢复商品库存。':''),{title:'更新订单状态',ok:'确认'}))) return;
@@ -2137,6 +2157,14 @@ async function delCoupon(id,mode){
 /* ============ 订单 ============ */
 const ORDER_LABEL={pending:'待接单',preparing:'备货中',ready:'待取货',completed:'已完成',canceled:'已取消'};
 function statusPill(s){ return `<span class="status-pill ${s||'pending'}">${ORDER_LABEL[s||'pending']||'待接单'}</span>`; }
+function isPickupCode(code){ return typeof code==='string' && /^[0-9]{8}$/.test(code); }
+function pickupDetails(order){
+  if(order.fulfillment!=='pickup') return '';
+  const location=(order.shopIds||[]).map(id=>getShop(id)?.location).filter(Boolean).join('、');
+  const active=!['completed','canceled'].includes(order.status);
+  return `<div style="margin-top:6px">到店自取${location?' · '+esc(location):''}
+    ${active?(isPickupCode(order.pickupCode)?`<br>取件码 <strong>${order.pickupCode}</strong><br><small>请在待取货时向店主出示</small>`:'<br><small>暂未获取取件码，请稍后查看订单</small>'):''}</div>`;
+}
 function renderOrders(){
   const box=document.getElementById('orderList');
   const mine=state.orders.filter(o=>!o.buyerId||o.buyerId===me?.id);
@@ -2146,7 +2174,7 @@ function renderOrders(){
     const canCancel=['pending','preparing','ready'].includes(st);
     const canReview=st==='completed' && (o.lines||[]).length;
     return `<div class="order"><div><b>${esc(o.items)}</b><br><small>${esc(o.time)} · ${money(o.total)} · ${o.type==='school'?'到校付款':'已支付'}</small>
-      <div style="margin-top:6px">${statusPill(st)} ${o.couponName?`<span style="font-size:11px;color:#FF5000">🎟️ ${esc(o.couponName)}</span>`:''}</div></div>
+      <div style="margin-top:6px">${statusPill(st)} ${o.couponName?`<span style="font-size:11px;color:#FF5000">🎟️ ${esc(o.couponName)}</span>`:''}</div>${o.buyerId===me?.id?pickupDetails(o):''}</div>
       <div class="order-act">
         ${canReview?`<button class="mini-btn" onclick="openOrderReview('${o.id}')">✍ 评价商品</button>`:''}
         ${canCancel?`<button class="mini-btn" onclick="cancelOrder('${o.id}')">取消订单</button>`:''}
@@ -3062,7 +3090,7 @@ function renderCashier(){
     <div class="cashier">
       <div class="cashier-head"><div class="shop">校园零食铺 · 收银台</div>
         <div class="amt">${money(grand)}</div>
-        <div style="font-size:11px;opacity:.5">共 ${payGroups.length} 家店 · 按店分别付款</div></div>
+        <div style="font-size:11px;opacity:.5">到店自取 · 共 ${payGroups.length} 家店 · 按店分别付款</div></div>
       ${payGroups.map((g,i)=>`
         <div class="pay-group">
           <div class="pg-top"><b>🏪 ${esc(g.shopName)}</b><span style="color:var(--red);font-weight:800">${money(g.total)}</span></div>
@@ -3122,8 +3150,10 @@ async function submitOrder(g,type){
   // 服务端才是优惠计算与库存状态的准绳；成功后才写本地状态，不产生虚假成功提示
   const d=await api('/api/orders',{method:'POST',body:{items,total:g.total,
     rawTotal:g.rawTotal||g.total,shopIds:[g.shopId],time,type,
-    couponId:g.couponId||undefined,lines}});
-  state.orders.push({...d,items,total:d.total??g.total,shopIds:[g.shopId],time,type,buyerId:me.id,lines});
+    couponId:g.couponId||undefined,fulfillment:'pickup',lines}});
+  const order=d.order||d;
+  g.pickupCode=order.pickupCode;
+  state.orders.push({...order,fulfillment:'pickup',items,total:order.total??g.total,shopIds:[g.shopId],time,type,buyerId:me.id,lines});
   if(g.couponId==='legacy') delete state.coupons[COUPON_SHOP];
   if(g.couponId && g.couponId!=='legacy') state.userCoupons=state.userCoupons.filter(c=>c.id!==g.couponId);
   return d;
@@ -3136,7 +3166,8 @@ async function finishPay(){
       <h3>下单成功！</h3>
       <div class="sub">共 ${payGroups.length} 笔订单，已按店铺拆开</div>
       <div class="fake-shell" style="text-align:left;margin-top:14px">
-        ${payGroups.map(g=>`<div style="margin-bottom:6px">${esc(g.shopName)}：${money(g.total)} · ${g.chosen==='school'?'到校付款':(PAY_INFO[g.chosen]?PAY_INFO[g.chosen].name:'在线支付')}</div>`).join('')}
+        ${payGroups.map(g=>`<div style="margin-bottom:6px">${esc(g.shopName)}：${money(g.total)} · ${g.chosen==='school'?'到校付款':(PAY_INFO[g.chosen]?PAY_INFO[g.chosen].name:'在线支付')}
+          <br>到店自取 · ${isPickupCode(g.pickupCode)?`取件码 <strong>${g.pickupCode}</strong>`:'暂未获取取件码，请稍后查看「我的订单」'}</div>`).join('')}
       </div>
       <button class="pay-now" style="background:var(--solid);color:var(--yellow)" onclick="closeModal()">好的</button>
     </div>`);
