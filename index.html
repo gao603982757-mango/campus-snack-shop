@@ -3164,14 +3164,14 @@ function ask(msg, opts={}){
 /* 管理密码输入弹窗：返回通过的密码，取消返回 null。sid 为空时只校验不指定店铺 */
 function askPass(sid,title,sub){
   return new Promise(resolve=>{
-    const defPass=(sid==='s_c37b424a84d8')?'0514':'0000';
+    const isOwn=sid==='s_c37b424a84d8';
     openModal(`<div class="askbox">
       <div class="ask-icon">🔐</div>
       <h3>${esc(title||'管理密码验证')}</h3>
       <div class="ask-msg">${esc(sub||'请输入本店管理密码')}</div>
       <input id="askPassInput" type="password" placeholder="输入管理密码" autocomplete="off"
         style="width:100%;margin:12px 0 4px;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px">
-      <div style="opacity:.6;font-size:12px;margin:0 0 6px;text-align:left">默认密码：<b>${defPass}</b>${sid==='s_c37b424a84d8'?'（本店）':'（未修改过则用它）'}</div>
+      ${isOwn?'<div style="opacity:.6;font-size:12px;margin:0 0 6px;text-align:left">本店密码请向店主确认</div>':'<div style="opacity:.6;font-size:12px;margin:0 0 6px;text-align:left">默认密码：<b>0000</b>（未修改过则用它）</div>'}
       <div id="askPassErr" style="color:var(--red);font-size:12px;min-height:16px;text-align:left"></div>
       <div class="ask-btns">
         <button class="ask-no" id="askPassNo">取消</button>
