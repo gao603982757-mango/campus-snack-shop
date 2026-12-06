@@ -536,6 +536,48 @@
   .mt-good .gpr{color:#E63946;font-weight:900;font-size:14px;}
   .mt-good .gpr small{font-size:10px;}
   .mt-empty{text-align:center;color:#999;padding:60px 20px;background:#fff;border-radius:12px;}
+  /* ===== 增量功能：商品详情 / 状态 / 公告 / 优惠券 ===== */
+  .tb-card .tb-acts{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+  .tb-card .tb-acts button{flex:1;min-width:56px;background:#FFF3E9;color:#FF5000;border:1px solid #FFD6BC;
+    border-radius:7px;padding:5px 4px;font-size:10px;font-weight:700;}
+  .status-pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;
+    background:#FFF3E9;color:#FF5000;}
+  .status-pill.pending{background:#FFF3E9;color:#FF5000;}
+  .status-pill.preparing{background:#E9F2FF;color:#2A73D0;}
+  .status-pill.ready{background:#FFF7D6;color:#B8860B;}
+  .status-pill.completed{background:#E8F8EF;color:#1E9E5A;}
+  .status-pill.canceled{background:#F0F0F0;color:#999;}
+  .order-act{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
+  .pd-head{display:flex;gap:12px;align-items:center;text-align:left;}
+  .pd-emoji{width:74px;height:74px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:42px;background:linear-gradient(135deg,#FFF3C4,#FFE07A);flex:none;}
+  .pd-name{font-size:17px;font-weight:900;line-height:1.35;}
+  .pd-price{color:var(--red);font-size:23px;font-weight:900;margin-top:4px;}
+  .pd-stock{font-size:12px;margin-top:4px;opacity:.75;}
+  .pd-stock.out{color:var(--red);font-weight:800;opacity:1;}
+  .pd-qty{display:flex;align-items:center;gap:10px;margin:14px 0;text-align:left;}
+  .pd-qty button{width:34px;height:34px;border-radius:9px;border:1px solid #ddd;background:var(--card);color:var(--ink);font-size:18px;}
+  .pd-qty b{min-width:26px;text-align:center;font-size:16px;}
+  .pd-avg{font-size:13px;color:#B8860B;font-weight:800;margin:4px 0;text-align:left;}
+  .pd-review{text-align:left;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:12px;}
+  .pd-review b{font-size:12px;}
+  .pd-review .stars{color:#FFB400;letter-spacing:1px;}
+  .ann-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .ann-filters button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:12px;}
+  .ann-filters button.on{background:#FF5000;color:#fff;border-color:#FF5000;}
+  .ann-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px;cursor:pointer;}
+  .ann-item b{font-size:14px;}
+  .ann-item p{margin:5px 0 0;font-size:12px;opacity:.72;line-height:1.5;}
+  .ann-item small{opacity:.5;}
+  .cp-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;
+    display:flex;align-items:center;gap:12px;}
+  .cp-card .cpv{min-width:72px;text-align:center;color:var(--red);font-weight:900;}
+  .cp-card .cpv b{font-size:22px;display:block;line-height:1.1;}
+  .cp-card .cpv small{font-size:10px;}
+  .cp-card .cpinfo{flex:1;min-width:0;}
+  .cp-card .cpinfo b{font-size:13px;}
+  .cp-card .cpinfo div{font-size:11px;opacity:.6;margin-top:3px;}
   @media(max-width:600px){
     .tb-grid{gap:8px;}
     .tb-card .tb-img{height:130px;font-size:60px;}
@@ -922,6 +964,7 @@
       <div class="profile-card" onclick="go('orders')"><div class="pi">📋</div><b>我的订单</b></div>
       <div class="profile-card" onclick="go('favorites')"><div class="pi">⭐</div><b>我的收藏</b></div>
       <div class="profile-card" onclick="go('coupons')"><div class="pi">🎟️</div><b>我的优惠券</b></div>
+      <div class="profile-card" onclick="go('announcements')"><div class="pi">📢</div><b>公告中心</b></div>
       <div class="profile-card" onclick="go('notifications')"><div class="pi">🔔</div><b>系统消息</b></div>
       <div class="profile-card" onclick="go('friends')"><div class="pi">👥</div><b>好友与关注</b></div>
       <div class="profile-card" onclick="go('feed')"><div class="pi">🌈</div><b>我的动态</b></div>
@@ -965,7 +1008,26 @@
   <section class="view" id="v-coupons">
     <button class="back" onclick="go('profile')">← 返回我的</button>
     <h2>🎟️ 我的优惠券</h2>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="mini-btn" onclick="go('couponCenter')">🏬 去领券中心</button>
+      <button class="mini-btn" onclick="renderCoupons()">🔄 刷新</button>
+    </div>
     <div id="couponList"></div>
+  </section>
+
+  <!-- 领券中心 -->
+  <section class="view" id="v-couponCenter">
+    <button class="back" onclick="go('coupons')">← 返回我的优惠券</button>
+    <h2>🎁 领券中心</h2>
+    <div id="couponCenterList"></div>
+  </section>
+
+  <!-- 校园公告中心 -->
+  <section class="view" id="v-announcements">
+    <button class="back" onclick="go('home')">← 返回首页</button>
+    <h2>📢 校园公告中心</h2>
+    <div class="ann-filters" id="annFilters"></div>
+    <div id="announcementList"></div>
   </section>
 
   <!-- 投诉与举报 -->
@@ -1043,9 +1105,15 @@ const FAKE_NAMES=['小明','阿花','班长','同桌','学委','小胖','大壮'
 const API_BASE='';
 let TOKEN = localStorage.getItem('snack_token') || '';
 let me = null;           // 当前用户 {id,username,nickname,isAdmin}
-let state = {shops:[], bundles:[], orders:[], members:{}, cart:{}, codes:{}, adminShop:null, coupons:{}};
+let state = {shops:[], bundles:[], orders:[], members:{}, cart:{}, codes:{}, adminShop:null, coupons:{}, userCoupons:[], favSet:new Set()};
 const COUPON_SHOP='s_c37b424a84d8'; // 高辣条主店：¥1 券仅限此店、满 10 元可用
 function myCoupon(){ const c=state.coupons&&state.coupons[COUPON_SHOP]; return c&&c.claimed&&!c.used?c:null; }
+function clientCouponDiscount(c,raw){
+  const n=Number(raw)||0;
+  if(c.type==='amount') return +Math.min(Number(c.value)||0,n).toFixed(2);
+  if(c.type==='discount') return +(n*(1-(Number(c.value)||0))).toFixed(2);
+  return 0;
+}
 
 async function api(path, opts={}){
   try{
@@ -1128,7 +1196,7 @@ async function doReg(){
 async function logout(){
   try{ await api('/api/logout',{method:'POST'}); }catch(e){}
   TOKEN=''; me=null; localStorage.removeItem('snack_token');
-  state={shops:[],bundles:[],orders:[],members:{},cart:{},codes:{},adminShop:null,coupons:{}};
+  state={shops:[],bundles:[],orders:[],members:{},cart:{},codes:{},adminShop:null,coupons:{},userCoupons:[],favSet:new Set()};
   showAuth();
 }
 function renderUserbar(){
@@ -1142,6 +1210,7 @@ async function bootstrap(){
   me=d.user;
   state.shops=d.shops; state.bundles=d.bundles; state.orders=d.orders;
   state.members=d.members||{}; state.codes={}; state.coupons=d.coupons||{};
+  state.userCoupons=d.userCoupons||[];
   d.shops.forEach(s=>{ state.codes[s.id]='****'; }); // 管理码由店主自设，云端不暴露明文
   renderUserbar(); renderShops(); renderBundles(); refreshCartBadge(); renderCart();
   updateCouponBtns();
@@ -1155,8 +1224,41 @@ async function loadAnnouncements(){
     const list=d.announcements||[];
     if(!list.length){ bar.innerHTML=''; return; }
     bar.innerHTML=`<div style="background:var(--card);border:1px solid var(--yellow-soft);border-radius:10px;margin:8px 10px 0;padding:8px 12px;font-size:12px">
-      ${list.slice(0,3).map(a=>`<div style="padding:3px 0">${a.is_top?'📌':'•'} <b>${esc(a.title)}</b> <span style="opacity:.6">${esc(String(a.text).slice(0,50))}</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+        <b>📢 ${esc(list[0].category||'平台通知')}</b>
+        <button class="mini-btn" style="font-size:10px;padding:2px 7px" onclick="go('announcements')">查看全部 →</button>
+      </div>
+      ${list.slice(0,3).map(a=>`<div style="padding:3px 0;cursor:pointer" onclick="openAnnouncement('${a.id}')">${a.is_top?'📌':'•'} <b>${esc(a.title)}</b> <span style="opacity:.6">${esc(String(a.text).slice(0,50))}</span></div>`).join('')}
     </div>`;
+  }catch(e){}
+}
+let annCategory='';
+async function renderAnnouncements(){
+  const box=document.getElementById('announcementList'); if(!box) return;
+  let data={announcements:[],categories:['平台通知','活动公告','店铺上新','优惠信息']};
+  try{ data=await api('/api/announcements'+(annCategory?'?category='+encodeURIComponent(annCategory):'')); }catch(e){}
+  const cats=['',...(data.categories||[])];
+  const f=document.getElementById('annFilters');
+  if(f) f.innerHTML=cats.map(c=>`<button class="${annCategory===c?'on':''}" onclick="annCategory='${esc(c)}';renderAnnouncements()">${c||'全部'}</button>`).join('');
+  const list=data.announcements||[];
+  box.innerHTML=list.length?list.map(a=>`<div class="ann-item" onclick="openAnnouncement('${a.id}')">
+    <div style="display:flex;justify-content:space-between;gap:8px">
+      <b>${a.is_top?'📌 ':''}${esc(a.title)}</b><small>${esc(a.category||'平台通知')}</small></div>
+    <p>${esc(String(a.text).slice(0,90))}</p>
+    <small>${new Date(a.created*1000).toLocaleString('zh-CN')}${a.updated?' · 编辑于 '+new Date(a.updated*1000).toLocaleDateString():''}</small>
+  </div>`).join(''):'<div class="empty">这个分类还没有公告</div>';
+}
+async function openAnnouncement(id){
+  try{
+    const d=await api('/api/announcements');
+    const a=(d.announcements||[]).find(x=>x.id===id);
+    if(!a){ toast('公告不存在'); return; }
+    openModal(`<div style="text-align:left">
+      <h3 style="text-align:center">${a.is_top?'📌 ':''}${esc(a.title)}</h3>
+      <div style="text-align:center;font-size:11px;opacity:.6;margin-bottom:12px">${esc(a.category||'平台通知')} · ${new Date(a.created*1000).toLocaleString('zh-CN')}</div>
+      <div style="white-space:pre-wrap;line-height:1.7;font-size:14px">${esc(a.text)}</div>
+      <div class="back-link" onclick="closeModal()">关闭</div>
+    </div>`);
   }catch(e){}
 }
 async function loadFavSet(){
@@ -1180,7 +1282,7 @@ const origPrice = b => b.items.reduce((s,it)=>{
 /* ============ 视图 ============ */
 let curShop=null;
 function go(v){
-  if(!me && ['join','admin','master','cart','orders','chat','feed','profile','notifications','friends','favorites','coupons','complaints','settings'].includes(v)){ showAuth(); return; }
+  if(!me && ['join','admin','master','cart','orders','chat','feed','profile','notifications','friends','favorites','coupons','couponCenter','announcements','complaints','settings'].includes(v)){ showAuth(); return; }
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
   document.getElementById('v-'+v).classList.add('on');
   // 淘宝风格：仅首页橙色主题 + 悬浮横幅
@@ -1191,7 +1293,7 @@ function go(v){
   document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('on'));
   const tabMap={home:'home',chat:'chat',feed:'feed',profile:'profile',
     notifications:'chat',friends:'chat',orders:'profile',cart:'home',
-    favorites:'profile',coupons:'profile',complaints:'profile',settings:'profile'};
+    favorites:'profile',coupons:'profile',couponCenter:'profile',announcements:'home',complaints:'profile',settings:'profile'};
   const tab=document.getElementById('tab-'+(tabMap[v]||v));
   if(tab) tab.classList.add('on');
   if(v==='home'){ tbCat('feed'); }
@@ -1208,6 +1310,8 @@ function go(v){
   if(v==='friends') renderFriends();
   if(v==='favorites') renderFavorites();
   if(v==='coupons') renderCoupons();
+  if(v==='couponCenter') renderCouponCenter();
+  if(v==='announcements') renderAnnouncements();
   if(v==='complaints') renderMyComplaints();
   if(v==='settings') renderSettings();
   window.scrollTo(0,0);
@@ -1330,8 +1434,12 @@ function renderTbGrid(){
         <div class="tb-price"><small>¥</small>${Number(price).toFixed(2)}${vip?' <span style="font-size:10px;color:#7B2FF7">会员价</span>':''}</div>
         ${showBar?`<div class="tb-sold">已售 ${sold} 件</div>
         <div class="tb-bar"><i style="width:${pct}%"></i></div>`:''}
-        ${realStock!=null?`<div class="tb-stock">${soldOut?'已抢光':'仅剩 '+realStock+' 份'}</div>`:''}
-        <button class="tb-buy" onclick="add('${sid}','${p.id}')" ${soldOut?'disabled':''}>${soldOut?'已抢光':'⚡ 立即抢购'}</button>
+        ${realStock!=null?`<div class="tb-stock">${soldOut?'缺货 · 已抢光':'仅剩 '+realStock+' 份'}</div>`:''}
+        <button class="tb-buy" onclick="add('${sid}','${p.id}')" ${soldOut?'disabled':''}>${soldOut?'缺货':'⚡ 立即抢购'}</button>
+        <div class="tb-acts">
+          <button onclick="openProduct('${sid}','${p.id}')">📄 详情/评价</button>
+          <button onclick="toggleFav('${sid}','${p.id}')">${(state.favSet&&state.favSet.has(sid+'|'+p.id))?'★ 已收藏':'☆ 收藏'}</button>
+        </div>
       </div>
     </div>`;
   }).join('');
@@ -1407,17 +1515,27 @@ function renderMtShops(){
   }).join('');
 }
 function closeTbNotice(){ document.getElementById('tbFixedNotice')?.classList.add('hidden'); }
-// 领取 ¥1 优惠券：仅限高辣条主店，满 10 元可用，每人限领 1 张
-async function claimCoupon(){
+// 领券：不传 id 时仍走原有 ¥1 券；传 id 时领取满减/折扣券
+async function claimCoupon(couponId){
   if(!me){ showAuth(); return; }
-  const c=myCoupon();
-  if(c){ toast('你已领取，满 10 元在高辣条自动减 ¥1'); return; }
+  if(!couponId || couponId==='legacy'){
+    const c=myCoupon();
+    if(c){ toast('你已领取，满 10 元在高辣条自动减 ¥1'); return; }
+    try{
+      const r=await api('/api/coupons/claim',{method:'POST',body:{}});
+      state.coupons[COUPON_SHOP]=r.coupon||{claimed:true,used:false};
+      toast('🎉 领取成功！高辣条满 10 元自动减 ¥1');
+      updateCouponBtns();
+    }catch(e){ toast('领取失败，请重试'); }
+    return;
+  }
   try{
-    const r=await api('/api/coupons/claim',{method:'POST',body:{}});
-    state.coupons[COUPON_SHOP]=r.coupon||{claimed:true,used:false};
-    toast('🎉 领取成功！高辣条满 10 元自动减 ¥1');
-    updateCouponBtns();
-  }catch(e){ toast('领取失败，请重试'); }
+    const r=await api('/api/coupons/claim',{method:'POST',body:{couponId}});
+    toast(r.already?'你已经领过这张券啦':'🎉 领取成功，下单时自动匹配');
+    await bootstrap();
+    if(document.getElementById('v-couponCenter')?.classList.contains('on')) renderCouponCenter();
+    if(document.getElementById('v-coupons')?.classList.contains('on')) renderCoupons();
+  }catch(e){ toast('领取失败：'+(e.message||e)); }
 }
 function updateCouponBtns(){
   const c=myCoupon();
@@ -1506,10 +1624,11 @@ function openShop(id){
       :`<span class="price">${money(p.price)}</span>`;
     return `<div class="product">
       <div class="pimg">${p.emoji}</div>
-      <div class="pname">${esc(p.name)} ${lim?`<span class="lim">${soldOut?'已抢光':'仅剩'+p.stock}</span>`:''}${vip?'<span class="member-badge">会员价</span>':''}</div>
+      <div class="pname">${esc(p.name)} ${lim?`<span class="lim">${soldOut?'缺货 · 已抢光':'剩余 '+p.stock+' 份'}</span>`:'<span class="lim">库存不限</span>'}${vip?'<span class="member-badge">会员价</span>':''}</div>
       <div class="pbot">${priceHtml}
         <button class="add" onclick="add('${curShop.id}','${p.id}')" ${soldOut?'disabled':''}>＋ 加购</button></div>
       <div style="text-align:right;margin-top:4px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="mini-btn" style="font-size:10px;padding:3px 8px" onclick="openProduct('${curShop.id}','${p.id}')">📄 详情</button>
         <button class="mini-btn" style="font-size:10px;padding:3px 8px" onclick="openReviews('product','${p.id}')">⭐ 评价</button>
         <button class="mini-btn" data-fav="${curShop.id}|${p.id}" style="font-size:10px;padding:3px 8px" onclick="toggleFav('${curShop.id}','${p.id}')">${(state.favSet&&state.favSet.has(curShop.id+'|'+p.id))?'★ 已收藏':'☆ 收藏'}</button>
         <button class="mini-btn" style="font-size:10px;padding:3px 8px" onclick="quickReport('product','${curShop.id}|${p.id}','${esc(p.name)}')">🚩 举报</button></div>
@@ -1763,12 +1882,18 @@ function renderAdmin(){
       <h3>⑤ 本店会员</h3>
       <div class="hint">${Object.keys(state.members||{}).filter(id=>id===sh.id).length?'已有 '+Object.keys(state.members).filter(id=>id===sh.id).length+' 位同学开通会员':'暂无会员'}</div>
       <h3>⑥ 本店订单</h3>
-      ${myOrders.length?myOrders.slice().reverse().map(o=>`<div class="order">
-        <div>${esc(o.items)}<br><small>${esc(o.time)} · ${money(o.total)}</small></div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="badge ${o.type==='school'?'school':'paid'}">${o.type==='school'?'到校付款':'已支付'}</span>
-          <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
-        </div></div>`).join('')
+      ${myOrders.length?myOrders.slice().reverse().map(o=>{
+        const st=o.status||'pending';
+        const next={pending:'preparing',preparing:'ready',ready:'completed'}[st];
+        return `<div class="order">
+          <div>${esc(o.items)}<br><small>${esc(o.time)} · ${money(o.total)} · ${o.type==='school'?'到校付款':'已支付'}</small>
+            <div style="margin-top:5px">${statusPill(st)}</div></div>
+          <div class="order-act">
+            ${next?`<button class="mini-btn" onclick="setOrderStatus('${o.id}','${next}')">改为${ORDER_LABEL[next]}</button>`:''}
+            ${['pending','preparing','ready'].includes(st)?`<button class="mini-btn" onclick="setOrderStatus('${o.id}','canceled')">取消</button>`:''}
+            <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
+          </div></div>`;
+      }).join('')
         :'<div class="hint">暂无订单</div>'}
       <h3>⑦ 收款码（上传后顾客才能用微信/支付宝付款）</h3>
       <div class="qr-set">
@@ -1790,11 +1915,15 @@ function renderAdmin(){
             </div>
           </div>`).join('')}
       </div>
+      <h3>⑧ 本店优惠券（满减 / 折扣）</h3>
+      <button class="addline" onclick="adminAddCoupon()">＋ 创建优惠券</button>
+      <div id="adminCouponList" style="margin-top:8px"><div class="hint">加载中…</div></div>
       <div class="savebar">
         <button class="btn-save" onclick="saveAdmin()">💾 保存修改</button>
         <button class="btn-out" onclick="exitAdmin()">退出后台</button>
       </div>
     </div>`;
+  loadAdminCoupons();
 }
 let adminEmoji='🌶️';
 function pickAdminEmoji(btn,e){
@@ -1929,18 +2058,119 @@ async function delBundle(id){
 }
 function exitAdmin(){ state.adminShop=null; renderAdminEntry(); }
 
+/* ============ 订单状态 & 优惠券表单 ============ */
+async function setOrderStatus(id,status){
+  const label=ORDER_LABEL[status]||status;
+  if(!(await ask('确认把订单改为「'+label+'」？'+(status==='canceled'?'取消后会恢复商品库存。':''),{title:'更新订单状态',ok:'确认'}))) return;
+  try{
+    await api('/api/orders/'+id+'/status',{method:'POST',body:{status}});
+    await bootstrap();
+    if(document.getElementById('adminPanel')?.style.display!=='none' && state.adminShop) renderAdmin();
+    renderOrders(); toast('订单已更新为'+label);
+  }catch(e){ toast('更新失败：'+(e.message||e)); }
+}
+function couponCardHtml(c,actions=''){
+  const shopName=c.shopId?(getShop(c.shopId)?.name||c.shopId):'全平台';
+  const value=c.type==='amount'
+    ?`<b>¥${Number(c.value).toFixed(2)}</b><small>满${Number(c.minSpend||0).toFixed(2)}可用</small>`
+    :`<b>${(Number(c.value)*10).toFixed(1)}折</b><small>满${Number(c.minSpend||0).toFixed(2)}可用</small>`;
+  return `<div class="cp-card"><div class="cpv">${value}</div>
+    <div class="cpinfo"><b>${esc(c.name)}</b><div>${esc(shopName)} · ${c.status==='active'?'发放中':'已停发'} · 已领 ${c.claimed||0}${c.total?'/'+c.total:''}</div></div>
+    ${actions}</div>`;
+}
+let couponFormCtx={};
+function openCouponForm(c,ctx){
+  couponFormCtx=ctx||{};
+  const editing=!!c.id;
+  openModal(`<div style="text-align:left">
+    <h3 style="text-align:center">${editing?'编辑':'创建'}优惠券</h3>
+    <div class="frow"><label>券名称</label><input id="cfName" value="${esc(c.name||'')}" placeholder="例：满15减2"></div>
+    <div class="frow"><label>类型</label><select id="cfType" style="width:100%;padding:10px;border:2px solid #eee;border-radius:10px">
+      <option value="amount" ${c.type!=='discount'?'selected':''}>满减券（减固定金额）</option>
+      <option value="discount" ${c.type==='discount'?'selected':''}>折扣券（如 0.9＝9折）</option></select></div>
+    <div class="frow"><label>优惠数值</label><input id="cfValue" type="number" step="0.01" min="0.01" value="${c.value||1}" placeholder="满减填元数；折扣填 0.9"></div>
+    <div class="frow"><label>满多少元可用</label><input id="cfMin" type="number" step="0.1" min="0" value="${c.minSpend||0}"></div>
+    <div class="frow"><label>发放数量（0＝不限）</label><input id="cfTotal" type="number" min="0" value="${c.total||0}"></div>
+    <div class="frow"><label>状态</label><select id="cfStatus" style="width:100%;padding:10px;border:2px solid #eee;border-radius:10px">
+      <option value="active" ${c.status!=='off'?'selected':''}>发放中</option>
+      <option value="off" ${c.status==='off'?'selected':''}>停止发放</option></select></div>
+    <button class="pay-now" onclick="saveCouponForm('${editing?c.id:''}')">保存</button>
+    <div class="back-link" onclick="closeModal()">取消</div>
+  </div>`);
+}
+async function saveCouponForm(id){
+  const body={name:document.getElementById('cfName').value.trim(),
+    type:document.getElementById('cfType').value,
+    value:parseFloat(document.getElementById('cfValue').value),
+    minSpend:parseFloat(document.getElementById('cfMin').value)||0,
+    total:parseInt(document.getElementById('cfTotal').value)||0,
+    status:document.getElementById('cfStatus').value};
+  const path=couponFormCtx.mode==='platform'
+    ?('/api/admin/coupons'+(id?'/'+id:''))
+    :('/api/shops/'+couponFormCtx.shopId+'/coupons'+(id?'/'+id:''));
+  try{
+    await api(path,{method:id?'PUT':'POST',body});
+    closeModal(); toast('优惠券已保存');
+    if(couponFormCtx.mode==='platform') refreshMaster(); else { await bootstrap(); loadAdminCoupons(); }
+  }catch(e){ toast('保存失败：'+(e.message||e)); }
+}
+async function loadAdminCoupons(){
+  const box=document.getElementById('adminCouponList'); if(!box||!state.adminShop) return;
+  try{
+    const list=(await api('/api/shops/'+state.adminShop+'/coupons')).coupons||[];
+    box.innerHTML=list.length?list.map(c=>couponCardHtml(c,
+      `<button class="mini-btn" onclick="openCouponForm(${JSON.stringify(c).replace(/"/g,'&quot;')},{mode:'shop',shopId:'${state.adminShop}'})">编辑</button>
+       <button class="bbtn2" onclick="delCoupon('${c.id}','shop')">删除</button>`)).join(''):'<div class="hint">本店还没有优惠券</div>';
+  }catch(e){ box.innerHTML='<div class="hint">加载失败</div>'; }
+}
+function adminAddCoupon(){ openCouponForm({}, {mode:'shop',shopId:state.adminShop}); }
+async function delCoupon(id,mode){
+  if(!(await ask('删除这张优惠券？已领取的券也会一并移除。',{title:'删除优惠券',ok:'删除'}))) return;
+  const path=mode==='platform'?('/api/admin/coupons/'+id):('/api/shops/'+state.adminShop+'/coupons/'+id);
+  try{
+    await api(path,{method:'DELETE'});
+    if(mode==='platform') refreshMaster(); else { await bootstrap(); loadAdminCoupons(); }
+    toast('已删除');
+  }catch(e){ toast('删除失败：'+(e.message||e)); }
+}
+
 /* ============ 订单 ============ */
+const ORDER_LABEL={pending:'待接单',preparing:'备货中',ready:'待取货',completed:'已完成',canceled:'已取消'};
+function statusPill(s){ return `<span class="status-pill ${s||'pending'}">${ORDER_LABEL[s||'pending']||'待接单'}</span>`; }
 function renderOrders(){
   const box=document.getElementById('orderList');
   const mine=state.orders.filter(o=>!o.buyerId||o.buyerId===me?.id);
   if(!mine.length){ box.innerHTML='<div class="empty">还没有订单哦～</div>'; return; }
-  box.innerHTML=mine.slice().reverse().map(o=>`
-    <div class="order"><div><b>${esc(o.items)}</b><br><small>${esc(o.time)} · ${money(o.total)}</small></div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span class="badge ${o.type==='school'?'school':'paid'}">
-          ${o.type==='school'?'🏫 到学校付款':'✅ 已支付'}</span>
+  box.innerHTML=mine.slice().reverse().map(o=>{
+    const st=o.status||'pending';
+    const canCancel=['pending','preparing','ready'].includes(st);
+    const canReview=st==='completed' && (o.lines||[]).length;
+    return `<div class="order"><div><b>${esc(o.items)}</b><br><small>${esc(o.time)} · ${money(o.total)} · ${o.type==='school'?'到校付款':'已支付'}</small>
+      <div style="margin-top:6px">${statusPill(st)} ${o.couponName?`<span style="font-size:11px;color:#FF5000">🎟️ ${esc(o.couponName)}</span>`:''}</div></div>
+      <div class="order-act">
+        ${canReview?`<button class="mini-btn" onclick="openOrderReview('${o.id}')">✍ 评价商品</button>`:''}
+        ${canCancel?`<button class="mini-btn" onclick="cancelOrder('${o.id}')">取消订单</button>`:''}
         <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
-      </div></div>`).join('');
+      </div></div>`;
+  }).join('');
+}
+async function cancelOrder(id){
+  if(!(await ask('确定取消这条订单？取消后会恢复商品库存。',{title:'取消订单',ok:'确认取消'}))) return;
+  try{
+    await api('/api/orders/'+id+'/status',{method:'POST',body:{status:'canceled',reason:'用户取消'}});
+    await bootstrap(); renderOrders(); toast('订单已取消，库存已恢复');
+  }catch(e){ toast('取消失败：'+(e.message||e)); }
+}
+function openOrderReview(oid){
+  const o=state.orders.find(x=>x.id===oid); if(!o) return;
+  const lines=(o.lines||[]).filter(Boolean);
+  openModal(`<div style="text-align:left">
+    <h3 style="text-align:center">✍ 选择要评价的商品</h3>
+    ${lines.map(l=>`<div class="master-row"><div><b>${esc(l.name||l.productId)}</b>
+      <div style="font-size:11px;opacity:.6">${esc(getShop(l.shopId)?.name||'')} × ${l.qty||1}</div></div>
+      <button class="mini-btn" onclick="openProductReviewForm('${l.shopId}','${l.productId}');document.getElementById('prOrder').value='${oid}'">评价</button></div>`).join('')||'<div class="empty">订单里没有可评价商品</div>'}
+    <div class="back-link" onclick="closeModal()">关闭</div>
+  </div>`);
 }
 async function delOrder(id,btn){
   if(!(await ask('确定删除这条订单？删除后不可恢复。',{title:'删除订单',ok:'删除'}))) return;
@@ -2090,6 +2320,115 @@ async function likePost(id){
 async function delPost(id){
   if(!(await ask('确定删除这条动态？',{title:'删除动态',ok:'删除'}))) return;
   try{ await api('/api/posts/'+id,{method:'DELETE'}); await renderFeed(); toast('已删除'); }catch(e){}
+}
+
+/* ============ 商品详情（库存 / 评价 / 收藏 / 加购） ============ */
+let pdQty=1, pdMax=1;
+function eligibleOrdersForProduct(sid,pid){
+  return (state.orders||[]).filter(o=>o.status==='completed' && (!o.buyerId||o.buyerId===me?.id)
+    && (o.lines||[]).some(l=>String(l.shopId||l.sid||'')===String(sid) && String(l.productId||l.pid||'')===String(pid)));
+}
+async function openProduct(sid,pid){
+  const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid);
+  if(!sh||!p){ toast('商品不存在'); return; }
+  pdQty=1; pdMax=(p.stock==null||p.stock===undefined)?99:Math.max(0,Number(p.stock));
+  const vip=isMember(sid)&&sh.member&&sh.member.on;
+  const price=vip?mPrice(sid,p.price):p.price;
+  const out=pdMax===0;
+  openModal(`<div class="product-detail">
+    <div class="pd-head">
+      <div class="pd-emoji">${p.emoji||sh.emoji||'🍬'}</div>
+      <div><div class="pd-name">${esc(p.name)}</div>
+        <div class="pd-price">${money(price)}${vip?' <span style="font-size:10px;color:#7B2FF7">会员价</span>':''}</div>
+        <div class="pd-stock ${out?'out':''}">${p.stock==null?'库存不限':(out?'缺货 · 已抢光':'剩余 '+p.stock+' 份')} · ${esc(sh.name)}</div>
+      </div>
+    </div>
+    <div class="pd-avg" id="pdAvg">⭐ 评价加载中…</div>
+    <div id="pdReviews" style="max-height:28vh;overflow:auto;margin:6px 0"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <button class="mini-btn" onclick="toggleFav('${sid}','${p.id}')">${(state.favSet&&state.favSet.has(sid+'|'+p.id))?'★ 已收藏':'☆ 收藏'}</button>
+      <button class="mini-btn" onclick="openProductReviewForm('${sid}','${p.id}')">✍ 写评价</button>
+    </div>
+    <div class="pd-qty"><span>购买数量</span>
+      <button onclick="pdChangeQty(-1)">−</button><b id="pdQty">${pdQty}</b><button onclick="pdChangeQty(1)">＋</button>
+      <span style="font-size:11px;opacity:.6">${p.stock==null?'':('最多 '+pdMax+' 份')}</span></div>
+    <button class="pay-now" ${out?'disabled':''} onclick="pdAdd('${sid}','${p.id}')">${out?'缺货，暂时买不了':'加入购物车'}</button>
+    <div class="back-link" onclick="closeModal()">关闭</div>
+  </div>`);
+  await loadProductReviews(sid,pid);
+}
+function pdChangeQty(d){
+  const next=Math.max(1,Math.min(pdMax||1,pdQty+d));
+  pdQty=next; const el=document.getElementById('pdQty'); if(el) el.textContent=pdQty;
+}
+async function loadProductReviews(sid,pid){
+  try{
+    const d=await api('/api/product-reviews/'+sid+'/'+pid);
+    const avg=document.getElementById('pdAvg'), box=document.getElementById('pdReviews');
+    if(avg) avg.textContent=d.count?`⭐ 平均 ${d.average} 分（${d.count} 条评价）`:'⭐ 暂无评价';
+    if(!box) return;
+    box.innerHTML=d.reviews.length?d.reviews.map(r=>`<div class="pd-review">
+      <b>${esc(r.nickname)}</b> <span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+      <div>${esc(r.text)}</div><small style="opacity:.5">${timeAgo(r.created)}</small>
+      ${(r.userId===me?.id||me?.isAdmin)?`<button class="mini-btn" style="float:right" onclick="delProductReview('${r.id}','${sid}','${pid}')">×</button>`:''}
+    </div>`).join(''):'<div class="hint">还没有同学评价这款零食</div>';
+  }catch(e){}
+}
+async function delProductReview(id,sid,pid){
+  if(!(await ask('删除这条评价？',{title:'删除评价',ok:'删除'}))) return;
+  try{ await api('/api/product-reviews/'+id,{method:'DELETE'}); await loadProductReviews(sid,pid); toast('已删除'); }catch(e){}
+}
+function openProductReviewForm(sid,pid){
+  const orders=eligibleOrdersForProduct(sid,pid);
+  if(!orders.length){ toast('这款商品还没有可评价的已完成订单'); return; }
+  const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid);
+  openModal(`<div style="text-align:left">
+    <h3 style="text-align:center">✍ 评价「${esc(p?.name||'商品')}」</h3>
+    <div class="frow"><label>选择订单</label>
+      <select id="prOrder" style="width:100%;padding:10px;border:2px solid #eee;border-radius:10px">
+        ${orders.map(o=>`<option value="${o.id}">${esc(o.time||'')} · ${money(o.total)}</option>`).join('')}
+      </select></div>
+    <div class="frow"><label>评分</label><select id="prRating" style="width:auto;padding:8px">
+      <option value="5">⭐⭐⭐⭐⭐ 5分</option><option value="4">⭐⭐⭐⭐ 4分</option>
+      <option value="3">⭐⭐⭐ 3分</option><option value="2">⭐⭐ 2分</option><option value="1">⭐ 1分</option>
+    </select></div>
+    <div class="frow"><label>评价内容</label><textarea id="prText" rows="3" placeholder="说说味道、分量、值不值…"></textarea></div>
+    <button class="pay-now" onclick="submitProductReview('${sid}','${p.id}')">发布评价</button>
+    <div class="back-link" onclick="openProduct('${sid}','${p.id}')">返回商品详情</div>
+  </div>`);
+}
+async function submitProductReview(sid,pid){
+  const orderId=document.getElementById('prOrder')?.value;
+  const rating=parseInt(document.getElementById('prRating')?.value||'5');
+  const text=(document.getElementById('prText')?.value||'').trim();
+  if(!orderId||!text){ toast('请选择订单并填写评价'); return; }
+  try{
+    await api('/api/product-reviews',{method:'POST',body:{orderId,shopId:sid,productId:pid,rating,text}});
+    toast('评价已发布'); await openProduct(sid,pid);
+  }catch(e){ toast('发布失败：'+(e.message||e)); }
+}
+async function pdAdd(sid,pid){
+  const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid); if(!p) return;
+  const qty=Math.max(1,pdQty);
+  let done=0;
+  try{
+    for(let i=0;i<qty;i++){
+      if(p.stock!=null){
+        const d=await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:-1}});
+        p.stock=d.stock;
+      }
+      done++;
+    }
+    const k=ck(sid,pid); state.cart[k]=(state.cart[k]||0)+qty;
+    await api('/api/cart',{method:'POST',body:{cart:state.cart}});
+    refreshCartBadge(); toast('已加入购物车 '+qty+' 件'); closeModal();
+  }catch(e){
+    // 中途失败：把已扣的库存还回去，避免库存凭空少
+    for(let i=0;i<done;i++){
+      if(p.stock!=null){ try{ const d=await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:1}}); p.stock=d.stock; }catch(_){} }
+    }
+    toast('加购失败，请重试');
+  }
 }
 
 // 评价
@@ -2315,21 +2654,34 @@ async function quickReport(type,targetId,targetName){
     closeModal(); toast('已提交举报，感谢反馈'); }
   catch(e){ closeModal(); toast('提交失败：'+(e.message||e)); }
 }
-function renderCoupons(){
+function couponValueText(c){
+  return c.type==='amount'?`¥${Number(c.value).toFixed(2)}`:`${(Number(c.value)*10).toFixed(1)}折`;
+}
+async function renderCoupons(){
   const box=document.getElementById('couponList'); if(!box) return;
-  const cp=state.coupons||{};
-  const SPAN='s_c37b424a84d8';
-  const sh=getShop(SPAN);
-  const mine=cp[SPAN];
-  if(mine&&mine.claimed){
-    box.innerHTML=`<div class="master-row">
-      <div><b>¥1 优惠券</b><div style="font-size:11px;opacity:.6">限「${esc(sh?.name||'高辣条')}」· 满 10 元可用 · 每人限 1 张</div></div>
-      <span class="badge ${mine.used?'school':'paid'}">${mine.used?'已使用':'待使用'}</span>
-    </div>`;
-  }else{
-    box.innerHTML=`<div class="empty">还没有优惠券，去首页横幅领一张吧</div>
-      <div style="text-align:center;margin-top:12px"><button class="mini-btn" onclick="claimCoupon()">立即领取 ¥1 券</button></div>`;
-  }
+  box.innerHTML='<div class="hint">加载中…</div>';
+  let list=[];
+  try{ list=(await api('/api/coupons/mine')).coupons||[]; }catch(e){}
+  const rows=list.map(c=>{
+    const shopName=c.shopId?(getShop(c.shopId)?.name||c.shopId):'全平台';
+    const used=c.legacy?!!c.used:c.holdStatus==='used';
+    return couponCardHtml({ ...c, claimed:1, total:0, status:'active' },
+      `<span class="status-pill ${used?'canceled':'completed'}">${used?'已使用':'待使用'}</span>`)
+      .replace(`<div>${esc(shopName)} · 发放中 · 已领 1</div>`,`<div>${esc(shopName)} · ${c.name.includes('满减')&&c.legacy?'满10减1':'下单自动匹配'}</div>`);
+  });
+  box.innerHTML=rows.join('')||'<div class="empty">还没有优惠券，去领券中心看看吧</div>';
+}
+async function renderCouponCenter(){
+  const box=document.getElementById('couponCenterList'); if(!box) return;
+  box.innerHTML='<div class="hint">加载中…</div>';
+  let list=[];
+  try{ list=(await api('/api/coupons')).coupons||[]; }catch(e){}
+  box.innerHTML=list.length?list.map(c=>{
+    const soldOut=!c.legacy&&c.total>0&&c.claimed>=c.total;
+    const disabled=c.claimedByMe||soldOut||c.used;
+    const label=c.claimedByMe?(c.used?'已使用':'已领取'):(soldOut?'已领完':'立即领取');
+    return couponCardHtml(c,`<button class="mini-btn" ${disabled?'disabled':''} onclick="claimCoupon('${c.id}')">${label}</button>`);
+  }).join(''):'<div class="empty">暂时没有可领取的优惠券</div>';
 }
 async function renderMyComplaints(){
   const box=document.getElementById('cpList'); if(!box) return;
@@ -2412,15 +2764,16 @@ async function renderMaster(){
     sales:state.orders.reduce((a,o)=>a+o.total,0),users:0};
   try{ Object.assign(stats, await api('/api/admin/stats')); }catch(e){}
   // 加载管理端真实数据
-  let announcements=[], complaints=[], reports=[], transactions=[], users=[];
+  let announcements=[], complaints=[], reports=[], transactions=[], users=[], platformCoupons=[];
   try{ announcements=(await api('/api/announcements')).announcements||[]; }catch(e){}
   if(!window.__masterCache){
     try{ complaints=(await api('/api/admin/complaints')).complaints||[]; }catch(e){}
     try{ reports=(await api('/api/admin/reports')).reports||[]; }catch(e){}
     try{ transactions=(await api('/api/admin/transactions')).transactions||[]; }catch(e){}
     try{ users=(await api('/api/admin/users')).users||[]; }catch(e){}
-    window.__masterCache={complaints,reports,transactions,users};
-  }else{ ({complaints,reports,transactions,users}=window.__masterCache); }
+    try{ platformCoupons=(await api('/api/admin/coupons')).coupons||[]; }catch(e){}
+    window.__masterCache={complaints,reports,transactions,users,platformCoupons};
+  }else{ ({complaints,reports,transactions,users,platformCoupons}=window.__masterCache); }
   const stText=s=>s==='approved'?'<span class="badge paid">已通过</span>':(s==='rejected'?'<span class="badge school">已驳回</span>':'<span class="badge school">待审核</span>');
   p.innerHTML=`
     <h2>🔐 平台总后台 · 全校数据</h2>
@@ -2466,7 +2819,8 @@ async function renderMaster(){
       ${announcements.length?announcements.map(a=>`
         <div class="master-row">
           <div><b>${a.is_top?'📌 ':''}${esc(a.title)}</b>
-            <div style="font-size:11px;opacity:.6">${esc(String(a.text).slice(0,80))} · ${esc(new Date(a.created*1000).toLocaleDateString())}</div></div>
+            <div style="font-size:11px;opacity:.6">${esc(a.category||'平台通知')} · ${esc(String(a.text).slice(0,80))} · ${esc(new Date(a.created*1000).toLocaleDateString())}</div></div>
+          <button class="mini-btn" onclick="masterEditAnnounce('${a.id}')">编辑</button>
           <button class="bbtn2" onclick="masterDelAnnounce('${a.id}')">删除</button>
         </div>`).join(''):'<div class="hint">暂无公告</div>'}
 
@@ -2502,7 +2856,13 @@ async function renderMaster(){
             <div style="font-size:11px;opacity:.6">@${esc(usr.username)} · ${esc(new Date(usr.created*1000).toLocaleDateString())}</div></div>
         </div>`).join(''):'<div class="hint">暂无用户</div>'}
 
-      <h3>⑧ 危险操作</h3>
+      <h3>⑧ 全平台优惠券
+        <button class="master-add" onclick="openCouponForm({}, {mode:'platform'})">＋ 发全平台券</button></h3>
+      ${platformCoupons.length?platformCoupons.map(c=>couponCardHtml(c,
+        `<button class="mini-btn" onclick="openCouponForm(${JSON.stringify(c).replace(/"/g,'&quot;')},{mode:'platform'})">编辑</button>
+         <button class="bbtn2" onclick="delCoupon('${c.id}','platform')">删除</button>`)).join(''):'<div class="hint">暂无全平台优惠券</div>'}
+
+      <h3>⑨ 危险操作</h3>
       <button class="bbtn2" style="background:var(--red);color:#fff;width:100%;padding:12px" onclick="masterReset()">⚠ 清空全部数据（重置平台）</button>
       <div class="savebar"><button class="btn-out" onclick="go('home')">返回前台</button></div>
     </div>`;
@@ -2523,22 +2883,35 @@ async function masterDelAnnounce(id){
   try{ await api('/api/admin/announcements/'+id,{method:'DELETE'}); refreshMaster(); toast('已删除'); }
   catch(e){}
 }
-function masterAddAnnounce(){
-  openModal(`<h3>📢 发布公告</h3>
-    <div class="frow"><label>标题</label><input id="maTitle" placeholder="例：本周五零食上新"></div>
-    <div class="frow"><label>内容</label><textarea id="maText" rows="4" placeholder="公告内容"></textarea></div>
-    <div class="frow"><label><input type="checkbox" id="maTop" style="width:auto"> 置顶显示</label></div>
-    <button class="pay-now" onclick="masterSaveAnnounce()">发布</button>
+function masterAddAnnounce(a){
+  const editing=!!a;
+  openModal(`<h3>📢 ${editing?'编辑':'发布'}公告</h3>
+    <div class="frow"><label>标题</label><input id="maTitle" value="${esc(a?.title||'')}" placeholder="例：本周五零食上新"></div>
+    <div class="frow"><label>分类</label>
+      <select id="maCategory" style="width:100%;padding:10px;border:2px solid #eee;border-radius:10px">
+        ${['平台通知','活动公告','店铺上新','优惠信息'].map(c=>`<option ${a?.category===c?'selected':''}>${c}</option>`).join('')}
+      </select></div>
+    <div class="frow"><label>内容</label><textarea id="maText" rows="4" placeholder="公告内容">${esc(a?.text||'')}</textarea></div>
+    <div class="frow"><label><input type="checkbox" id="maTop" style="width:auto" ${a?.is_top?'checked':''}> 置顶显示</label></div>
+    <button class="pay-now" onclick="masterSaveAnnounce('${a?.id||''}')">${editing?'保存':'发布'}</button>
     <div class="back-link" onclick="closeModal()">取消</div>`);
 }
-async function masterSaveAnnounce(){
+async function masterEditAnnounce(id){
+  try{
+    const d=await api('/api/announcements');
+    const a=(d.announcements||[]).find(x=>x.id===id);
+    if(a) masterAddAnnounce(a);
+  }catch(e){}
+}
+async function masterSaveAnnounce(id){
   const title=document.getElementById('maTitle').value.trim();
   const text=document.getElementById('maText').value.trim();
+  const category=document.getElementById('maCategory').value;
   const isTop=document.getElementById('maTop').checked;
   if(!title||!text){ toast('请填写标题和内容'); return; }
-  try{ await api('/api/admin/announcements',{method:'POST',body:{title,text,isTop}});
-    closeModal(); refreshMaster(); toast('公告已发布'); }
-  catch(e){ toast('发布失败：'+(e.message||e)); }
+  try{ await api('/api/admin/announcements'+(id?'/'+id:''),{method:id?'PUT':'POST',body:{title,text,category,isTop}});
+    closeModal(); refreshMaster(); loadAnnouncements(); toast(id?'公告已更新':'公告已发布'); }
+  catch(e){ toast('保存失败：'+(e.message||e)); }
 }
 async function masterHandleReport(id,action){
   const t=({dismiss:'忽略',warn:'警告',offshelf:'下架/删除',closeshop:'关闭店铺'})[action];
@@ -2658,11 +3031,21 @@ function openCheckout(){
   list.forEach(e=>{ (map[e.shopId]=map[e.shopId]||{shopId:e.shopId,shopName:e.shopName||'店铺',items:[],total:0}).items.push(e); });
   payGroups=Object.values(map).map(g=>{
     g.total=g.items.reduce((a,e)=>a+e.price*e.q,0);
-    g.rawTotal=g.total; g.couponOff=0;
-    // ¥1 券：仅限高辣条主店、该店小计满 10 元、已领取未使用 → 自动抵扣
-    if(g.shopId===COUPON_SHOP && g.total>=10 && myCoupon()){
-      g.couponOff=1; g.total=+(g.total-1).toFixed(2);
+    g.rawTotal=+g.total.toFixed(2); g.couponOff=0; g.couponId=''; g.couponName='';
+    // 自动选择该店可用券中优惠最大的一张（满减 / 折扣 / 原有 ¥1 券）
+    const opts=(state.userCoupons||[]).filter(c=>{
+      if(c.status!=='active'||(c.shopId&&c.shopId!==g.shopId)) return false;
+      if(g.rawTotal<(c.minSpend||0)) return false;
+      const off=clientCouponDiscount(c,g.rawTotal);
+      return off>0;
+    }).map(c=>({...c,discount:clientCouponDiscount(c,g.rawTotal)})).sort((a,b)=>b.discount-a.discount);
+    const legacyOK=g.shopId===COUPON_SHOP && g.rawTotal>=10 && myCoupon();
+    if(opts.length && (!legacyOK || opts[0].discount>=1)){
+      g.couponOff=opts[0].discount; g.couponId=opts[0].id; g.couponName=opts[0].name;
+    }else if(legacyOK){
+      g.couponOff=1; g.couponId='legacy'; g.couponName='¥1 满减券';
     }
+    g.total=+Math.max(0,g.rawTotal-g.couponOff).toFixed(2);
     const sh=getShop(g.shopId);
     // 开启「仅到校付款」的店：无视收款码，只给到校付款
     g.schoolOnly=!!(sh&&sh.schoolOnly);
@@ -2684,8 +3067,9 @@ function renderCashier(){
         <div class="pay-group">
           <div class="pg-top"><b>🏪 ${esc(g.shopName)}</b><span style="color:var(--red);font-weight:800">${money(g.total)}</span></div>
           <div class="pg-items">${esc(g.items.map(e=>e.name+'×'+e.q).join('，'))}</div>
-          ${g.couponOff?`<div style="font-size:11px;color:#FF5000;margin:4px 0">🎟️ 已用 ¥1 券（满10减1）· 原价 ${money(g.rawTotal)}</div>`:''}
-          ${g.shopId===COUPON_SHOP && !g.couponOff && g.rawTotal<10 && myCoupon()?`<div style="font-size:11px;color:#999;margin:4px 0">🎟️ 有 ¥1 券，再买 ${money(10-g.rawTotal)} 满 10 元即可用</div>`:''}
+          ${g.couponOff?`<div style="font-size:11px;color:#FF5000;margin:4px 0">🎟️ 已用「${esc(g.couponName||'优惠券')}」减 ${money(g.couponOff)} · 原价 ${money(g.rawTotal)}</div>`:''}
+          ${!g.couponOff && g.shopId===COUPON_SHOP && myCoupon()?`<div style="font-size:11px;color:#999;margin:4px 0">🎟️ 有 ¥1 券，再买 ${money(Math.max(0,10-g.rawTotal))} 满 10 元即可用</div>`:''}
+          ${!g.couponOff && (state.userCoupons||[]).some(c=>c.shopId===g.shopId||!c.shopId)?`<div style="font-size:11px;color:#999;margin:4px 0">🎟️ 本店有券，可在「我的优惠券」查看使用门槛</div>`:''}
           <div class="pg-opts">
             ${g.qrTypes.includes('wx')?`<button class="pg-opt ${g.chosen==='wx'?'sel':''}" onclick="pickPay(${i},'wx')">💬 微信支付</button>`:''}
             ${g.qrTypes.includes('ali')?`<button class="pg-opt ${g.chosen==='ali'?'sel':''}" onclick="pickPay(${i},'ali')">💙 支付宝</button>`:''}
@@ -2699,12 +3083,12 @@ function renderCashier(){
 }
 function pickPay(i,m){ payGroups[i].chosen=m; renderCashier(); }
 // 逐店处理付款
-function startPay(){ payIdx=0; processPayGroup(); }
-function processPayGroup(){
+function startPay(){ payIdx=0; processPayGroup().catch(e=>toast('下单失败：'+(e.message||e))); }
+async function processPayGroup(){
   // 跳过已处理的到校付款店，找到下一个需要扫码的店；没有则全部完成
   while(payIdx<payGroups.length && payGroups[payIdx].chosen==='school'){
     const g=payGroups[payIdx];
-    submitOrder(g,'school'); payIdx++;
+    await submitOrder(g,'school'); payIdx++;
   }
   if(payIdx>=payGroups.length){ finishPay(); return; }
   const g=payGroups[payIdx], info=PAY_INFO[g.chosen];
@@ -2722,15 +3106,27 @@ function processPayGroup(){
 }
 async function paidDone(){
   const g=payGroups[payIdx];
-  submitOrder(g,'paid');
-  payIdx++; processPayGroup();
+  try{
+    await submitOrder(g,'paid');
+    payIdx++; await processPayGroup();
+  }catch(e){ toast('下单失败：'+(e.message||e)); renderCashier(); }
 }
-function submitOrder(g,type){
+async function submitOrder(g,type){
   const time=new Date().toLocaleString('zh-CN',{hour12:false});
   const items=g.items.map(e=>e.name+'×'+e.q).join('，');
-  state.orders.push({items,total:g.total,shopIds:[g.shopId],time,type,buyerId:me.id,couponUsed:!!g.couponOff});
-  api('/api/orders',{method:'POST',body:{items,total:g.total,rawTotal:g.rawTotal||g.total,shopIds:[g.shopId],time,type}}).catch(()=>{});
-  if(g.couponOff){ delete state.coupons[COUPON_SHOP]; } // 本地同步核销
+  const lines=g.items.map(e=>({
+    shopId:e.shopId,
+    productId:e.k.startsWith('b__')?('bundle:'+e.k.slice(3)):(e.k.split('__')[1]||''),
+    name:e.name, qty:e.q, price:e.price
+  }));
+  // 服务端才是优惠计算与库存状态的准绳；成功后才写本地状态，不产生虚假成功提示
+  const d=await api('/api/orders',{method:'POST',body:{items,total:g.total,
+    rawTotal:g.rawTotal||g.total,shopIds:[g.shopId],time,type,
+    couponId:g.couponId||undefined,lines}});
+  state.orders.push({...d,items,total:d.total??g.total,shopIds:[g.shopId],time,type,buyerId:me.id,lines});
+  if(g.couponId==='legacy') delete state.coupons[COUPON_SHOP];
+  if(g.couponId && g.couponId!=='legacy') state.userCoupons=state.userCoupons.filter(c=>c.id!==g.couponId);
+  return d;
 }
 async function finishPay(){
   try{ await api('/api/cart/clear',{method:'POST'}); }catch(e){}
