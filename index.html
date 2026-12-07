@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="./commerce.js"></script>
 <title>校园零食铺 · 全校零食一站买</title>
 <style>
   :root{
@@ -1066,7 +1067,7 @@
       <div class="frow"><label>原密码</label><input id="setOldPass" type="password" placeholder="原密码"></div>
       <div class="frow"><label>新密码</label><input id="setNewPass" type="password" placeholder="至少 4 位"></div>
       <button class="submit" onclick="savePassword()">修改密码</button>
-      <div class="hint" style="margin-top:8px">设备登录账号无法设置密码</div>
+      
     </div>
   </section>
 </div>
@@ -1099,10 +1100,9 @@
 /* ============ 默认数据 ============ */
 /* 无预制商家：所有店铺与套餐均由用户入驻后在后台创建 */
 const EMOJIS = ['🌶️','🫛','🍭','🍪','🧃','🥛','🍜','🍗','🥤','🍦','🍉','🍌','☕','🧁','🍿','🍫','🔥','⚡'];
-const FAKE_NAMES=['小明','阿花','班长','同桌','学委','小胖','大壮','小红','体育委员','课代表','小美','阿强'];
 
 /* ============ 云端 API ============ */
-const API_BASE='';
+const API_BASE=location.hostname==='gao603982757-mango.github.io'?'https://campus-snack-shop-wad.pages.dev':'';
 let TOKEN = localStorage.getItem('snack_token') || '';
 let me = null;           // 当前用户 {id,username,nickname,isAdmin}
 let state = {shops:[], bundles:[], orders:[], members:{}, cart:{}, codes:{}, adminShop:null, coupons:{}, userCoupons:[], favSet:new Set()};
@@ -1119,8 +1119,8 @@ async function api(path, opts={}){
   try{
     const res = await fetch(API_BASE+path, {
       method: opts.method||'GET',
-      credentials:'include',
-      headers: {'Content-Type':'application/json', 'X-Snack-Token':TOKEN, 'Authorization':'Bearer '+TOKEN},
+      credentials:API_BASE?'omit':'include',
+      headers: {'Content-Type':'application/json', 'X-Snack-Invite':sessionStorage.getItem('snack_invite')||'', 'X-Snack-Token':TOKEN, 'Authorization':'Bearer '+TOKEN},
       body: opts.body?JSON.stringify(opts.body):undefined
     });
     const data = await res.json();
@@ -1136,12 +1136,10 @@ async function verifyInvite(){
   if(!code){ err.textContent='请输入邀请码'; return; }
   err.textContent='';
   try{
-    const res=await fetch('/api/invite/verify',{method:'POST',credentials:'include',
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
-    const d=await res.json();
-    if(d.ok){ document.getElementById('inviteMask').classList.remove('show'); initApp(); }
+    const d=await api('/api/invite/verify',{method:'POST',body:{code}});
+    if(d.ok){sessionStorage.setItem('snack_invite',d.invite);document.getElementById('inviteMask').classList.remove('show');initApp();}
     else err.textContent=d.err||'邀请码不正确';
-  }catch(e){ err.textContent='网络错误，请重试'; }
+  }catch(e){ err.textContent=e.message||'网络错误，请重试'; }
 }
 function showInvite(){ document.getElementById('inviteMask').classList.add('show'); }
 
@@ -1195,6 +1193,7 @@ async function doReg(){
 }
 async function logout(){
   try{ await api('/api/logout',{method:'POST'}); }catch(e){}
+  localStorage.removeItem('snack_device_key');window.__masterCache=null;Object.keys(shopUnlocked).forEach(k=>delete shopUnlocked[k]);
   TOKEN=''; me=null; localStorage.removeItem('snack_token');
   state={shops:[],bundles:[],orders:[],members:{},cart:{},codes:{},adminShop:null,coupons:{},userCoupons:[],favSet:new Set()};
   showAuth();
@@ -1209,6 +1208,7 @@ async function bootstrap(){
   const d=await api('/api/bootstrap');
   me=d.user;
   state.shops=d.shops; state.bundles=d.bundles; state.orders=d.orders;
+  state.schedule=d.schedule;state.sold=d.sold||[];state.cart=d.cart||{};
   state.members=d.members||{}; state.codes={}; state.coupons=d.coupons||{};
   state.userCoupons=d.userCoupons||[];
   d.shops.forEach(s=>{ state.codes[s.id]='****'; }); // 管理码由店主自设，云端不暴露明文
@@ -1338,15 +1338,7 @@ function renderBundles(){
       ${state.bundles.length?'本场抢购已结束，等商家上一波吧～':'还没有限量套餐，商家可在后台创建秒杀套餐'}</div>`;
   tick();
 }
-async function grab(id){
-  try{
-    const d=await api('/api/bundles/'+id+'/grab',{method:'POST'});
-    const b=getBundle(id); if(b) b.stock=d.stock;
-    state.cart['b__'+id]=(state.cart['b__'+id]||0)+1;
-    refreshCartBadge(); renderBundles();
-    toast('🎉 抢到了！已放入购物车');
-  }catch(e){}
-}
+async function grab(id){const b=getBundle(id);if(b){await changeQuantity(b.shopId,'bundle:'+id,1);toast('已加入购物车');}}
 function tick(){
   document.querySelectorAll('[data-end]').forEach(el=>{
     const diff=+el.dataset.end-Date.now();
@@ -1371,9 +1363,9 @@ setInterval(()=>{
     return;
   }
   if(lc) lc.style.display='';
-  const b=live[Math.floor(Math.random()*live.length)];
-  el.textContent='🔥 '+FAKE_NAMES[Math.floor(Math.random()*FAKE_NAMES.length)]+' 刚刚抢到了「'+b.name+'」';
-  if(lc) lc.textContent='🔥 '+(80+Math.floor(Math.random()*120))+' 人正在抢';
+  const b=live[0];
+  el.textContent='「'+b.name+'」剩余 '+b.stock+' 份';
+  if(lc)lc.textContent=live.length+' 款套餐可抢';
 },4000);
 
 /* ============ 淘宝风格首页 ============ */
@@ -1395,17 +1387,7 @@ function allProducts(keyword){
   return out;
 }
 /* 商品真实销量：从订单明细统计（订单 items 形如「青豆霸王丝×2，霸王丝×1」），不编造 */
-function productSold(sid,pname){
-  let n=0;
-  for(const o of state.orders){
-    if(!(o.shopIds||[]).includes(sid)) continue;
-    for(const seg of String(o.items||'').split(/[,，]/)){
-      const m=seg.trim().match(/^(.*?)×(\d+)$/);
-      if(m && m[1].trim()===pname) n+=parseInt(m[2],10)||0;
-    }
-  }
-  return n;
-}
+function productSold(sid,pid){return state.sold?.find(r=>r.shopId===sid&&r.productId===pid)?.qty||0;}
 function renderTbGrid(){
   const grid=document.getElementById('tbGrid'); if(!grid) return;
   const list=allProducts(tbKeyword);
@@ -1417,7 +1399,7 @@ function renderTbGrid(){
     // 库存与销量都取自真实数据：库存=商家设置，已售=订单明细统计；没有就不编造
     const realStock=(p.stock!=null)?p.stock:null;
     const soldOut=realStock!=null&&realStock<=0;
-    const sold=productSold(sid,p.name);
+    const sold=productSold(sid,p.id);
     const vip=isMember(sid)&&getShop(sid)?.member?.on;
     const price=vip?mPrice(sid,p.price):p.price;
     // 进度条随库存显示，百分比=已售/(已售+剩余)，均为真实数据；无人购买时为空条
@@ -1698,47 +1680,8 @@ function cartEntries(){
 function cartTotal(){ return cartEntries().reduce((a,e)=>a+e.price*e.q,0); }
 function cartCount(){ return cartEntries().reduce((a,e)=>a+e.q,0); }
 function refreshCartBadge(){ document.getElementById('cartNum').textContent=cartCount(); }
-async function add(sid,pid){
-  const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid); if(!p) return;
-  try{
-    if(p.stock!=null){
-      const d=await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:-1}});
-      p.stock=d.stock;
-    }
-    const k=ck(sid,pid);
-    state.cart[k]=(state.cart[k]||0)+1;
-    await api('/api/cart',{method:'POST',body:{cart:state.cart}});
-    refreshCartBadge(); toast('已加入购物车');
-  }catch(e){}
-}
-async function chg(k,d){
-  const e=cartEntries().find(x=>x.k===k); if(!e) return;
-  try{
-    if(d>0){
-      if(k.startsWith('b__')){
-        const bid=k.slice(3); const rr=await api('/api/bundles/'+bid+'/grab',{method:'POST'});
-        const b=getBundle(bid); if(b) b.stock=rr.stock;
-      }else{
-        const [sid,pid]=k.split('__');
-        const rr=await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:-1}});
-        const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid); if(p) p.stock=rr.stock;
-      }
-    }else if(d<0){
-      if(k.startsWith('b__')){
-        const bid=k.slice(3); const b=getBundle(bid);
-        if(b) await api('/api/bundles/'+bid,{method:'PUT',body:{stock:b.stock+1}});
-      }else{
-        const [sid,pid]=k.split('__');
-        await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:1}});
-        const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid); if(p&&p.stock!=null) p.stock++;
-      }
-    }
-    state.cart[k]=(state.cart[k]||0)+d;
-    if(state.cart[k]<=0) delete state.cart[k];
-    await api('/api/cart',{method:'POST',body:{cart:state.cart}});
-    refreshCartBadge(); renderCart();
-  }catch(e){}
-}
+async function add(sid,pid){await changeQuantity(sid,pid,1);toast('已加入购物车');}
+async function chg(k,d){const e=cartEntries().find(x=>x.k===k);if(e)await changeQuantity(e.shopId,k.startsWith('b__')?'bundle:'+k.slice(3):k.split('__')[1],d);}
 function renderCart(){
   const list=cartEntries();
   document.getElementById('cartList').innerHTML=list.length?list.map(e=>`
@@ -1751,7 +1694,8 @@ function renderCart(){
   const total=cartTotal();
   document.getElementById('totalPrice').textContent=money(total);
   const btn=document.getElementById('checkoutBtn');
-  btn.disabled=list.length===0; btn.textContent=list.length?`立即支付 · ${money(total)}`:'立即支付';
+  const closed=list.some(e=>getShop(e.shopId)?.opened===false);
+  btn.disabled=!list.length||closed; btn.textContent=closed?'含休息店铺，请调整购物车':list.length?`立即支付 · ${money(total)}`:'立即支付';
 }
 
 /* ============ 商家入驻 ============ */
@@ -1881,19 +1825,23 @@ function renderAdmin(){
       <button class="addline" onclick="createBundle('${sh.id}')">＋ 创建抢购套餐</button>
       <h3>⑤ 本店会员</h3>
       <div class="hint">${Object.keys(state.members||{}).filter(id=>id===sh.id).length?'已有 '+Object.keys(state.members).filter(id=>id===sh.id).length+' 位同学开通会员':'暂无会员'}</div>
+      <h3>本店营业与备货</h3>
+      <button class="mini-btn" onclick="setHours('${sh.id}',${sh.opened===false})">${sh.opened===false?'休息中 · 开始营业':'营业中 · 切换休息'}</button>
+      <button class="mini-btn" onclick="dashboardView('${sh.id}')">经营看板与备货清单</button>
+      <button class="mini-btn" onclick="refundPanel('shop','${sh.id}')">退款处理</button>
       <h3>⑥ 本店订单</h3>
       ${myOrders.length?myOrders.slice().reverse().map(o=>{
         const st=o.status||'pending';
         const pickup=o.fulfillment==='pickup';
         const next={pending:'preparing',preparing:'ready',ready:pickup?null:'completed'}[st];
         return `<div class="order">
-          <div>${esc(o.items)}<br><small>${esc(o.time)} · ${money(o.total)} · ${o.type==='school'?'到校付款':'已支付'}</small>
+          <div>${esc(o.items)}${pickupInfo(o)}<small>${esc(o.time)} · ${money(o.total)} · ${o.type==='school'?'到校付款':'已支付'}</small>
             <div style="margin-top:5px">${statusPill(st)}</div></div>
           <div class="order-act">
             ${next?`<button class="mini-btn" onclick="setOrderStatus('${o.id}','${next}')">改为${ORDER_LABEL[next]}</button>`:''}
             ${pickup&&st==='ready'?`<form onsubmit="event.preventDefault();redeemPickup(this)" data-order-id="${esc(o.id)}">
               <input name="pickupCode" aria-label="8 位数字取件码" placeholder="8 位取件码" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" required>
-              <button class="mini-btn" type="submit">核销自取</button>
+              <button class="mini-btn" type="submit">确认收款并核销</button>
             </form>`:''}
             ${['pending','preparing','ready'].includes(st)?`<button class="mini-btn" onclick="setOrderStatus('${o.id}','canceled')">取消</button>`:''}
             <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
@@ -1912,7 +1860,7 @@ function renderAdmin(){
             <div class="qr-label">${ic} ${nm}</div>
             <div class="qr-actions" id="qrRow-${t}">
               ${(sh.qrTypes||[]).includes(t)
-                ? `<img class="qr-thumb" src="/api/qr/${sh.id}/${t}" onclick="window.open(this.src,'_blank')" title="点击放大">
+                ? `<img class="qr-thumb" data-qr="/api/qr/${sh.id}/${t}" onclick="window.open(this.src,'_blank')" title="点击放大">
                    <button class="mini-btn" onclick="previewQr('${sh.id}','${t}','${nm}')">查看</button>
                    <button class="mini-btn" onclick="delQr('${sh.id}','${t}')">删除</button>`
                 : `<span class="qr-none">未上传</span>
@@ -1928,7 +1876,7 @@ function renderAdmin(){
         <button class="btn-out" onclick="exitAdmin()">退出后台</button>
       </div>
     </div>`;
-  loadAdminCoupons();
+  fillQrImages();loadAdminCoupons();
 }
 let adminEmoji='🌶️';
 function pickAdminEmoji(btn,e){
@@ -2173,9 +2121,10 @@ function renderOrders(){
     const st=o.status||'pending';
     const canCancel=['pending','preparing','ready'].includes(st);
     const canReview=st==='completed' && (o.lines||[]).length;
-    return `<div class="order"><div><b>${esc(o.items)}</b><br><small>${esc(o.time)} · ${money(o.total)} · ${o.type==='school'?'到校付款':'已支付'}</small>
+    return `<div class="order"><div><b>${esc(o.items)}</b>${pickupInfo(o)}<small>${esc(o.time)} · ${money(o.total)} · ${o.type==='school'?'到校付款':'已支付'}</small>
       <div style="margin-top:6px">${statusPill(st)} ${o.couponName?`<span style="font-size:11px;color:#FF5000">🎟️ ${esc(o.couponName)}</span>`:''}</div>${o.buyerId===me?.id?pickupDetails(o):''}</div>
       <div class="order-act">
+        ${o.type==='paid'||st==='completed'?`<button class="mini-btn" onclick="refundPanel('buyer','${o.id}')">退款记录 / 申请</button>`:''}
         ${canReview?`<button class="mini-btn" onclick="openOrderReview('${o.id}')">✍ 评价商品</button>`:''}
         ${canCancel?`<button class="mini-btn" onclick="cancelOrder('${o.id}')">取消订单</button>`:''}
         <button class="order-del" onclick="delOrder('${o.id}',this)">🗑 删除</button>
@@ -2377,10 +2326,11 @@ async function openProduct(sid,pid){
       <button class="mini-btn" onclick="toggleFav('${sid}','${p.id}')">${(state.favSet&&state.favSet.has(sid+'|'+p.id))?'★ 已收藏':'☆ 收藏'}</button>
       <button class="mini-btn" onclick="openProductReviewForm('${sid}','${p.id}')">✍ 写评价</button>
     </div>
+    <div class="pd-qty">${out?`<button onclick="watchProduct('${sid}','${pid}')">到货通知</button>`:`<button ${sh.opened===false?'disabled':''} onclick="groupPanel('${sid}','${pid}')">发起 / 加入拼单</button>`}</div>
     <div class="pd-qty"><span>购买数量</span>
       <button onclick="pdChangeQty(-1)">−</button><b id="pdQty">${pdQty}</b><button onclick="pdChangeQty(1)">＋</button>
       <span style="font-size:11px;opacity:.6">${p.stock==null?'':('最多 '+pdMax+' 份')}</span></div>
-    <button class="pay-now" ${out?'disabled':''} onclick="pdAdd('${sid}','${p.id}')">${out?'缺货，暂时买不了':'加入购物车'}</button>
+    <button class="pay-now" ${out||sh.opened===false?'disabled':''} onclick="pdAdd('${sid}','${p.id}')">${sh.opened===false?'店铺休息中':out?'缺货，暂时买不了':'加入购物车'}</button>
     <div class="back-link" onclick="closeModal()">关闭</div>
   </div>`);
   await loadProductReviews(sid,pid);
@@ -2397,7 +2347,7 @@ async function loadProductReviews(sid,pid){
     if(!box) return;
     box.innerHTML=d.reviews.length?d.reviews.map(r=>`<div class="pd-review">
       <b>${esc(r.nickname)}</b> <span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
-      <div>${esc(r.text)}</div><small style="opacity:.5">${timeAgo(r.created)}</small>
+      <div>${esc(r.text)}</div>${r.image?`<img loading="lazy" alt="买家晒单" style="max-width:100%;max-height:160px" src="${esc(r.image)}">`:''}<small style="opacity:.5">${timeAgo(r.created)}</small>
       ${(r.userId===me?.id||me?.isAdmin)?`<button class="mini-btn" style="float:right" onclick="delProductReview('${r.id}','${sid}','${pid}')">×</button>`:''}
     </div>`).join(''):'<div class="hint">还没有同学评价这款零食</div>';
   }catch(e){}
@@ -2421,7 +2371,7 @@ function openProductReviewForm(sid,pid){
       <option value="3">⭐⭐⭐ 3分</option><option value="2">⭐⭐ 2分</option><option value="1">⭐ 1分</option>
     </select></div>
     <div class="frow"><label>评价内容</label><textarea id="prText" rows="3" placeholder="说说味道、分量、值不值…"></textarea></div>
-    <button class="pay-now" onclick="submitProductReview('${sid}','${p.id}')">发布评价</button>
+    <label class="frow">晒单图片（选填，每单首次带图评价获券）<input id="prPhoto" type="file" accept="image/jpeg,image/png"></label><button class="pay-now" onclick="submitProductReview('${sid}','${p.id}')">发布评价</button>
     <div class="back-link" onclick="openProduct('${sid}','${p.id}')">返回商品详情</div>
   </div>`);
 }
@@ -2431,33 +2381,12 @@ async function submitProductReview(sid,pid){
   const text=(document.getElementById('prText')?.value||'').trim();
   if(!orderId||!text){ toast('请选择订单并填写评价'); return; }
   try{
-    await api('/api/product-reviews',{method:'POST',body:{orderId,shopId:sid,productId:pid,rating,text}});
-    toast('评价已发布'); await openProduct(sid,pid);
+    const image=await readReviewImage(document.getElementById('prPhoto').files[0]);
+    const result=await api('/api/product-reviews',{method:'POST',body:{orderId,shopId:sid,productId:pid,rating,text,image}});
+    toast(result.rewarded?'晒单已发布，优惠券已到账':'评价已发布'); await openProduct(sid,pid);
   }catch(e){ toast('发布失败：'+(e.message||e)); }
 }
-async function pdAdd(sid,pid){
-  const sh=getShop(sid); const p=sh&&sh.products.find(x=>x.id===pid); if(!p) return;
-  const qty=Math.max(1,pdQty);
-  let done=0;
-  try{
-    for(let i=0;i<qty;i++){
-      if(p.stock!=null){
-        const d=await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:-1}});
-        p.stock=d.stock;
-      }
-      done++;
-    }
-    const k=ck(sid,pid); state.cart[k]=(state.cart[k]||0)+qty;
-    await api('/api/cart',{method:'POST',body:{cart:state.cart}});
-    refreshCartBadge(); toast('已加入购物车 '+qty+' 件'); closeModal();
-  }catch(e){
-    // 中途失败：把已扣的库存还回去，避免库存凭空少
-    for(let i=0;i<done;i++){
-      if(p.stock!=null){ try{ const d=await api(`/api/shops/${sid}/products/${pid}/stock`,{method:'POST',body:{delta:1}}); p.stock=d.stock; }catch(_){} }
-    }
-    toast('加购失败，请重试');
-  }
-}
+async function pdAdd(sid,pid){await changeQuantity(sid,pid,pdQty);closeModal();toast('已加入购物车');}
 
 // 评价
 async function openReviews(targetType,targetId){
@@ -2506,7 +2435,7 @@ async function renderProfile(){
   const head=document.getElementById('profileHead'); if(!head) return;
   head.innerHTML=`<div style="text-align:center;padding:12px;background:var(--card);color:var(--ink);border:2px solid var(--yellow-soft);border-radius:14px">
     <div style="font-size:44px">😀</div><b style="font-size:17px">${esc(me?.nickname||'同学')}</b>
-    <div style="font-size:12px;opacity:.6">@${esc(me?.username||'')}</div></div>`;
+    <div style="font-size:12px;opacity:.6">@${esc(me?.username||'')}</div><button class="mini-btn" onclick="showCard()">积分与会员卡</button></div>`;
   refreshUnread();
 }
 async function refreshUnread(list){
@@ -2786,11 +2715,8 @@ function renderMasterEntry(){
 async function renderMaster(){
   document.getElementById('masterLogin').style.display='none';
   const p=document.getElementById('masterPanel'); p.style.display='';
-  let stats={shops:state.shops.length,products:state.shops.reduce((a,s)=>a+s.products.length,0),
-    bundles:state.bundles.length,orders:state.orders.length,
-    paid:state.orders.filter(o=>o.type!=='school').length,members:Object.keys(state.members||{}).length,
-    sales:state.orders.reduce((a,o)=>a+o.total,0),users:0};
-  try{ Object.assign(stats, await api('/api/admin/stats')); }catch(e){}
+  let stats;
+  try{stats=await api('/api/admin/stats');}catch{p.textContent='经营数据加载失败，请重新打开后台';return;}
   // 加载管理端真实数据
   let announcements=[], complaints=[], reports=[], transactions=[], users=[], platformCoupons=[];
   try{ announcements=(await api('/api/announcements')).announcements||[]; }catch(e){}
@@ -2804,7 +2730,7 @@ async function renderMaster(){
   }else{ ({complaints,reports,transactions,users,platformCoupons}=window.__masterCache); }
   const stText=s=>s==='approved'?'<span class="badge paid">已通过</span>':(s==='rejected'?'<span class="badge school">已驳回</span>':'<span class="badge school">待审核</span>');
   p.innerHTML=`
-    <h2>🔐 平台总后台 · 全校数据</h2>
+    <h2>🔐 平台总后台 · 全校数据</h2><button class="mini-btn" onclick="refundPanel('platform')">退款纠纷 · 平台介入</button>
     <div class="stats">
       <div class="stat"><div class="sv">${stats.users}</div><div class="sl">注册用户</div></div>
       <div class="stat"><div class="sv">${stats.shops}</div><div class="sl">入驻商家</div></div>
@@ -3050,11 +2976,12 @@ const PAY_INFO={
 let payGroups=[], payIdx=0;   // 按店铺拆开的付款队列
 function openModal(html){
   document.getElementById('modal').innerHTML=html;
-  document.getElementById('mask').classList.add('show');
+  document.getElementById('mask').classList.add('show');fillQrImages();
 }
 // 按店铺分组购物车，每家店独立选支付方式
 function openCheckout(){
   const list=cartEntries(); if(!list.length) return;
+  if(list.some(e=>getShop(e.shopId)?.opened===false)){toast('购物车含休息中的店铺，请移除后再下单');return;}
   const map={};
   list.forEach(e=>{ (map[e.shopId]=map[e.shopId]||{shopId:e.shopId,shopName:e.shopName||'店铺',items:[],total:0}).items.push(e); });
   payGroups=Object.values(map).map(g=>{
@@ -3098,6 +3025,8 @@ function renderCashier(){
           ${g.couponOff?`<div style="font-size:11px;color:#FF5000;margin:4px 0">🎟️ 已用「${esc(g.couponName||'优惠券')}」减 ${money(g.couponOff)} · 原价 ${money(g.rawTotal)}</div>`:''}
           ${!g.couponOff && g.shopId===COUPON_SHOP && myCoupon()?`<div style="font-size:11px;color:#999;margin:4px 0">🎟️ 有 ¥1 券，再买 ${money(Math.max(0,10-g.rawTotal))} 满 10 元即可用</div>`:''}
           ${!g.couponOff && (state.userCoupons||[]).some(c=>c.shopId===g.shopId||!c.shopId)?`<div style="font-size:11px;color:#999;margin:4px 0">🎟️ 本店有券，可在「我的优惠券」查看使用门槛</div>`:''}
+          <div class="frow"><label>自取时段（${esc(state.schedule.season)}季）</label><select onchange="payGroups[${i}].slot=this.value"><option value="">请选择</option>${slotChoices(g.slot)}</select></div>
+          <div class="frow"><label>下单备注（选填）</label><input maxlength="200" value="${esc(g.note||'')}" oninput="payGroups[${i}].note=this.value"></div>
           <div class="pg-opts">
             ${g.qrTypes.includes('wx')?`<button class="pg-opt ${g.chosen==='wx'?'sel':''}" onclick="pickPay(${i},'wx')">💬 微信支付</button>`:''}
             ${g.qrTypes.includes('ali')?`<button class="pg-opt ${g.chosen==='ali'?'sel':''}" onclick="pickPay(${i},'ali')">💙 支付宝</button>`:''}
@@ -3111,10 +3040,11 @@ function renderCashier(){
 }
 function pickPay(i,m){ payGroups[i].chosen=m; renderCashier(); }
 // 逐店处理付款
-function startPay(){ payIdx=0; processPayGroup().catch(e=>toast('下单失败：'+(e.message||e))); }
+let paymentBusy=false;
+async function startPay(){ if(paymentBusy)return;if(payGroups.some(g=>!g.slot)){toast('请为每家店选择自取时段');return;}paymentBusy=true;payIdx=0;try{await processPayGroup();}catch(e){toast('下单失败：'+e.message);}finally{paymentBusy=false;} }
 async function processPayGroup(){
   // 跳过已处理的到校付款店，找到下一个需要扫码的店；没有则全部完成
-  while(payIdx<payGroups.length && payGroups[payIdx].chosen==='school'){
+  while(payIdx<payGroups.length && (payGroups[payIdx].pickupCode||payGroups[payIdx].chosen==='school')){
     const g=payGroups[payIdx];
     await submitOrder(g,'school'); payIdx++;
   }
@@ -3125,7 +3055,7 @@ async function processPayGroup(){
       <div class="qr-head" style="color:${info.color}">${info.icon} ${info.name} · 扫码付款</div>
       <div class="qr-amt">${money(g.total)}</div>
       <div class="qr-to">收款方：${esc(g.shopName)} · 第 ${payIdx+1}/${payGroups.length} 家</div>
-      <img class="qr-img" src="/api/qr/${g.shopId}/${g.chosen}" alt="${info.name}收款码" onclick="window.open(this.src,'_blank')">
+      <img class="qr-img" data-qr="/api/qr/${g.shopId}/${g.chosen}" alt="${info.name}收款码" onclick="window.open(this.src,'_blank')">
       <div class="qr-tip">请用${info.name}扫一扫上方二维码付款给「${esc(g.shopName)}」<br>点图片可放大查看</div>
       <button class="pay-now" style="margin-top:12px;background:${info.color}" onclick="paidDone()">我已完成付款${payIdx+1<payGroups.length?'，下一家':''}</button>
       <div class="back-link" onclick="renderCashier()">〈 返回选择支付方式</div>
@@ -3133,13 +3063,15 @@ async function processPayGroup(){
     </div>`);
 }
 async function paidDone(){
+  if(paymentBusy)return;paymentBusy=true;
   const g=payGroups[payIdx];
   try{
     await submitOrder(g,'paid');
     payIdx++; await processPayGroup();
-  }catch(e){ toast('下单失败：'+(e.message||e)); renderCashier(); }
+  }catch(e){ toast('下单失败：'+(e.message||e)); renderCashier(); }finally{paymentBusy=false;}
 }
 async function submitOrder(g,type){
+  if(g.pickupCode)return;
   const time=new Date().toLocaleString('zh-CN',{hour12:false});
   const items=g.items.map(e=>e.name+'×'+e.q).join('，');
   const lines=g.items.map(e=>({
@@ -3149,18 +3081,17 @@ async function submitOrder(g,type){
   }));
   // 服务端才是优惠计算与库存状态的准绳；成功后才写本地状态，不产生虚假成功提示
   const d=await api('/api/orders',{method:'POST',body:{items,total:g.total,
-    rawTotal:g.rawTotal||g.total,shopIds:[g.shopId],time,type,
+    rawTotal:g.rawTotal||g.total,shopIds:[g.shopId],time,type,slot:g.slot,note:g.note||'',
     couponId:g.couponId||undefined,fulfillment:'pickup',lines}});
   const order=d.order||d;
-  g.pickupCode=order.pickupCode;
+  g.pickupCode=order.pickupCode;state.cart=d.cart;refreshCartBadge();
   state.orders.push({...order,fulfillment:'pickup',items,total:order.total??g.total,shopIds:[g.shopId],time,type,buyerId:me.id,lines});
   if(g.couponId==='legacy') delete state.coupons[COUPON_SHOP];
   if(g.couponId && g.couponId!=='legacy') state.userCoupons=state.userCoupons.filter(c=>c.id!==g.couponId);
   return d;
 }
 async function finishPay(){
-  try{ await api('/api/cart/clear',{method:'POST'}); }catch(e){}
-  state.cart={}; refreshCartBadge(); renderCart();
+  refreshCartBadge(); renderCart();
   openModal(`
     <div class="success"><div class="tick">✅</div>
       <h3>下单成功！</h3>
@@ -3262,36 +3193,18 @@ async function initApp(){
   startNotifWatch(); // 启动新消息横幅轮询
 }
 (async function init(){
-  // 设备免登：URL 带 ?dk= 时保存密钥到本机并清除地址栏参数
-  try{
-    const u=new URL(location.href);
-    const dk=u.searchParams.get('dk');
-    if(dk){ localStorage.setItem('snack_device_key',dk); u.searchParams.delete('dk'); history.replaceState({},'',u.pathname+u.hash); }
-  }catch(e){}
-  // 已绑定设备：自动登录，跳过邀请码和密码
-  const dk=localStorage.getItem('snack_device_key');
-  if(dk){
+  const url=new URL(location.href);
+  const dk=url.searchParams.get('dk');
+  if(dk){url.searchParams.delete('dk');history.replaceState({},'',url.pathname+url.search+url.hash);}
+  const key=dk||localStorage.getItem('snack_device_key');
+  if(key && (dk || !TOKEN || TOKEN.startsWith('device_'))){
     try{
-      const r=await fetch('/api/device/login',{method:'POST',credentials:'include',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify({key:dk})});
-      const d=await r.json();
-      if(d.ok){
-        TOKEN=d.token; localStorage.setItem('snack_token',TOKEN); me=d.user;
-        document.getElementById('inviteMask').classList.remove('show');
-        await bootstrap(); hideAuth();
-        renderShops(); renderBundles(); refreshCartBadge(); renderCart();
-        document.body.classList.add('tb-home'); tbCat('feed'); // 淘宝风格首页
-        refreshUnread();
-        startNotifWatch(); // 设备免登后也启动新消息横幅
-        return;
-      }
-      localStorage.removeItem('snack_device_key'); // 密钥失效则清理
-    }catch(e){}
+      const d=await api('/api/device/login',{method:'POST',body:{key}});
+      TOKEN=d.token;localStorage.setItem('snack_token',TOKEN);localStorage.setItem('snack_device_key',key);
+      sessionStorage.setItem('snack_invite',d.invite);
+    }catch{localStorage.removeItem('snack_device_key');}
   }
-  try{
-    const d=await fetch('/api/invite/status',{credentials:'include'}).then(r=>r.json());
-    if(d.invited){ document.getElementById('inviteMask').classList.remove('show'); initApp(); }
-  }catch(e){ /* 网络异常则保持门禁显示 */ }
+  try{const d=await api('/api/invite/status');if(d.invited){document.getElementById('inviteMask').classList.remove('show');await initApp();}}catch{}
 })();
 </script>
 </body>
